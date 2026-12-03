@@ -293,8 +293,8 @@ async function startQrScanner(videoId,resultId){
   }
   if(!match){say(resultId,navigator.onLine?"QR code reconnu, mais invitation introuvable. Vérifie que ce QR appartient à un invité de ce mariage.":"QR code lu, mais invité absent de la liste locale. Reconnecte-toi et recharge les invités avant le contrôle hors connexion.","error");stopQrScanner();return;}
   const details="\nNom : "+(match.name||"Invité")+"\nCouple : "+(match.coupleName||"")+"\nRéponse : "+(match.rsvp||"En attente")+"\nTable : "+(match.tableNumber||"Non attribuée");
-  if(match.checkedInAt){say(resultId,"INVITÉ IDENTIFIÉ · DÉJÀ ENREGISTRÉ"+details+"\\nArrivée : "+new Date(match.checkedInAt).toLocaleString("fr-FR"));appendQrCouplePhoto(resultId,match);stopQrScanner();return;}
-  if(!user){say(resultId,"INVITÉ IDENTIFIÉ"+details+"\\nConnecte-toi pour enregistrer son arrivée.","error");appendQrCouplePhoto(resultId,match);stopQrScanner();return;}
+  if(match.checkedInAt){say(resultId,"INVITÉ IDENTIFIÉ · DÉJÀ ENREGISTRÉ"+details+"\nArrivée : "+new Date(match.checkedInAt).toLocaleString("fr-FR"));appendQrCouplePhoto(resultId,match);stopQrScanner();return;}
+  if(!user){say(resultId,"INVITÉ IDENTIFIÉ"+details+"\nConnecte-toi pour enregistrer son arrivée.","error");appendQrCouplePhoto(resultId,match);stopQrScanner();return;}
   if(navigator.onLine){
    try{
     const {data,error}=await sb.rpc("record_guest_qr_checkin",{p_invitation_token:token});
@@ -591,10 +591,10 @@ async function sendClientEventPassword(client){
  if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Impossible de générer le mot de passe.","error");return;}
  const name=client.full_name||"Bonjour";
  const appUrl=location.origin+location.pathname;
- const message="Bonjour "+name+" !\\n\\nVoici l’accès à votre espace mariage FLEMS CENTER.\\nLien : "+appUrl+"\\nIdentifiant : votre numéro de téléphone ("+(client.phone||"celui utilisé à la connexion")+")\\nMot de passe du mariage : "+data.event_password+"\\n\\nConnectez-vous avec votre compte personnel, puis saisissez ce mot de passe pour ouvrir votre espace mariage.\\n\\nL’élégance au cœur de chaque célébration.";
- const useWhatsApp=confirm("Mot de passe créé.\\n\\nOK : préparer l’envoi par WhatsApp.\\nAnnuler : préparer l’envoi par e-mail.");
+ const message="Bonjour "+name+" !\n\nVoici l’accès à votre espace mariage FLEMS CENTER.\nLien : "+appUrl+"\nIdentifiant : votre numéro de téléphone ("+(client.phone||"celui utilisé à la connexion")+")\nMot de passe du mariage : "+data.event_password+"\n\nConnectez-vous avec votre compte personnel, puis saisissez ce mot de passe pour ouvrir votre espace mariage.\n\nL’élégance au cœur de chaque célébration.";
+ const useWhatsApp=confirm("Mot de passe créé.\n\nOK : préparer l’envoi par WhatsApp.\nAnnuler : préparer l’envoi par e-mail.");
  if(useWhatsApp){
-  let phone=String(client.phone||"").replace(/\\D/g,"");
+  let phone=String(client.phone||"").replace(/\D/g,"");
   if(phone.startsWith("00"))phone=phone.slice(2);
   if(phone.startsWith("0"))phone="243"+phone.slice(1);
   else if(phone.length===9)phone="243"+phone;
