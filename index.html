@@ -570,6 +570,7 @@ async function loadClientAccounts(){
   if(client.has_account){
    actions.appendChild(actionButton("Modifier la fiche","edit",()=>editClientAccount(client)));
    actions.appendChild(actionButton(client.access_active?"Désactiver l’accès":"Réactiver l’accès",client.access_active?"danger":"",()=>changeClientAccess(client)));
+   actions.appendChild(actionButton("Supprimer le compte","danger",()=>deleteClientAccount(client)));
   }else{
    actions.appendChild(actionButton("Inviter le client","edit",()=>{
     const coupleSelect=$("accessClientCouple");if(coupleSelect)coupleSelect.value=client.couple_id;
@@ -601,6 +602,13 @@ async function changeClientAccess(client){
  const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"set_client_access",user_id:client.user_id,enabled}});
  if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Modification de l’accès impossible.","error");return;}
  say("appMsg",data.message||"Accès client mis à jour.");await loadClientAccounts();
+}
+async function deleteClientAccount(client){
+ const name=client.full_name||"ce client";
+ if(!confirm("Supprimer définitivement le compte de "+name+" ? Le dossier du mariage, les invités, les photos et le budget seront conservés. Le client ne pourra plus se connecter. Cette action est irréversible."))return;
+ const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"delete_client",user_id:client.user_id,couple_id:client.couple_id}});
+ if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Suppression du compte impossible.","error");return;}
+ say("appMsg","Compte client supprimé. Le dossier du mariage a été conservé.");await loadOwner();
 }
 async function inviteClientAccount(){const coupleId=$("accessClientCouple").value,full_name=$("accessClientName").value.trim(),phone=$("accessClientPhone").value.trim().replace(/[\s().-]/g,"");if(!coupleId||!full_name||!/^\+[1-9]\d{7,14}$/.test(phone)){say("accessClientMessage","Choisis un mariage, indique le nom et un numéro au format international, par exemple +243XXXXXXXXX.","error");return;}const button=$("inviteClientButton");button.disabled=true;button.textContent="Création du compte…";try{const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"invite_client_phone",couple_id:coupleId,full_name,phone}});if(error||!data?.ok){say("accessClientMessage",error?.message||data?.error||"Le compte client n’a pas pu être créé.","error");return;}const textMessage="Bonjour "+full_name+", voici ton accès personnel à FLEMS CENTER pour votre mariage.\n\nLien : "+location.origin+location.pathname+"\nTéléphone : "+phone+"\nMot de passe provisoire : "+data.temporary_password+"\n\nConnecte-toi avec ces informations puis change ton mot de passe.";const waUrl="https://wa.me/"+phone.replace(/^\+/,"")+"?text="+encodeURIComponent(textMessage);window.open(waUrl,"_blank","noopener");say("accessClientMessage","Compte créé. WhatsApp va s’ouvrir avec le lien et les identifiants. Vérifie le message puis appuie sur Envoyer.");$("accessClientName").value="";$("accessClientPhone").value="";await loadClientAccounts();}finally{button.disabled=false;button.textContent="Préparer l’invitation WhatsApp";}}
 async function inviteEmployeeAccount(){const full_name=$("accessEmployeeName").value.trim(),email=$("accessEmployeeEmail").value.trim();if(!full_name||!email){say("accessEmployeeMessage","Indique le nom et l’adresse e-mail de l’employé.","error");return;}const button=$("inviteEmployeeButton");button.disabled=true;button.textContent="Envoi de l’invitation…";try{const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"invite_employee",full_name,email}});if(error||!data?.ok){say("accessEmployeeMessage",error?.message||data?.error||"L’invitation n’a pas pu être envoyée.","error");return;}say("accessEmployeeMessage",data.message||"Invitation envoyée.");$("accessEmployeeName").value="";$("accessEmployeeEmail").value="";await loadEmployeeAccounts();}finally{button.disabled=false;button.textContent="Envoyer l’invitation à l’employé";}}
