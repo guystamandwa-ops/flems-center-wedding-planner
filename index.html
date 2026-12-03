@@ -607,7 +607,12 @@ function editClientAccount(client){
  ],async values=>{
   const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"update_client",user_id:client.user_id,couple_id:client.couple_id,...values}});
   if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Modification impossible.","error");return false;}
-  say("appMsg","Fiche client mise à jour.");await loadOwner();return true;
+  const updatedClient={...client,...values};
+  await loadOwner();
+  say("appMsg","Fiche client enregistrée. Tu peux maintenant envoyer le lien au client :");
+  $("appMsg").appendChild(document.createTextNode(" "));
+  $("appMsg").appendChild(actionButton("Envoyer le lien par WhatsApp","edit",()=>sendClientAccessWhatsApp(updatedClient)));
+  return true;
  });
 }
 async function changeClientAccess(client){
