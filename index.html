@@ -585,7 +585,7 @@ async function loadClientAccounts(){
 function editClientAccount(client){
  openEditor("Modifier la fiche client",[
   {key:"full_name",label:"Nom du client",value:client.full_name||"",required:true},
-  {key:"email",label:"Adresse e-mail de connexion",type:"email",value:client.email||"",required:true},
+  {key:"email",label:"Adresse e-mail de connexion (facultatif)",type:"email",value:client.email||""},
   {key:"phone",label:"Téléphone",type:"tel",value:client.phone||""},
   {key:"couple_name",label:"Nom du couple",value:client.couple_name||"",required:true},
   {key:"wedding_date",label:"Date du mariage",type:"date",value:client.wedding_date||""},
