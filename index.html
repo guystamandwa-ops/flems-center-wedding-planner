@@ -569,6 +569,7 @@ async function loadClientAccounts(){
   const actions=document.createElement("div");actions.className="actions";
   if(client.has_account){
    actions.appendChild(actionButton("Modifier la fiche","edit",()=>editClientAccount(client)));
+   actions.appendChild(actionButton("Envoyer le lien par WhatsApp","",()=>sendClientAccessWhatsApp(client)));
    actions.appendChild(actionButton(client.access_active?"Désactiver l’accès":"Réactiver l’accès",client.access_active?"danger":"",()=>changeClientAccess(client)));
    actions.appendChild(actionButton("Supprimer le compte","danger",()=>deleteClientAccount(client)));
   }else{
@@ -581,6 +582,19 @@ async function loadClientAccounts(){
   }
   row.append(name,details,status,actions);host.appendChild(row);
  });
+}
+function sendClientAccessWhatsApp(client){
+ let phone=String(client.phone||"").replace(/\D/g,"");
+ if(phone.startsWith("00"))phone=phone.slice(2);
+ if(phone.startsWith("0"))phone="243"+phone.slice(1);
+ else if(phone.length===9)phone="243"+phone;
+ if(phone.length<10||phone.length>15){say("appMsg","Ajoute un numéro WhatsApp valide dans la fiche de "+(client.full_name||"ce client")+" avant d’envoyer le lien.","error");return;}
+ const appUrl=location.origin+location.pathname;
+ const name=client.full_name||"Bonjour";
+ const message="Bonjour "+name+" !\n\nVotre espace personnel FLEMS CENTER est disponible.\n\nOuvrez l’application ici : "+appUrl+"\n\nIdentifiant : votre numéro de téléphone ("+client.phone+").\nUtilisez le mot de passe qui vous a été communiqué pour vous connecter.\n\nBienvenue chez FLEMS CENTER – WEDDING PLANNER.\nL’élégance au cœur de chaque célébration.";
+ const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+ const link=document.createElement("a");link.href=waUrl;link.target="_blank";link.rel="noopener noreferrer";link.click();
+ say("appMsg","WhatsApp s’ouvre avec le lien de connexion pour "+name+". Vérifie le message puis appuie sur Envoyer dans WhatsApp.");
 }
 function editClientAccount(client){
  openEditor("Modifier la fiche client",[
