@@ -1239,10 +1239,11 @@ function playFlemsLaunchWelcome(){
  const synth=window.speechSynthesis;
  synth.cancel();
  const utterance=new SpeechSynthesisUtterance(flemsLaunchAnnouncement);
- utterance.lang="fr-FR";utterance.rate=0.88;utterance.pitch=0.96;utterance.volume=1;
+ utterance.lang="fr-FR";utterance.rate=0.91;utterance.pitch=1.08;utterance.volume=1;
  const voices=synth.getVoices();
  const french=voices.filter(v=>/^fr([_-]|$)/i.test(v.lang||""));
- const preferred=french.find(v=>/premium|enhanced|natural|google français|france/i.test(v.name))||french.find(v=>v.default)||french[0];
+ const femaleFrench=french.filter(v=>/am[eé]lie|audrey|julie|marie|virginie|hortense|elo[iï]se|celine|céline|pauline|sophie|camille|female|féminin/i.test(v.name||""));
+ const preferred=femaleFrench.find(v=>/premium|enhanced|natural/i.test(v.name))||femaleFrench.find(v=>/fr[-_]?fr/i.test(v.lang||""))||femaleFrench[0]||french.find(v=>/premium|enhanced|natural/i.test(v.name))||french.find(v=>v.default)||french[0];
  if(preferred)utterance.voice=preferred;
  utterance.onstart=()=>{if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="Message de bienvenue en cours…";if(flemsLaunchVoiceButton)flemsLaunchVoiceButton.textContent="▶ Réécouter le message";};
  utterance.onend=()=>{if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="Bienvenue chez Flems Center. Nous vous souhaitons une excellente expérience.";};
