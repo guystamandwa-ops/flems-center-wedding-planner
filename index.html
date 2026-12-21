@@ -31,8 +31,26 @@
 @keyframes welcomePulse{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.25);opacity:0}}
 @keyframes welcomeOrbit{from{rotate:0deg}to{rotate:360deg}}
 @media(prefers-reduced-motion:reduce){.invitation-welcome-card,.invitation-welcome-logo,.invitation-welcome-logo-wrap:before,.invitation-welcome-logo-wrap:after,.invitation-welcome-screen:before,.invitation-welcome-screen:after,.invitation-welcome-kicker,.invitation-welcome-card h1,.invitation-welcome-card #invitationWelcomeGuest,.invitation-welcome-card #invitationWelcomeDetails,.invitation-welcome-actions{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+
+/* Écran animé au lancement général de l’application */
+#flemsLaunchScreen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#fffefa 0%,#f6ead5 58%,#d8bd8d 100%);opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+#flemsLaunchScreen.is-closing{opacity:0;visibility:hidden;pointer-events:none}
+.flems-launch-inner{width:min(100%,460px);text-align:center;padding:38px 26px;border:1px solid #bd9658;border-radius:28px;background:#fffdf8ed;box-shadow:0 25px 80px #49382d30;animation:flemsLaunchIn 1.15s cubic-bezier(.2,.75,.25,1) both}
+.flems-launch-emblem{width:116px;height:116px;margin:0 auto 20px;position:relative;display:grid;place-items:center}
+.flems-launch-emblem:before,.flems-launch-emblem:after{content:"";position:absolute;inset:0;border:1px solid #b58a45;border-radius:50%;animation:flemsLaunchPulse 2.4s ease-out infinite}
+.flems-launch-emblem:after{animation-delay:1.2s}
+.flems-launch-emblem img{position:relative;z-index:1;width:82px;height:82px;object-fit:contain;border-radius:18px;animation:flemsLaunchFloat 3s ease-in-out infinite;filter:drop-shadow(0 8px 12px #b58a4550)}
+.flems-launch-kicker{font:11px Arial,sans-serif;letter-spacing:.28em;color:#9b7438;animation:flemsLaunchText .8s .35s both}
+.flems-launch-title{font:500 clamp(27px,7vw,38px) Georgia,serif;color:#49382d;margin:13px 0 7px;animation:flemsLaunchText .8s .55s both}
+.flems-launch-subtitle{font:13px Arial,sans-serif;letter-spacing:.12em;color:#8a6a3e;animation:flemsLaunchText .8s .8s both}
+.flems-launch-rule{width:76px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#b58a45,transparent);animation:flemsLaunchText .8s 1s both}
+@keyframes flemsLaunchIn{from{opacity:0;transform:translateY(28px) scale(.94);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes flemsLaunchText{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes flemsLaunchFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes flemsLaunchPulse{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 </style></head>
 <body>
+<div id="flemsLaunchScreen" aria-label="Bienvenue chez Flems Center" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flems Center"></div><div class="flems-launch-kicker">FLEMS CENTER PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div></div></div>
 <header><img class="brand-mark" src="./icons/flems-icon-192.png" alt="Icône Flems Center"><h1>FLEMS CENTER</h1><p><strong>WEDDING PLANNER</strong></p><p><em>L'élégance au cœur de chaque célébration.</em></p><p>Bienvenue chez Flems Center, créons ensemble des souvenirs inoubliables.</p></header>
 <main>
 <section id="auth" class="auth"><h2>Connexion à Flems Center</h2><p class="small">Connecte-toi avec ton adresse e-mail ou ton numéro de téléphone et ton mot de passe.</p><div id="authMsg" class="message"></div><div id="loginForm"><label for="email">Adresse e-mail ou numéro de téléphone</label><input id="email" type="text" autocomplete="username" placeholder="exemple@email.com ou +243..."><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"><button id="login" style="width:100%">Se connecter</button><button id="forgot" class="secondary" style="width:100%">J'ai oublié mon mot de passe</button></div><div id="newPassForm" class="hidden"><h3>Créer un nouveau mot de passe</h3><label for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password"><button id="savePass" style="width:100%">Enregistrer le mot de passe</button></div></section>
