@@ -1229,8 +1229,29 @@ $("startEmployeeQrScan")?.addEventListener("click",()=>startQrScanner("employeeQ
 $("stopEmployeeQrScan")?.addEventListener("click",stopQrScanner);$("showOwnerEvents")?.addEventListener("click",()=>{const panel=$("ownerEventsPanel");panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});});$("hideOwnerEvents")?.addEventListener("click",()=>{$("ownerEventsPanel").classList.add("hidden");$("showOwnerEvents").scrollIntoView({behavior:"smooth",block:"center"});});$("addCouple").addEventListener("click",addCouple);$("gCouple").addEventListener("change",loadGuests);$("drinkCouple").addEventListener("change",()=>loadDrinkOptions($("drinkCouple").value,"drinkOptions",false));$("addGuest").addEventListener("click",addGuest);$("bCouple").addEventListener("change",loadBudget);$("saveBudget").addEventListener("click",saveBudget);$("addExpense").addEventListener("click",addExpense);$("addTask").addEventListener("click",addTask);$("addEvent").addEventListener("click",addEvent);$("myAddGuest").addEventListener("click",addMyGuest);$("addDrink").addEventListener("click",()=>addDrinkOption(false));$("myAddDrink").addEventListener("click",()=>addDrinkOption(true));$("exportGuestPdf").addEventListener("click",()=>exportGuestListPdf(false));$("exportDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(false));$("exportMyGuestPdf").addEventListener("click",()=>exportGuestListPdf(true));$("exportMyDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(true));
 window.addEventListener("online",syncPendingQrCheckins);
 const flemsLaunchScreen=document.getElementById("flemsLaunchScreen");
-window.setTimeout(()=>{if(flemsLaunchScreen){flemsLaunchScreen.classList.add("is-closing");window.setTimeout(()=>flemsLaunchScreen.remove(),850);}},3200);
-start();
+const flemsLaunchStartedAt=Date.now();
+let flemsLaunchFinished=false;
+function closeFlemsLaunchScreen(){
+ if(flemsLaunchFinished||!flemsLaunchScreen)return;
+ flemsLaunchFinished=true;
+ flemsLaunchScreen.classList.add("is-closing");
+ window.setTimeout(()=>flemsLaunchScreen.remove(),850);
+}
+function finishFlemsLaunchWhenReady(){
+ const remaining=Math.max(0,3800-(Date.now()-flemsLaunchStartedAt));
+ window.setTimeout(closeFlemsLaunchScreen,remaining);
+}
+const flemsLaunchFailsafe=window.setTimeout(closeFlemsLaunchScreen,9000);
+window.addEventListener("pageshow",event=>{
+ if(!event.persisted||!flemsLaunchScreen||flemsLaunchFinished)return;
+ flemsLaunchScreen.classList.remove("is-closing");
+ const inner=flemsLaunchScreen.querySelector(".flems-launch-inner");
+ if(inner){inner.style.animation="none";void inner.offsetWidth;inner.style.animation="";}
+});
+Promise.resolve().then(()=>start()).catch(error=>console.error("Erreur au démarrage de Flems Center :",error)).finally(()=>{
+ window.clearTimeout(flemsLaunchFailsafe);
+ finishFlemsLaunchWhenReady();
+});
 // L’icône et l’installation PWA fonctionnent sur les pages servies en HTTPS (GitHub Pages).
 if("serviceWorker" in navigator && location.protocol === "https:"){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker non enregistré :",error)));
