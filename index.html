@@ -43,14 +43,14 @@
 .flems-launch-kicker{font:11px Arial,sans-serif;letter-spacing:.28em;color:#9b7438;animation:flemsLaunchText .8s .35s both}
 .flems-launch-title{font:500 clamp(27px,7vw,38px) Georgia,serif;color:#49382d;margin:13px 0 7px;animation:flemsLaunchText .8s .55s both}
 .flems-launch-subtitle{font:13px Arial,sans-serif;letter-spacing:.12em;color:#8a6a3e;animation:flemsLaunchText .8s .8s both}
-.flems-launch-rule{width:76px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#b58a45,transparent);animation:flemsLaunchText .8s 1s both}
+.flems-launch-rule{width:76px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#b58a45,transparent);animation:flemsLaunchText .8s 1s both}.flems-launch-voice-status{min-height:18px;margin:12px 0 8px;color:#806f60;font:12px Arial,sans-serif}.flems-launch-voice-button{display:inline-block;margin:8px auto 0;padding:12px 20px;border:1px solid #a77d3d;border-radius:999px;background:linear-gradient(135deg,#b58a45,#8f672f);color:#fff;font:600 14px Arial,sans-serif;box-shadow:0 5px 16px #49382d25}.flems-launch-voice-button:active{transform:scale(.98)}
 @keyframes flemsLaunchIn{from{opacity:0;transform:translateY(28px) scale(.94);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes flemsLaunchText{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes flemsLaunchFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
 @keyframes flemsLaunchPulse{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 </style></head>
 <body>
-<div id="flemsLaunchScreen" aria-label="Bienvenue chez Flems Center" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flems Center"></div><div class="flems-launch-kicker">FLEMS CENTER PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div></div></div>
+<div id="flemsLaunchScreen" aria-label="Bienvenue chez Flems Center" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flems Center"></div><div class="flems-launch-kicker">FLEMS CENTER PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flems Center.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
 <header><img class="brand-mark" src="./icons/flems-icon-192.png" alt="Icône Flems Center"><h1>FLEMS CENTER</h1><p><strong>WEDDING PLANNER</strong></p><p><em>L'élégance au cœur de chaque célébration.</em></p><p>Bienvenue chez Flems Center, créons ensemble des souvenirs inoubliables.</p></header>
 <main>
 <section id="auth" class="auth"><h2>Connexion à Flems Center</h2><p class="small">Connecte-toi avec ton adresse e-mail ou ton numéro de téléphone et ton mot de passe.</p><div id="authMsg" class="message"></div><div id="loginForm"><label for="email">Adresse e-mail ou numéro de téléphone</label><input id="email" type="text" autocomplete="username" placeholder="exemple@email.com ou +243..."><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"><button id="login" style="width:100%">Se connecter</button><button id="forgot" class="secondary" style="width:100%">J'ai oublié mon mot de passe</button></div><div id="newPassForm" class="hidden"><h3>Créer un nouveau mot de passe</h3><label for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password"><button id="savePass" style="width:100%">Enregistrer le mot de passe</button></div></section>
@@ -1228,6 +1228,30 @@ $("stopClientQrScan")?.addEventListener("click",stopQrScanner);
 $("startEmployeeQrScan")?.addEventListener("click",()=>startQrScanner("employeeQrVideo","employeeQrResult"));
 $("stopEmployeeQrScan")?.addEventListener("click",stopQrScanner);$("showOwnerEvents")?.addEventListener("click",()=>{const panel=$("ownerEventsPanel");panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});});$("hideOwnerEvents")?.addEventListener("click",()=>{$("ownerEventsPanel").classList.add("hidden");$("showOwnerEvents").scrollIntoView({behavior:"smooth",block:"center"});});$("addCouple").addEventListener("click",addCouple);$("gCouple").addEventListener("change",loadGuests);$("drinkCouple").addEventListener("change",()=>loadDrinkOptions($("drinkCouple").value,"drinkOptions",false));$("addGuest").addEventListener("click",addGuest);$("bCouple").addEventListener("change",loadBudget);$("saveBudget").addEventListener("click",saveBudget);$("addExpense").addEventListener("click",addExpense);$("addTask").addEventListener("click",addTask);$("addEvent").addEventListener("click",addEvent);$("myAddGuest").addEventListener("click",addMyGuest);$("addDrink").addEventListener("click",()=>addDrinkOption(false));$("myAddDrink").addEventListener("click",()=>addDrinkOption(true));$("exportGuestPdf").addEventListener("click",()=>exportGuestListPdf(false));$("exportDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(false));$("exportMyGuestPdf").addEventListener("click",()=>exportGuestListPdf(true));$("exportMyDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(true));
 window.addEventListener("online",syncPendingQrCheckins);
+const flemsLaunchVoiceButton=document.getElementById("flemsLaunchVoiceButton");
+const flemsLaunchVoiceStatus=document.getElementById("flemsLaunchVoiceStatus");
+const flemsLaunchAnnouncement="Bienvenue chez Flems Center Wedding Planner. L’élégance est au cœur de chaque célébration. Nous sommes heureux de vous accueillir et de vous accompagner dans la création de moments inoubliables. Merci de votre confiance. Flems Center, l’excellence dans l’organisation de vos événements.";
+function playFlemsLaunchWelcome(){
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+  if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="La lecture vocale n’est pas disponible sur ce navigateur.";
+  return false;
+ }
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ const utterance=new SpeechSynthesisUtterance(flemsLaunchAnnouncement);
+ utterance.lang="fr-FR";utterance.rate=0.88;utterance.pitch=0.96;utterance.volume=1;
+ const voices=synth.getVoices();
+ const french=voices.filter(v=>/^fr([_-]|$)/i.test(v.lang||""));
+ const preferred=french.find(v=>/premium|enhanced|natural|google français|france/i.test(v.name))||french.find(v=>v.default)||french[0];
+ if(preferred)utterance.voice=preferred;
+ utterance.onstart=()=>{if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="Message de bienvenue en cours…";if(flemsLaunchVoiceButton)flemsLaunchVoiceButton.textContent="▶ Réécouter le message";};
+ utterance.onend=()=>{if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="Bienvenue chez Flems Center. Nous vous souhaitons une excellente expérience.";};
+ utterance.onerror=()=>{if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="Touchez le bouton pour autoriser la lecture vocale sur votre iPhone.";};
+ try{synth.speak(utterance);return true;}catch(error){if(flemsLaunchVoiceStatus)flemsLaunchVoiceStatus.textContent="Touchez le bouton pour écouter le message.";return false;}
+}
+if(flemsLaunchVoiceButton)flemsLaunchVoiceButton.addEventListener("click",playFlemsLaunchWelcome);
+// Tentative de lecture à l’ouverture. Safari/iOS peut exiger un premier toucher : le bouton reste disponible.
+window.setTimeout(()=>{if(!window.speechSynthesis)return;playFlemsLaunchWelcome();},450);
 const flemsLaunchScreen=document.getElementById("flemsLaunchScreen");
 const flemsLaunchStartedAt=Date.now();
 let flemsLaunchFinished=false;
@@ -1238,10 +1262,10 @@ function closeFlemsLaunchScreen(){
  window.setTimeout(()=>flemsLaunchScreen.remove(),850);
 }
 function finishFlemsLaunchWhenReady(){
- const remaining=Math.max(0,3800-(Date.now()-flemsLaunchStartedAt));
+ const remaining=Math.max(0,5200-(Date.now()-flemsLaunchStartedAt));
  window.setTimeout(closeFlemsLaunchScreen,remaining);
 }
-const flemsLaunchFailsafe=window.setTimeout(closeFlemsLaunchScreen,9000);
+const flemsLaunchFailsafe=window.setTimeout(closeFlemsLaunchScreen,14000);
 window.addEventListener("pageshow",event=>{
  if(!event.persisted||!flemsLaunchScreen||flemsLaunchFinished)return;
  flemsLaunchScreen.classList.remove("is-closing");
