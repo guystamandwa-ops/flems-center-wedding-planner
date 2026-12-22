@@ -1,4 +1,4 @@
-const CACHE_NAME = "flems-center-v10";
+const CACHE_NAME = "flems-center-v11";
 const APP_SHELL = [
   new URL("./index.html", self.registration.scope).href,
   new URL("./icons/flems-icon-192.png", self.registration.scope).href,
