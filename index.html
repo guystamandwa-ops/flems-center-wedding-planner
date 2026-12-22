@@ -344,7 +344,7 @@ footer{color:#bcae95}
     <div class="item"><h3>Inviter un client</h3>
       <label for="accessClientCouple">Mariage à associer</label><select id="accessClientCouple"></select>
       <label for="accessClientName">Nom du client</label><input id="accessClientName" maxlength="100" placeholder="Nom et prénom">
-      <label for="accessClientPhone">Numéro WhatsApp du client</label><input id="accessClientPhone" type="tel" placeholder="+243..."><label for="accessClientEmail">Adresse e-mail du client</label><input id="accessClientEmail" type="email" placeholder="client@exemple.com"><button id="inviteClientButton" type="button">Préparer l’invitation WhatsApp</button>
+      <label for="accessClientPhone">Numéro WhatsApp du client</label><input id="accessClientPhone" type="tel" placeholder="+243..."><label for="accessClientEmail">Adresse e-mail du client</label><input id="accessClientEmail" type="email" placeholder="client@exemple.com"><button id="inviteClientButton" type="button">Créer et envoyer l’accès complet</button>
       <div id="accessClientMessage" class="message" aria-live="polite"></div>
     </div>
     <div class="item"><h3>Inviter un employé</h3>
@@ -849,7 +849,16 @@ async function start(){
  sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){page("auth");$("loginForm").classList.add("hidden");$("newPassForm").classList.remove("hidden");say("authMsg","Choisis maintenant ton nouveau mot de passe.");}else if(event==="SIGNED_OUT"){page("auth");$("loginForm").classList.remove("hidden");$("newPassForm").classList.add("hidden");}});
  const {data,error}=await sb.auth.getSession();if(error){page("auth");say("authMsg",error.message,"error");return;}if(data.session)await enter(data.session.user);else page("auth");
 }
-async function login(){clear("authMsg");const identifier=$("email").value.trim(),password=$("password").value;if(!identifier||!password){say("authMsg","Saisis ton adresse e-mail ou ton numéro de téléphone et ton mot de passe.","error");return;}const credentials=identifier.includes("@")?{email:identifier,password}:{phone:identifier.replace(/[\s().-]/g,""),password};const {data,error}=await sb.auth.signInWithPassword(credentials);if(error){say("authMsg","Connexion impossible : vérifie ton identifiant et ton mot de passe.","error");return;}await enter(data.user);}
+async function login(){
+ clear("authMsg");
+ const identifier=$("email").value.trim(),password=$("password").value;
+ if(!identifier||!password){say("authMsg","Saisis ton adresse e-mail ou ton numéro de téléphone et ton mot de passe.","error");return;}
+ const normalizedPhone=identifier.replace(/[\s().-]/g,"");
+ const credentials=identifier.includes("@")?{email:identifier.toLowerCase(),password}:{phone:normalizedPhone,password};
+ const {data,error}=await sb.auth.signInWithPassword(credentials);
+ if(error){say("authMsg","Connexion impossible : vérifie ton identifiant et ton mot de passe. Utilise le numéro au format +243… ou l’adresse e-mail enregistrée.","error");return;}
+ await enter(data.user);
+}
 async function forgot(){const identifier=$("email").value.trim();if(!identifier||!identifier.includes("@")){say("authMsg","La réinitialisation par e-mail nécessite une adresse e-mail. Pour un compte téléphone, contacte Flem's Wedding afin de réinitialiser le mot de passe.","error");return;}const redirectTo=location.origin+location.pathname;const {error}=await sb.auth.resetPasswordForEmail(identifier,{redirectTo});if(error)say("authMsg","Envoi impossible : "+error.message,"error");else say("authMsg","Un lien de réinitialisation a été envoyé. Vérifie ta boîte e-mail et les courriers indésirables.");}
 async function savePassword(){const password=$("newPass").value;if(password.length<8){say("authMsg","Le mot de passe doit contenir au moins 8 caractères.","error");return;}const {error}=await sb.auth.updateUser({password});if(error)say("authMsg",error.message,"error");else{say("authMsg","Mot de passe enregistré. Tu peux te connecter.");$("newPassForm").classList.add("hidden");$("loginForm").classList.remove("hidden");}}
 async function changeOwnPassword(){const password=$("ownNewPassword").value;if(password.length<8){say("ownPasswordMessage","Le mot de passe doit contenir au moins 8 caractères.","error");return;}const {error}=await sb.auth.updateUser({password});if(error)say("ownPasswordMessage","Modification impossible : "+error.message,"error");else{$("ownNewPassword").value="";say("ownPasswordMessage","Ton nouveau mot de passe a été enregistré.");}}
@@ -912,8 +921,7 @@ async function loadClientAccounts(){
   const actions=document.createElement("div");actions.className="actions";
   if(client.has_account){
    actions.appendChild(actionButton("Modifier la fiche","edit",()=>editClientAccount(client)));
-   actions.appendChild(actionButton("Envoyer le lien par WhatsApp","",()=>sendClientAccessWhatsApp(client)));
-   actions.appendChild(actionButton("Envoyer le code d’accès","edit",()=>sendClientEventPassword(client)));
+   actions.appendChild(actionButton("Renvoyer l’accès complet","",()=>sendClientEventPassword(client)));
    actions.appendChild(actionButton(client.access_active?"Désactiver l’accès":"Réactiver l’accès",client.access_active?"danger":"",()=>changeClientAccess(client)));
    actions.appendChild(actionButton("Supprimer le compte","danger",()=>deleteClientAccount(client)));
   }else{
@@ -929,31 +937,26 @@ async function loadClientAccounts(){
 }
 async function sendClientEventPassword(client){
  if(!client?.couple_id||!client?.has_account){say("appMsg","Cette fiche ne possède pas de compte client actif.","error");return;}
- const useWhatsApp=confirm("Choisis le mode d’envoi du code.\n\nOK : WhatsApp.\nAnnuler : e-mail.");
- let phone="";
- if(useWhatsApp){
-  phone=String(client.phone||"").replace(/\D/g,"");
-  if(phone.startsWith("00"))phone=phone.slice(2);
-  if(phone.startsWith("0"))phone="243"+phone.slice(1);
-  else if(phone.length===9)phone="243"+phone;
-  if(phone.length<10||phone.length>15){say("appMsg","Ajoute un numéro WhatsApp valide dans la fiche de "+(client.full_name||"ce client")+" avant de créer le code.","error");return;}
- }else if(!client.email){
-  say("appMsg","Aucune adresse e-mail n’est enregistrée dans cette fiche client. Ajoute un e-mail ou choisis WhatsApp.","error");return;
- }
- if(!confirm("Créer un nouveau code d’accès pour "+(client.full_name||client.couple_name||"ce client")+" ? L’ancien code ne fonctionnera plus."))return;
- const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"create_event_password",couple_id:client.couple_id}});
- if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Impossible de générer le code d’accès.","error");return;}
+ if(client.access_active===false){say("appMsg","Cet accès client est désactivé. Réactive-le avant de renvoyer les identifiants.","error");return;}
+ const useWhatsApp=confirm("Envoi de l’accès complet.\n\nOK : WhatsApp.\nAnnuler : e-mail.");
+ let phone=String(client.phone||"").replace(/\D/g,"");
+ if(phone.startsWith("00"))phone=phone.slice(2);
+ if(phone.startsWith("0"))phone="243"+phone.slice(1);
+ else if(phone.length===9)phone="243"+phone;
+ if(useWhatsApp&&(phone.length<10||phone.length>15)){say("appMsg","Ajoute un numéro WhatsApp valide dans la fiche client.","error");return;}
+ if(!useWhatsApp&&!client.email){say("appMsg","Aucune adresse e-mail n’est enregistrée dans cette fiche.","error");return;}
+ if(!confirm("Renouveler le mot de passe du compte ET le code du mariage pour "+(client.full_name||client.couple_name||"ce client")+" ? Les anciens codes ne fonctionneront plus."))return;
+ const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"reset_client_access",user_id:client.user_id,couple_id:client.couple_id}});
+ if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Impossible de renouveler l’accès.","error");return;}
  const name=client.full_name||"Bonjour";
  const appUrl=location.origin+location.pathname;
- const message="Bonjour "+name+" !\n\nVoici l’accès à votre espace mariage FLEM'S WEDDING.\nLien : "+appUrl+"\nIdentifiant : votre numéro de téléphone ("+(client.phone||"celui utilisé à la connexion")+")\nCode d’accès au mariage : "+data.event_password+"\n\nConnectez-vous avec votre compte personnel, puis saisissez ce code pour ouvrir votre espace mariage.\n\nL’élégance au cœur de chaque célébration.";
+ const message="Bonjour "+name+" !\n\nVoici votre accès complet à votre espace FLEM'S WEDDING.\nLien : "+appUrl+"\nTéléphone : "+client.phone+"\nE-mail : "+client.email+"\nMot de passe provisoire du compte : "+data.temporary_password+"\nCode d’accès au mariage : "+data.event_password+"\n\nÉtapes : ouvrez le lien, connectez-vous avec votre téléphone OU votre e-mail et le mot de passe provisoire, puis saisissez le code du mariage demandé à l’écran.\n\nL’élégance au cœur de chaque célébration.";
  if(useWhatsApp){
-  const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
-  say("appMsg","Code créé. Ouverture de WhatsApp avec le message prêt à envoyer. Dans WhatsApp, appuie sur Envoyer.");
-  location.assign(waUrl);
+  location.assign("https://wa.me/"+phone+"?text="+encodeURIComponent(message));
+  say("appMsg","Accès complet renouvelé. WhatsApp s’ouvre avec le lien et les deux codes prêts à envoyer. Appuie sur Envoyer dans WhatsApp.");
  }else{
-  const mailUrl="mailto:"+encodeURIComponent(client.email)+"?subject="+encodeURIComponent("Votre code d’accès FLEM'S WEDDING")+"&body="+encodeURIComponent(message);
-  say("appMsg","Code créé. Ouverture de ton application e-mail avec le message prêt à envoyer.");
-  location.assign(mailUrl);
+  location.assign("mailto:"+encodeURIComponent(client.email)+"?subject="+encodeURIComponent("Votre accès complet FLEM'S WEDDING")+"&body="+encodeURIComponent(message));
+  say("appMsg","Accès complet renouvelé. Ton application e-mail s’ouvre avec le message prêt à envoyer.");
  }
 }
 function sendClientAccessWhatsApp(client){
@@ -984,7 +987,7 @@ function editClientAccount(client){
   await loadOwner();
   say("appMsg","Fiche client enregistrée. Tu peux maintenant envoyer le lien au client :");
   $("appMsg").appendChild(document.createTextNode(" "));
-  $("appMsg").appendChild(actionButton("Envoyer le lien par WhatsApp","edit",()=>sendClientAccessWhatsApp(updatedClient)));
+  $("appMsg").appendChild(actionButton("Renvoyer l’accès complet","edit",()=>sendClientEventPassword(updatedClient)));
   return true;
  });
 }
@@ -1002,7 +1005,7 @@ async function deleteClientAccount(client){
  if(error||!data?.ok){say("appMsg",error?.message||data?.error||"Suppression du compte impossible.","error");return;}
  say("appMsg","Compte client supprimé. Le dossier du mariage a été conservé.");await loadOwner();
 }
-async function inviteClientAccount(){const coupleId=$("accessClientCouple").value,full_name=$("accessClientName").value.trim(),phone=$("accessClientPhone").value.trim().replace(/[\\s().-]/g,""),email=$("accessClientEmail").value.trim().toLowerCase();if(!coupleId||!full_name||!/^\\+[1-9]\\d{7,14}$/.test(phone)||!/^\\S+@\\S+\\.\\S+$/.test(email)){say("accessClientMessage","Indique le mariage, le nom, un numéro international (+243...) et une adresse e-mail valide. Le client pourra utiliser l’un ou l’autre avec le même mot de passe.","error");return;}const button=$("inviteClientButton");button.disabled=true;button.textContent="Création du compte…";try{const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"invite_client_phone",couple_id:coupleId,full_name,phone,email}});if(error||!data?.ok){say("accessClientMessage",error?.message||data?.error||"Le compte client n’a pas pu être créé.","error");return;}const textMessage="Bonjour "+full_name+", voici ton accès personnel à FLEM'S WEDDING pour votre mariage.\\n\\nLien : "+location.origin+location.pathname+"\\nTéléphone : "+phone+"\\nE-mail : "+email+"\\nMot de passe provisoire : "+data.temporary_password+"\\n\\nTu peux te connecter avec ton numéro OU ton adresse e-mail et ce même mot de passe. Après connexion, change ton mot de passe.";const waUrl="https://wa.me/"+phone.replace(/^\\+/,"")+"?text="+encodeURIComponent(textMessage);say("accessClientMessage","Compte créé avec les deux identifiants. Ouverture de WhatsApp avec le lien et le mot de passe prêts à envoyer. Dans WhatsApp, appuie sur Envoyer.");$("accessClientName").value="";$("accessClientPhone").value="";$("accessClientEmail").value="";await loadClientAccounts();location.assign(waUrl);}finally{button.disabled=false;button.textContent="Préparer l’invitation WhatsApp";}}
+async function inviteClientAccount(){const coupleId=$("accessClientCouple").value,full_name=$("accessClientName").value.trim(),phone=$("accessClientPhone").value.trim().replace(/[\\s().-]/g,""),email=$("accessClientEmail").value.trim().toLowerCase();if(!coupleId||!full_name||!/^\\+[1-9]\\d{7,14}$/.test(phone)||!/^\\S+@\\S+\\.\\S+$/.test(email)){say("accessClientMessage","Indique le mariage, le nom, un numéro international (+243...) et une adresse e-mail valide. Le client pourra utiliser l’un ou l’autre avec le même mot de passe.","error");return;}const button=$("inviteClientButton");button.disabled=true;button.textContent="Création du compte…";try{const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"invite_client_phone",couple_id:coupleId,full_name,phone,email}});if(error||!data?.ok){say("accessClientMessage",error?.message||data?.error||"Le compte client n’a pas pu être créé.","error");return;}const textMessage="Bonjour "+full_name+", voici votre accès personnel à FLEM'S WEDDING.\n\nLien : "+location.origin+location.pathname+"\nTéléphone : "+phone+"\nE-mail : "+email+"\nMot de passe provisoire du compte : "+data.temporary_password+"\nCode d’accès au mariage : "+data.event_password+"\n\nConnectez-vous avec votre téléphone OU votre e-mail et le mot de passe provisoire. Après connexion, saisissez le code du mariage pour ouvrir votre espace."const waUrl="https://wa.me/"+phone.replace(/^\\+/,"")+"?text="+encodeURIComponent(textMessage);say("accessClientMessage","Compte créé avec les deux identifiants. Ouverture de WhatsApp avec le lien et le mot de passe prêts à envoyer. Dans WhatsApp, appuie sur Envoyer.");$("accessClientName").value="";$("accessClientPhone").value="";$("accessClientEmail").value="";await loadClientAccounts();location.assign(waUrl);}finally{button.disabled=false;button.textContent="Créer et envoyer l’accès complet";}}
 async function inviteEmployeeAccount(){const full_name=$("accessEmployeeName").value.trim(),email=$("accessEmployeeEmail").value.trim();if(!full_name||!email){say("accessEmployeeMessage","Indique le nom et l’adresse e-mail de l’employé.","error");return;}const button=$("inviteEmployeeButton");button.disabled=true;button.textContent="Envoi de l’invitation…";try{const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"invite_employee",full_name,email}});if(error||!data?.ok){say("accessEmployeeMessage",error?.message||data?.error||"L’invitation n’a pas pu être envoyée.","error");return;}say("accessEmployeeMessage",data.message||"Invitation envoyée.");$("accessEmployeeName").value="";$("accessEmployeeEmail").value="";await loadEmployeeAccounts();}finally{button.disabled=false;button.textContent="Envoyer l’invitation à l’employé";}}
 async function loadOwner(){clear("appMsg");const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,phone,email,venue,venue_address,theme_color,guestbook_token").order("created_at",{ascending:false});if(error){say("appMsg","Chargement des couples impossible : "+error.message,"error");return;}couples=data||[];fillCoupleMenus();await loadEmployeeAccounts();await loadClientAccounts();renderCouples();await Promise.all([loadGuests(),loadBudget(),loadTasks(),loadEvents(),loadWeddingProgram($("programCouple").value,"weddingProgram",true),loadDrinkOptions($("drinkCouple").value,"drinkOptions",false)]);if($("designCouple").value)await loadDesignPanel($("designCouple").value,"owner");}
 function renderCouples(){const z=$("couples");z.innerHTML="";if(!couples.length)listMessage("couples","Aucun couple enregistré.");couples.forEach(c=>{const d=document.createElement("div");d.className="item";const b=document.createElement("strong");b.textContent=c.couple_name;d.appendChild(b);const p=document.createElement("p");p.className="small";p.textContent=[c.wedding_date?"Mariage : "+c.wedding_date:"",c.phone,c.email,c.venue,c.venue_address].filter(Boolean).join(" · ");d.appendChild(p);const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openOwnerWedding(c.id)));actions.appendChild(actionButton("Modifier","edit",()=>editCouple(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteCouple(c)));d.appendChild(actions);z.appendChild(d);});$("nCouples").textContent=couples.length;}
