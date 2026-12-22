@@ -49,6 +49,25 @@
 @keyframes flemsLaunchText{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes flemsLaunchFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
 @keyframes flemsLaunchPulse{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+
+/* Présentation en cartes pour les invités et les boissons */
+#guests,#myGuests,#drinkOptions,#myDrinkOptions{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:stretch;margin-top:14px}
+.guest-card{padding:15px!important;border:1px solid var(--border)!important;border-radius:14px;background:linear-gradient(160deg,#fffdf9,#fbf6ed);box-shadow:0 5px 16px #49382d10;min-width:0}
+.guest-card-title{font-size:17px;font-weight:bold;color:#765638;margin:0 0 9px}
+.guest-card .drink-help{margin-top:12px;border-radius:10px}
+.guest-card .guest-drink-list{padding-top:10px;border-top:1px solid var(--border)}
+.guest-drink-options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.guest-drink-option{margin:0!important;min-height:48px;padding:10px!important;border-radius:10px!important;font:13px Arial,sans-serif}
+.guest-drink-option span{overflow-wrap:anywhere}
+.beverage-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(145deg,#fff,#fbf6ed);box-shadow:0 4px 14px #49382d0c}
+.beverage-card-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#f4ead9;font-size:22px}
+.beverage-card-body{flex:1;min-width:0}
+.beverage-card h3{margin:0;color:#765638;font-size:16px;overflow-wrap:anywhere}
+.beverage-card .small{margin:4px 0 0}
+.beverage-card .actions{flex:0 0 auto}
+.beverage-card .actions button{margin:0;padding:8px 10px;font-size:12px}
+@media(max-width:560px){#guests,#myGuests,#drinkOptions,#myDrinkOptions{grid-template-columns:1fr}.guest-card{padding:13px!important}.beverage-card{padding:12px}.beverage-card .actions button{padding:8px}}
+
 </style></head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flems Center" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flems Center"></div><div class="flems-launch-kicker">FLEMS CENTER PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flems Center.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -828,8 +847,8 @@ function renderGuests(z,data,canManage,clientMode=false){
  z.innerHTML="";
  if(!data.length){const p=document.createElement("p");p.className="empty";p.textContent="Aucun invité enregistré.";z.appendChild(p);return;}
  data.forEach(g=>{
-  const d=document.createElement("div");d.className="item";
-  const p=document.createElement("p");p.textContent=g.full_name+" — "+g.rsvp+(g.phone?" — "+g.phone:"")+(g.table_number?" — Table "+g.table_number:"")+(g.checked_in_at?" — Arrivée enregistrée":"");d.appendChild(p);
+  const d=document.createElement("div");d.className="item guest-card";
+  const p=document.createElement("p");p.className="guest-card-title";p.textContent=g.full_name+" — "+g.rsvp+(g.phone?" — "+g.phone:"")+(g.table_number?" — Table "+g.table_number:"")+(g.checked_in_at?" — Arrivée enregistrée":"");d.appendChild(p);
   if(canManage&&g.invitation_token){
    const inviteUrl=location.origin+location.pathname+"?invitation="+encodeURIComponent(g.invitation_token);
    const inviteBox=document.createElement("div");inviteBox.className="drink-help";
@@ -851,9 +870,9 @@ function renderGuests(z,data,canManage,clientMode=false){
    const empty=document.createElement("p");empty.className="small";empty.textContent="Aucune boisson proposée. Ajoute d'abord les boissons dans la rubrique Boissons proposées.";drinkWrap.appendChild(empty);
   }else{
    const help=document.createElement("p");help.className="small";help.textContent="Coche une seule boisson pour cet invité. Le choix est enregistré automatiquement.";drinkWrap.appendChild(help);
-   const optionsHost=document.createElement("div");
+   const optionsHost=document.createElement("div");optionsHost.className="guest-drink-options-grid";
    g.drink_options.forEach(option=>{
-    const label=document.createElement("label");label.className="drink-choice";
+    const label=document.createElement("label");label.className="drink-choice guest-drink-option";
     const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=g.beverage_option_id===option.id;checkbox.setAttribute("aria-label",option.name);
     checkbox.addEventListener("change",async()=>{
      if(!checkbox.checked){checkbox.checked=true;say("appMsg","Un seul choix est conservé par invité. Pour changer, coche simplement une autre boisson.");return;}
@@ -891,7 +910,7 @@ async function loadDrinkOptions(coupleId,targetId,clientMode=false){
  const {data,error}=await sb.from("beverage_options").select("id,name").eq("couple_id",coupleId).order("name");
  if(error){listMessage(targetId,"Impossible de charger les boissons : "+error.message);say("appMsg","Boissons : "+error.message,"error");return;}
  if(!data.length){listMessage(targetId,"Aucune boisson proposée pour le moment. Ajoute les choix souhaités par les mariés.");return;}
- data.forEach(option=>{const row=document.createElement("div");row.className="item";const label=document.createElement("p");label.textContent=option.name;row.appendChild(label);row.appendChild(actionButton("Retirer cette boisson","danger",()=>deleteDrinkOption(option,coupleId,targetId,clientMode)));z.appendChild(row);});
+ data.forEach(option=>{const row=document.createElement("article");row.className="beverage-card";const icon=document.createElement("div");icon.className="beverage-card-icon";icon.textContent="🥤";const body=document.createElement("div");body.className="beverage-card-body";const label=document.createElement("h3");label.textContent=option.name;const note=document.createElement("p");note.className="small";note.textContent="Boisson proposée aux invités";body.append(label,note);const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Retirer","danger",()=>deleteDrinkOption(option,coupleId,targetId,clientMode)));row.append(icon,body,actions);z.appendChild(row);});
 }
 async function addDrinkOption(clientMode=false){
  const coupleId=clientMode?currentClientCouple?.id:$("drinkCouple").value;
