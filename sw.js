@@ -1,4 +1,4 @@
-const CACHE_NAME = "flems-center-v16";
+const CACHE_NAME = "flems-center-v17";
 const APP_SHELL = [
   new URL("./index.html", self.registration.scope).href,
   new URL("./manifest.webmanifest", self.registration.scope).href,
