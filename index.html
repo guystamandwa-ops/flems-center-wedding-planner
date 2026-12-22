@@ -190,6 +190,115 @@ footer{color:#bcae95}
  button{min-height:44px}
 }
 
+
+/* Habillage éditorial premium des rubriques de l’invitation invité */
+#publicInvitationView{max-width:980px;margin:0 auto;padding:clamp(12px,3vw,28px)}
+#publicInvitationView>section,#publicInvitationView #invitationVenueSection,
+#publicInvitationView #invitationProgramSection,#publicInvitationView #invitationRsvpSection,
+#publicInvitationView #invitationQrSection,#publicInvitationView #invitationDrinkSection,
+#publicInvitationView #invitationMessageSection,#publicInvitationView #invitationGuide,
+#publicInvitationView #invitationCountdown{
+ position:relative;isolation:isolate;overflow:hidden;
+ margin:18px 0;padding:clamp(18px,3.5vw,27px);
+ border:1px solid #806536;border-radius:22px;
+ background:linear-gradient(145deg,#211c13 0%,#12110e 58%,#090909 100%);
+ box-shadow:0 15px 38px #0008,inset 0 1px #f6dfa51c;
+ animation:invitationCardReveal .75s both;
+}
+#publicInvitationView>section:after,#publicInvitationView #invitationVenueSection:after,
+#publicInvitationView #invitationProgramSection:after,#publicInvitationView #invitationRsvpSection:after,
+#publicInvitationView #invitationQrSection:after,#publicInvitationView #invitationDrinkSection:after,
+#publicInvitationView #invitationMessageSection:after,#publicInvitationView #invitationGuide:after,
+#publicInvitationView #invitationCountdown:after{
+ content:"";position:absolute;z-index:-1;right:-65px;top:-85px;width:190px;height:190px;
+ border:1px solid #d6b36b35;border-radius:50%;box-shadow:0 0 0 18px #d6b36b08,0 0 0 38px #d6b36b06;
+ pointer-events:none;animation:invitationHalo 8s ease-in-out infinite alternate;
+}
+#publicInvitationView h2,#publicInvitationView h3{display:flex;align-items:center;gap:12px;color:#f0d79e;letter-spacing:.035em}
+#publicInvitationView #invitationVenueSection h3:before,
+#publicInvitationView #invitationProgramSection h3:before,
+#publicInvitationView #invitationRsvpSection h3:before,
+#publicInvitationView #invitationQrSection h3:before,
+#publicInvitationView #invitationPhotosHeading:before,
+#publicInvitationView #invitationGuide h2:before,
+#publicInvitationView #invitationDrinkSection h2:before,
+#publicInvitationView #invitationMessageSection h2:before,
+#publicInvitationView #invitationCountdown:before{
+ display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;
+ border:1px solid #c7a45e;border-radius:15px;
+ background:linear-gradient(145deg,#47371d,#17130c);
+ box-shadow:0 5px 18px #0008,0 0 20px #d6b36b20;
+ font-size:23px;animation:invitationIconFloat 4s ease-in-out infinite;
+}
+#publicInvitationView #invitationVenueSection h3:before{content:"📍"}
+#publicInvitationView #invitationProgramSection h3:before{content:"🗓️"}
+#publicInvitationView #invitationRsvpSection h3:before{content:"💌"}
+#publicInvitationView #invitationQrSection h3:before{content:"✦"}
+#publicInvitationView #invitationPhotosHeading:before{content:"📸"}
+#publicInvitationView #invitationGuide h2:before{content:"✨"}
+#publicInvitationView #invitationDrinkSection h2:before{content:"🥂"}
+#publicInvitationView #invitationMessageSection h2:before{content:"✍️"}
+#publicInvitationView #invitationCountdown:before{content:"⏳";margin-right:12px}
+#publicInvitationView #invitationCountdown{display:flex;align-items:center;gap:8px;color:#f0d79e;font:500 17px Georgia,serif}
+#publicInvitationView #invitationVenueDetails,#publicInvitationView #invitationProgram,
+#publicInvitationView #invitationRsvpStatus,#publicInvitationView #invitationGuideText{
+ color:#e7dac2;line-height:1.8
+}
+#publicInvitationView #invitationMapLink{display:inline-flex;margin-top:12px;padding:11px 16px;border:1px solid #b18c4b;border-radius:30px;color:#f2d99f;text-decoration:none;background:#302516}
+#publicInvitationView #invitationProgram>*,#publicInvitationView #invitationOptions>*{
+ margin:10px 0;padding:14px 16px;border:1px solid #6c552e;border-radius:15px;
+ background:linear-gradient(120deg,#292116,#15120d);color:#f3e6ce;
+}
+#publicInvitationView #invitationRsvpSection .actions{display:flex;flex-wrap:wrap;gap:10px}
+#publicInvitationView #invitationRsvpSection button,
+#publicInvitationView #invitationSave,#publicInvitationView #invitationBookSend,
+#publicInvitationView #invitationQrDownload,#publicInvitationView #invitationViewPhotos,
+#publicInvitationView #invitationGuideNext,#publicInvitationView #invitationRefresh,
+#publicInvitationView #invitationMapLink{
+ transition:transform .25s ease,box-shadow .25s ease;
+}
+#publicInvitationView button:hover,#publicInvitationView #invitationMapLink:hover{transform:translateY(-2px);box-shadow:0 8px 22px #d6b36b35}
+#publicInvitationView #invitationCoverPhoto{
+ display:block;width:min(100%,620px);max-height:430px;object-fit:cover;margin:0 auto 22px;
+ border:2px solid #d6b36b;border-radius:22px;box-shadow:0 18px 45px #000b,0 0 28px #d6b36b2b;
+}
+#publicInvitationView #invitationPhotosHeading{margin:26px 0 14px}
+#publicInvitationView .public-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:13px;margin-top:15px}
+#publicInvitationView .public-gallery img,#publicInvitationView .public-gallery video{
+ width:100%;max-height:340px;object-fit:cover;border:1px solid #98763c;border-radius:17px;
+ box-shadow:0 10px 28px #0009;transition:transform .35s ease,box-shadow .35s ease;
+}
+#publicInvitationView .public-gallery img:hover,#publicInvitationView .public-gallery video:hover{transform:scale(1.025);box-shadow:0 16px 36px #000b,0 0 20px #d6b36b28}
+#publicInvitationView #invitationGuide{border-style:dashed}
+#publicInvitationView #invitationGuideProgress{color:#d9bd7f;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+#publicInvitationView #invitationBookText,#publicInvitationView #invitationBookName{width:100%;margin:7px 0 14px}
+#publicInvitationView #invitationRefresh{margin:12px 0}
+@keyframes invitationCardReveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes invitationIconFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes invitationHalo{from{transform:scale(.92);opacity:.45}to{transform:scale(1.08);opacity:.9}}
+@media(max-width:600px){
+ #publicInvitationView{padding:9px}
+ #publicInvitationView>section,#publicInvitationView #invitationVenueSection,
+ #publicInvitationView #invitationProgramSection,#publicInvitationView #invitationRsvpSection,
+ #publicInvitationView #invitationQrSection,#publicInvitationView #invitationDrinkSection,
+ #publicInvitationView #invitationMessageSection,#publicInvitationView #invitationGuide,
+ #publicInvitationView #invitationCountdown{padding:16px;margin:13px 0;border-radius:18px}
+ #publicInvitationView #invitationRsvpSection .actions{display:grid;grid-template-columns:1fr}
+ #publicInvitationView #invitationRsvpSection button{width:100%}
+ #publicInvitationView #invitationVenueSection h3:before,
+ #publicInvitationView #invitationProgramSection h3:before,
+ #publicInvitationView #invitationRsvpSection h3:before,
+ #publicInvitationView #invitationQrSection h3:before,
+ #publicInvitationView #invitationPhotosHeading:before,
+ #publicInvitationView #invitationGuide h2:before,
+ #publicInvitationView #invitationDrinkSection h2:before,
+ #publicInvitationView #invitationMessageSection h2:before,
+ #publicInvitationView #invitationCountdown:before{flex-basis:42px;width:42px;height:42px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ #publicInvitationView *,#publicInvitationView *:before,#publicInvitationView *:after{animation:none!important;transition:none!important}
+}
+
 </style></head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
