@@ -1173,7 +1173,9 @@ function configureInvitationWelcome(result){
  $("invitationWelcomeEnter").onclick=()=>{const screen=$("invitationWelcomeScreen");screen.classList.add("leaving");setTimeout(()=>{screen.hidden=true;screen.classList.remove("leaving");},900);};
 }
 
-async function loadPublicInvitation(token){
+let activePublicInvitationToken=null;
+async function loadPublicInvitation(token,silentRefresh=false){
+ activePublicInvitationToken=token;
  const msg=$("invitationMessage");msg.textContent="Chargement de votre invitation…";msg.className="message ok";
  const {data,error}=await sb.rpc("get_guest_invitation",{p_token:token});
  let result=Array.isArray(data)?data[0]:data;
@@ -1187,8 +1189,7 @@ async function loadPublicInvitation(token){
  if(offlineCopy){msg.textContent="Mode hors connexion : voici la dernière version enregistrée de votre invitation. Les réponses et messages seront disponibles au retour d’Internet.";msg.className="message";}
  configureInvitationWelcome(result);
  // Tentative de lecture automatique après chargement des données de l’invitation.
- setTimeout(()=>{const listen=$("invitationWelcomeListen");if(listen&&!$("invitationWelcomeScreen").hidden)listen.click();},1100);
- showInvitationGuideStep(0);
+ if(!silentRefresh){setTimeout(()=>{const listen=$("invitationWelcomeListen");if(listen&&!$("invitationWelcomeScreen").hidden)listen.click();},1100);showInvitationGuideStep(0); }
  $("invitationCoupleName").textContent="Le mariage de "+(result.couple_name||"nos mariés");
  $("invitationGuestName").textContent="Bienvenue, "+(result.guest_name||"cher invité")+" !";
  $("invitationEnableReminders").disabled=offlineCopy;
@@ -1308,6 +1309,7 @@ $("stopClientQrScan")?.addEventListener("click",stopQrScanner);
 $("startEmployeeQrScan")?.addEventListener("click",()=>startQrScanner("employeeQrVideo","employeeQrResult"));
 $("stopEmployeeQrScan")?.addEventListener("click",stopQrScanner);$("showOwnerEvents")?.addEventListener("click",()=>{const panel=$("ownerEventsPanel");panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});});$("hideOwnerEvents")?.addEventListener("click",()=>{$("ownerEventsPanel").classList.add("hidden");$("showOwnerEvents").scrollIntoView({behavior:"smooth",block:"center"});});$("addCouple").addEventListener("click",addCouple);$("gCouple").addEventListener("change",loadGuests);$("drinkCouple").addEventListener("change",()=>loadDrinkOptions($("drinkCouple").value,"drinkOptions",false));$("addGuest").addEventListener("click",addGuest);$("bCouple").addEventListener("change",loadBudget);$("saveBudget").addEventListener("click",saveBudget);$("addExpense").addEventListener("click",addExpense);$("addTask").addEventListener("click",addTask);$("addEvent").addEventListener("click",addEvent);$("addProgramItem")?.addEventListener("click",addWeddingProgramItem);$("programCouple")?.addEventListener("change",()=>loadWeddingProgram($("programCouple").value,"weddingProgram",true));$("myAddGuest").addEventListener("click",addMyGuest);$("addDrink").addEventListener("click",()=>addDrinkOption(false));$("myAddDrink").addEventListener("click",()=>addDrinkOption(true));$("exportGuestPdf").addEventListener("click",()=>exportGuestListPdf(false));$("exportDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(false));$("exportMyGuestPdf").addEventListener("click",()=>exportGuestListPdf(true));$("exportMyDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(true));
 window.addEventListener("online",syncPendingQrCheckins);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&activePublicInvitationToken&&navigator.onLine&&$("publicInvitationView")&&!$("publicInvitationView").classList.contains("hidden"))loadPublicInvitation(activePublicInvitationToken,true);});
 const flemsLaunchVoiceButton=document.getElementById("flemsLaunchVoiceButton");
 const flemsLaunchVoiceStatus=document.getElementById("flemsLaunchVoiceStatus");
 const flemsLaunchAnnouncement="Bienvenue chez Flem's Wedding Wedding Planner. L’élégance est au cœur de chaque célébration. Nous sommes heureux de vous accueillir et de vous accompagner dans la création de moments inoubliables. Merci de votre confiance. Flem's Wedding, l’excellence dans l’organisation de vos événements.";
