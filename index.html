@@ -299,6 +299,44 @@ footer{color:#bcae95}
  #publicInvitationView *,#publicInvitationView *:before,#publicInvitationView *:after{animation:none!important;transition:none!important}
 }
 
+
+/* Invitation prestige : un décor distinct pour chaque rubrique */
+#invitationWelcomeEnter{position:relative;min-height:60px;padding:15px 24px 15px 62px!important;border:1px solid #f1d99e!important;border-radius:999px!important;background:linear-gradient(120deg,#d8b66f,#9b7136 52%,#d8b66f)!important;color:#17120b!important;font:700 15px Arial,sans-serif!important;letter-spacing:.04em;box-shadow:0 9px 28px #9b713655,inset 0 1px #fff8;animation:envelopeGlow 2.8s ease-in-out infinite}
+#invitationWelcomeEnter:before{content:"✉";position:absolute;left:23px;top:50%;transform:translateY(-50%);font-size:25px;color:#fff9e9;text-shadow:0 2px 5px #49351c}
+#invitationWelcomeEnter:after{content:"";position:absolute;left:54px;top:13px;bottom:13px;width:1px;background:#fff8}
+@keyframes envelopeGlow{0%,100%{box-shadow:0 8px 22px #9b713644,inset 0 1px #fff8}50%{box-shadow:0 10px 34px #e8c77c88,inset 0 1px #fff8}}
+.invitation-welcome-card{border:1px solid #d8b66f;background:linear-gradient(145deg,#fffdf8f7,#f5ead7f5);box-shadow:0 28px 90px #08060480}
+.invitation-welcome-screen{background:radial-gradient(ellipse at 50% 25%,#5a4526 0%,#1b1711 48%,#080808 100%)}
+.invitation-welcome-screen:before{border-color:#d8b66f99;box-shadow:0 0 50px #d8b66f22}
+#publicInvitationView .public-book-hero{position:relative;overflow:hidden;border:1px solid #b58a45;background:linear-gradient(145deg,#211b12,#100f0d 58%,#302319);box-shadow:0 18px 55px #0008}
+#publicInvitationView .public-book-hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:radial-gradient(circle at 12% 15%,#e6c780 0 1px,transparent 2px),radial-gradient(circle at 85% 28%,#e6c780 0 1px,transparent 2px),radial-gradient(circle at 70% 80%,#e6c780 0 1px,transparent 2px);background-size:95px 95px}
+#publicInvitationView .public-book-hero>*{position:relative}
+#invitationVenueSection,#invitationProgramSection,#invitationRsvpSection,#invitationQrSection,#invitationReminderSection,#invitationGuide,#invitationDrinkSection,#invitationMessageSection{position:relative;overflow:hidden;padding:22px!important;border:1px solid #a9874f!important;border-radius:18px!important;box-shadow:0 12px 30px #0005,inset 0 1px #fff1!important;margin:18px 0!important}
+#invitationVenueSection{background:linear-gradient(135deg,#182b2c,#101918 65%,#243d3a)!important}
+#invitationProgramSection{background:linear-gradient(135deg,#332319,#17110d 62%,#49351f)!important}
+#invitationRsvpSection{background:linear-gradient(135deg,#40202a,#1d1118 62%,#512c37)!important}
+#invitationQrSection{background:linear-gradient(135deg,#25233a,#12121d 62%,#35304e)!important}
+#invitationReminderSection{background:linear-gradient(135deg,#243326,#111b14 62%,#344b35)!important}
+#invitationGuide{background:linear-gradient(135deg,#29243a,#14121d 62%,#39304e)!important}
+#invitationDrinkSection{background:linear-gradient(135deg,#3b2d17,#19140c 62%,#55421f)!important}
+#invitationMessageSection{background:linear-gradient(135deg,#3a2634,#191119 62%,#503447)!important}
+#invitationVenueSection:after,#invitationProgramSection:after,#invitationRsvpSection:after,#invitationQrSection:after,#invitationReminderSection:after,#invitationGuide:after,#invitationDrinkSection:after,#invitationMessageSection:after{content:"";position:absolute;right:-35px;top:-45px;width:145px;height:145px;border:1px solid #d9b66d55;border-radius:50%;box-shadow:0 0 0 14px #d9b66d0c,0 0 0 30px #d9b66d08;pointer-events:none}
+#publicInvitationView #invitationVenueSection h3:before{content:"⌖  "}
+#publicInvitationView #invitationProgramSection h3:before{content:"✦  "}
+#publicInvitationView #invitationRsvpSection h3:before{content:"♡  "}
+#publicInvitationView #invitationQrSection h3:before{content:"▦  "}
+#invitationReminderSection h3:before{content:"♧  "}
+#invitationGuide h2:before{content:"✧  "}
+#invitationDrinkSection h2:before{content:"♜  "}
+#invitationMessageSection h2:before{content:"✎  "}
+#publicInvitationView #invitationPhotosHeading{margin:28px 0 12px;text-align:center;color:#e4c47e;letter-spacing:.08em}
+#publicInvitationView #invitationViewPhotos{display:block;margin:10px auto 16px;border:1px solid #d9b66d;border-radius:999px;background:linear-gradient(120deg,#b58a45,#6f4c22);padding:13px 22px}
+#publicInvitationView .public-gallery{padding:12px;border:1px solid #9b7946;border-radius:18px;background:linear-gradient(145deg,#211a12,#100e0b)}
+#publicInvitationView .public-gallery img{border:1px solid #c9a766;box-shadow:0 8px 20px #0008}
+#publicInvitationView .invitation-cover-photo{background:#15120d;border:2px solid #c8a45f;box-shadow:0 14px 35px #0008}
+@media(prefers-reduced-motion:reduce){#invitationWelcomeEnter{animation:none}}
+@media(max-width:560px){#invitationVenueSection,#invitationProgramSection,#invitationRsvpSection,#invitationQrSection,#invitationReminderSection,#invitationGuide,#invitationDrinkSection,#invitationMessageSection{padding:17px!important}}
+
 </style></head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -417,7 +455,7 @@ footer{color:#bcae95}
     <p id="invitationWelcomeDetails" class="small">L’élégance au cœur de chaque célébration.</p>
     <div class="invitation-welcome-actions">
       <button type="button" id="invitationWelcomeListen" class="secondary">Écouter le message de bienvenue</button>
-      <button type="button" id="invitationWelcomeEnter">Entrer dans l’invitation</button>
+      <button type="button" id="invitationWelcomeEnter">Ouvrir mon invitation</button>
     </div>
     <p id="invitationWelcomeVoiceStatus" class="small" aria-live="polite">Votre invitation se prépare…</p>
   </div>
@@ -448,7 +486,7 @@ footer{color:#bcae95}
       <button type="button" id="invitationQrDownload">Télécharger mon code QR (image)</button>
       <div id="invitationQrMessage" class="message" aria-live="polite"></div>
     </section>
-    <section class="item" aria-label="Rappels du mariage">
+    <section id="invitationReminderSection" class="item" aria-label="Rappels du mariage">
       <h3>Recevoir les rappels du mariage</h3>
       <p class="small">Avec votre accord, Flem's Wedding vous enverra un rappel à J−7, J−2 et J−1, à 8 h (heure de Kinshasa). Vous pouvez désactiver ces rappels à tout moment.</p>
       <div id="invitationReminderMessage" class="message" aria-live="polite"></div>
@@ -1112,7 +1150,7 @@ function sendGuestInvitationWhatsApp(g){
  const date=couple?.wedding_date?dateForPdf(couple.wedding_date):"à confirmer";
  const venue=couple?.venue||"communiqué prochainement";
  const coupleName=couple?.couple_name||"les mariés";
- const message="Bonjour "+g.full_name+" ! 💐\n\n"+coupleName+" ont le plaisir de vous inviter à leur mariage.\nDate : "+date+"\nLieu : "+venue+"\n\nVoici votre invitation personnelle : "+inviteUrl+"\n\nAu plaisir de vous compter parmi nous !\nFLEM'S WEDDING – WEDDING PLANNER";
+ const message="💌 INVITATION PERSONNELLE\n\nCher(e) "+g.full_name+",\n\n"+coupleName+" seraient honorés de votre présence pour célébrer leur union.\n\n✦ DATE : "+date+"\n✦ LIEU : "+venue+"\n\n━━━━━━━━━━━━━━━━\n✉️ OUVRIR VOTRE INVITATION\n"+inviteUrl+"\n━━━━━━━━━━━━━━━━\n\nTouchez le lien ci-dessus pour découvrir votre invitation, votre programme et tous les détails de cette belle journée.\n\nAvec nos salutations distinguées,\nFLEM'S WEDDING\nL’élégance au cœur de chaque célébration.";
  const link=document.createElement("a");link.href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);link.target="_blank";link.rel="noopener noreferrer";link.click();
  say("appMsg","WhatsApp s’ouvre avec l’invitation personnelle de "+g.full_name+". Vérifie le message puis appuie sur Envoyer dans WhatsApp.");
 }
