@@ -383,6 +383,33 @@ footer{color:#bcae95}
 @keyframes welcomeHeartRise{0%{opacity:0;transform:translate3d(0,18px,0) scale(.55) rotate(-12deg)}15%{opacity:.9}75%{opacity:.8}100%{opacity:0;transform:translate3d(24px,-290px,0) scale(1.15) rotate(18deg)}}
 @media(prefers-reduced-motion:reduce){#invitationWelcomeScreen .welcome-floating-hearts{display:none!important}}
 
+
+/* Invitation romantique : cœurs flottants, fleurs latérales et thème de soirée */
+#publicInvitationView{position:relative}
+#publicInvitationView .invitation-romance-decor{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+#publicInvitationView .invitation-side-flowers{position:absolute;top:12%;display:flex;flex-direction:column;gap:clamp(22px,5vh,54px);font-family:Georgia,serif;font-size:clamp(20px,3vw,34px);line-height:1;color:#e7c47c;text-shadow:0 0 9px #f3dba477,0 0 20px #c83c5c44;opacity:.82;animation:invitationFlowerSway 5.5s ease-in-out infinite}
+#publicInvitationView .invitation-side-flowers-left{left:max(8px,calc((100vw - 1040px)/2 - 25px));}
+#publicInvitationView .invitation-side-flowers-right{right:max(8px,calc((100vw - 1040px)/2 - 25px));animation-delay:-2.5s;color:#f0b8c7}
+#publicInvitationView .invitation-floating-hearts{position:absolute;inset:0}
+#publicInvitationView .invitation-floating-hearts span{position:absolute;bottom:-35px;left:var(--heart-x);font-size:clamp(16px,2.3vw,27px);color:var(--heart-color);opacity:0;text-shadow:0 0 10px currentColor;animation:invitationHeartDrift var(--heart-speed) ease-in infinite;animation-delay:var(--heart-delay)}
+#publicInvitationView .invitation-floating-hearts span:nth-child(1){--heart-x:8%;--heart-color:#e83b55;--heart-speed:9s;--heart-delay:0s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(2){--heart-x:23%;--heart-color:#e8c66f;--heart-speed:11s;--heart-delay:2s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(3){--heart-x:39%;--heart-color:#e83b55;--heart-speed:10s;--heart-delay:4s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(4){--heart-x:58%;--heart-color:#e8c66f;--heart-speed:12s;--heart-delay:1s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(5){--heart-x:73%;--heart-color:#e83b55;--heart-speed:9.5s;--heart-delay:3s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(6){--heart-x:91%;--heart-color:#e8c66f;--heart-speed:11.5s;--heart-delay:5s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(7){--heart-x:49%;--heart-color:#e83b55;--heart-speed:13s;--heart-delay:6s}
+#publicInvitationView .invitation-floating-hearts span:nth-child(8){--heart-x:84%;--heart-color:#e8c66f;--heart-speed:10.5s;--heart-delay:7s}
+@keyframes invitationHeartDrift{0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.65);opacity:0}12%{opacity:.72}82%{opacity:.45}100%{transform:translate3d(28px,-105vh,0) rotate(18deg) scale(1.15);opacity:0}}
+@keyframes invitationFlowerSway{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(5deg) translateY(-9px)}}
+#publicInvitationView .invitation-theme-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:18px auto;padding:22px 20px;max-width:760px;text-align:center;border:1px solid #d8b66f;border-radius:22px;background:radial-gradient(ellipse at top,#4b3528 0%,#211a16 58%,#111 100%);box-shadow:0 12px 32px #0008,inset 0 0 25px #e6c47a12}
+#publicInvitationView .invitation-theme-card[hidden]{display:none!important}
+#publicInvitationView .invitation-theme-card h3{margin:0;color:#f2d99e;letter-spacing:.06em}
+#publicInvitationView .invitation-theme-card p{margin:0;color:#fff0d1;font-size:1.08rem;font-weight:600}
+#publicInvitationView .invitation-theme-flower{font-size:27px;color:#eacb83;text-shadow:0 0 12px #e9c67b88;animation:invitationFlowerSway 4s ease-in-out infinite}
+@media(max-width:650px){#publicInvitationView .invitation-side-flowers{font-size:19px;gap:25px;opacity:.5}#publicInvitationView .invitation-side-flowers-left{left:2px}#publicInvitationView .invitation-side-flowers-right{right:2px}#publicInvitationView .invitation-theme-card{margin:14px 4px;padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){#publicInvitationView .invitation-romance-decor{display:none!important}#publicInvitationView .invitation-theme-flower{animation:none!important}}
+
 </style></head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
