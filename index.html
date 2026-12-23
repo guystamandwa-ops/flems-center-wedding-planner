@@ -853,11 +853,24 @@ async function login(){
  clear("authMsg");
  const identifier=$("email").value.trim(),password=$("password").value;
  if(!identifier||!password){say("authMsg","Saisis ton adresse e-mail ou ton numéro de téléphone et ton mot de passe.","error");return;}
+ if(identifier.includes("@")){
+  const {data,error}=await sb.auth.signInWithPassword({email:identifier.toLowerCase(),password});
+  if(error){say("authMsg","Connexion impossible : vérifie ton adresse e-mail et ton mot de passe.","error");return;}
+  await enter(data.user);
+  return;
+ }
  const normalizedPhone=identifier.replace(/[\s().-]/g,"");
- const credentials=identifier.includes("@")?{email:identifier.toLowerCase(),password}:{phone:normalizedPhone,password};
- const {data,error}=await sb.auth.signInWithPassword(credentials);
- if(error){say("authMsg","Connexion impossible : vérifie ton identifiant et ton mot de passe. Utilise le numéro au format +243… ou l’adresse e-mail enregistrée.","error");return;}
- await enter(data.user);
+ const {data,error}=await sb.functions.invoke("phone-password-login",{body:{phone:normalizedPhone,password}});
+ if(error||!data?.access_token||!data?.refresh_token){
+  say("authMsg",data?.error||"Connexion impossible : vérifie ton numéro au format +243… et ton mot de passe.","error");
+  return;
+ }
+ const {data:sessionData,error:sessionError}=await sb.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+ if(sessionError||!sessionData?.user){
+  say("authMsg","Connexion impossible : la session n’a pas pu être ouverte. Réessaie.","error");
+  return;
+ }
+ await enter(sessionData.user);
 }
 async function forgot(){const identifier=$("email").value.trim();if(!identifier||!identifier.includes("@")){say("authMsg","La réinitialisation par e-mail nécessite une adresse e-mail. Pour un compte téléphone, contacte Flem's Wedding afin de réinitialiser le mot de passe.","error");return;}const redirectTo=location.origin+location.pathname;const {error}=await sb.auth.resetPasswordForEmail(identifier,{redirectTo});if(error)say("authMsg","Envoi impossible : "+error.message,"error");else say("authMsg","Un lien de réinitialisation a été envoyé. Vérifie ta boîte e-mail et les courriers indésirables.");}
 async function savePassword(){const password=$("newPass").value;if(password.length<8){say("authMsg","Le mot de passe doit contenir au moins 8 caractères.","error");return;}const {error}=await sb.auth.updateUser({password});if(error)say("authMsg",error.message,"error");else{say("authMsg","Mot de passe enregistré. Tu peux te connecter.");$("newPassForm").classList.add("hidden");$("loginForm").classList.remove("hidden");}}
