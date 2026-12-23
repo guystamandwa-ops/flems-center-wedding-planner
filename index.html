@@ -1584,21 +1584,38 @@ async function loadPublicInvitation(token,silentRefresh=false){
  msg.className="message ok";
  const host=$("invitationOptions");host.innerHTML="";
  if(!(result.options||[]).length){host.textContent="Les mariés n’ont pas encore proposé de boissons.";return;}
+ const saveDrinkChoice=async(selectedId)=>{
+  const button=$("invitationSave");
+  if(!selectedId)return;
+  host.querySelectorAll('input[name="invitationDrink"]').forEach(control=>control.disabled=true);
+  msg.textContent="Enregistrement de votre choix…";msg.className="message ok";
+  try{
+   const {data,error}=await sb.rpc("submit_guest_beverage",{p_token:token,p_beverage_option_id:selectedId});
+   const saved=Array.isArray(data)?data[0]:data;
+   if(error||!saved?.ok){
+    msg.textContent=error?.message||saved?.message||"Enregistrement impossible. Réessayez.";
+    msg.className="message error";
+   }else{
+    result.selected_beverage_option_id=selectedId;
+    msg.textContent="✓ "+(saved.message||"Votre boisson a été choisie et enregistrée.");
+    msg.className="message ok";
+   }
+  }catch(saveError){
+   msg.textContent="Connexion impossible. Vérifiez Internet puis sélectionnez à nouveau votre boisson.";
+   msg.className="message error";
+  }finally{
+   host.querySelectorAll('input[name="invitationDrink"]').forEach(control=>control.disabled=false);
+   button.disabled=false;
+  }
+ };
  result.options.forEach(option=>{
   const label=document.createElement("label");label.className="drink-choice";
   const radio=document.createElement("input");radio.type="radio";radio.name="invitationDrink";radio.value=option.id;radio.checked=option.id===result.selected_beverage_option_id;
+  radio.addEventListener("change",()=>saveDrinkChoice(option.id));
   const text=document.createElement("span");text.textContent=option.name;label.append(radio,text);host.appendChild(label);
  });
- $("invitationSave").disabled=false;
- $("invitationSave").onclick=async()=>{
-  const selected=host.querySelector('input[name="invitationDrink"]:checked');
-  if(!selected){msg.textContent="Choisissez une boisson avant d’enregistrer.";msg.className="message error";return;}
-  const button=$("invitationSave");button.disabled=true;button.textContent="Enregistrement…";
-  try{const {data,error}=await sb.rpc("submit_guest_beverage",{p_token:token,p_beverage_option_id:selected.value});const saved=Array.isArray(data)?data[0]:data;
-   if(error||!saved?.ok){msg.textContent=error?.message||saved?.message||"Enregistrement impossible.";msg.className="message error";}
-   else{msg.textContent=saved.message||"Votre choix a bien été enregistré. Merci !";msg.className="message ok";}
-  }finally{button.disabled=false;button.textContent="Enregistrer mon choix";}
- };
+ $("invitationSave").hidden=true;
+ $("invitationSave").disabled=true;
 }
 async function loadPublicGuestbook(token){const {data,error}=await sb.rpc("get_public_flems_guestbook",{p_token:token});if(error||!data?.ok){$("publicCoupleName").textContent="Livre d’or indisponible";say("publicGuestbookMsg",error?.message||data?.message||"Lien invalide ou expiré.","error");return;}const couple=data.couple||{};$("publicCoupleName").textContent="Le mariage de "+(couple.couple_name||"nos mariés");$("publicCoupleMeta").textContent=[couple.wedding_date?"Date : "+dateForPdf(couple.wedding_date):"",couple.venue?"Lieu : "+couple.venue:""].filter(Boolean).join(" · ");applyTheme(couple.theme_color);const music=data.music||null;const musicSection=$("publicGuestbookMusicSection"),audio=$("publicGuestbookAudio");if(music?.public_url){$("publicGuestbookMusicTitle").textContent=music.title||"Musique des mariés";audio.src=music.public_url;audio.load();musicSection.classList.remove("hidden");setInvitationGalleryMusic(music.public_url,music.title||"Musique des mariés");}else{audio.pause();audio.removeAttribute("src");audio.load();musicSection.classList.add("hidden");setInvitationGalleryMusic(null);}const gallery=$("publicPhotoGallery");gallery.innerHTML="";const publicPhotos=(data.photos||[]).filter(photo=>photo.public_url);publicPhotos.forEach((photo,index)=>{const preview=document.createElement("button");preview.type="button";preview.className="gallery-photo-button";preview.setAttribute("aria-label","Ouvrir la photo en entier");const img=document.createElement("img");img.src=photo.public_url;img.alt=photo.caption||"Photo des mariés";img.loading="lazy";preview.appendChild(img);preview.addEventListener("click",()=>openPhotoViewer(publicPhotos,index));gallery.appendChild(preview);});if(!publicPhotos.length)listMessage("publicPhotoGallery","Les photos des mariés seront bientôt disponibles.");const messages=$("publicGuestbookMessages");messages.innerHTML="";if(!(data.messages||[]).length){listMessage("publicGuestbookMessages","Soyez les premiers à laisser un mot de félicitations !");}else{data.messages.forEach(item=>{const card=document.createElement("div");card.className="public-message";const author=document.createElement("strong");author.textContent=item.guest_name;const body=document.createElement("p");body.className="guestbook-message-text";body.textContent=item.message;const date=document.createElement("span");date.className="small";date.textContent=new Date(item.created_at).toLocaleDateString("fr-FR");card.append(author,body,date);messages.appendChild(card);});}}
 async function submitPublicGuestbookMessage(event){event.preventDefault();const guestName=$("publicGuestName").value.trim(),message=$("publicGuestMessage").value.trim();if(!guestName||message.length<3){say("publicGuestbookMsg","Écris ton nom et un message d’au moins 3 caractères.","error");return;}const button=$("publicGuestbookSubmit");button.disabled=true;button.textContent="Envoi…";try{const {data,error}=await sb.rpc("submit_public_flems_guestbook_message",{p_token:publicGuestbookToken,p_guest_name:guestName,p_message:message});const result=Array.isArray(data)?data[0]:data;if(error||!result?.ok){say("publicGuestbookMsg",error?.message||result?.message||"Envoi impossible. Réessaie.","error");return;}$("publicGuestbookForm").reset();say("publicGuestbookMsg",result.message||"Merci ! Ton message a été transmis aux mariés pour validation.");}finally{button.disabled=false;button.textContent="Envoyer mon message";}}
