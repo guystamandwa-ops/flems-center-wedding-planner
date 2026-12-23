@@ -946,10 +946,13 @@ function setInvitationGalleryMusic(url,title){
 }
 function startInvitationGalleryMusic(){
  const audio=$("photoViewerMusic"),hint=$("photoViewerMusicHint");
- if(!invitationGalleryMusicUrl||!audio){if(hint)hint.textContent="La musique douce n’a pas encore été sélectionnée pour ce mariage.";return;}
- if(hint)hint.textContent="Musique des mariés · Lecture en boucle";
+ if(!audio)return;
+ if(!invitationGalleryMusicUrl){if(hint)hint.textContent="Aucune musique n’a été publiée pour ce mariage.";return;}
+ if(hint)hint.textContent="La musique accompagne votre galerie. Si elle ne démarre pas, appuyez sur Lecture.";
+ audio.loop=true;
+ if(audio.src!==invitationGalleryMusicUrl)audio.src=invitationGalleryMusicUrl;
  const attempt=audio.play();
- if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>{if(hint)hint.textContent="Appuyez sur Lecture pour écouter la musique.";});
+ if(attempt&&typeof attempt.then==="function")attempt.then(()=>{if(hint)hint.textContent="♪ Musique des mariés en lecture";}).catch(()=>{if(hint)hint.textContent="Le navigateur bloque le démarrage automatique : appuyez sur Lecture.";});
 }
 function openPhotoViewer(items,index){photoViewerItems=(items||[]).filter(photo=>photo&&photo.public_url);if(!photoViewerItems.length)return;photoViewerIndex=Math.max(0,Math.min(index,photoViewerItems.length-1));renderPhotoViewer();$("photoViewer").classList.remove("hidden");document.body.style.overflow="hidden";startInvitationGalleryMusic();$("photoViewerClose").focus();}
 function renderPhotoViewer(){const photo=photoViewerItems[photoViewerIndex];if(!photo)return;$("photoViewerImage").src=photo.public_url;$("photoViewerImage").alt=photo.caption||"Photo des mariés";$("photoViewerCaption").textContent=photo.caption||"Photo des mariés";$("photoViewerCount").textContent=(photoViewerIndex+1)+" / "+photoViewerItems.length;$("photoViewerPrev").disabled=photoViewerIndex===0;$("photoViewerNext").disabled=photoViewerIndex===photoViewerItems.length-1;}
@@ -1501,9 +1504,22 @@ async function loadPublicInvitation(token,silentRefresh=false){
  }else{try{localStorage.setItem("flems_invitation_"+token,JSON.stringify(result));}catch{}}
  if(offlineCopy){msg.textContent="Mode hors connexion : voici la dernière version enregistrée de votre invitation. Les réponses et messages seront disponibles au retour d’Internet.";msg.className="message";}
  configureInvitationWelcome(result);
- // Précharger la musique choisie par l’administrateur avant l’ouverture de la galerie.
+ // Charger et vérifier la musique AVANT de laisser l’invité ouvrir les photos.
  setInvitationGalleryMusic(null);
- if(result.guestbook_token){sb.rpc("get_public_flems_guestbook",{p_token:result.guestbook_token}).then(({data,error})=>{if(!error&&data?.ok&&data.music?.public_url)setInvitationGalleryMusic(data.music.public_url,data.music.title||"Musique des mariés");}).catch(()=>{});}
+ if(result.guestbook_token&&!offlineCopy){
+  try{
+   const {data:musicData,error:musicError}=await sb.rpc("get_public_flems_guestbook",{p_token:result.guestbook_token});
+   if(!musicError&&musicData?.ok&&musicData.music?.public_url){
+    setInvitationGalleryMusic(musicData.music.public_url,musicData.music.title||"Musique des mariés");
+   }else{
+    const hint=$("photoViewerMusicHint");
+    if(hint)hint.textContent=musicError?"La musique n’a pas pu être chargée. Vérifiez la connexion.":"Aucune musique n’a encore été publiée pour ce mariage.";
+   }
+  }catch(musicLoadError){
+   const hint=$("photoViewerMusicHint");
+   if(hint)hint.textContent="Impossible de charger la musique. Vérifiez votre connexion.";
+  }
+ }
  // Tentative de lecture automatique après chargement des données de l’invitation.
  if(!silentRefresh){setTimeout(()=>{const listen=$("invitationWelcomeListen");if(listen&&!$("invitationWelcomeScreen").hidden)listen.click();},1100);showInvitationGuideStep(0); }
  $("invitationCoupleName").textContent="Le mariage de "+(result.couple_name||"nos mariés");
