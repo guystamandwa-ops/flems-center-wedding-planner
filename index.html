@@ -1235,7 +1235,15 @@ async function completeEmployeeRegistration(event){
  const button=$("employeeRegisterSubmit");button.disabled=true;button.textContent="Création du compte…";
  try{
   const {data,error}=await sb.functions.invoke("employee-invitations",{body:{action:"complete",token,full_name,identifier,password,password_confirmation}});
-  if(error||!data?.ok){say("employeeRegistrationMessage",data?.error||error?.message||"Inscription impossible.","error");return;}
+  if(error||!data?.ok){
+   let detail=data?.error||"";
+   if(error?.context&&typeof error.context.json==="function"){try{const payload=await error.context.json();detail=payload?.error||payload?.message||detail;}catch{}}
+   const normalized=String(detail||error?.message||"");
+   const friendly=/phone_exists|phone number already registered|already registered by another user/i.test(normalized)
+    ?"Ce numéro est déjà utilisé par un autre compte Flem's Wedding. Pour créer ce compte employé, utilise une autre adresse e-mail ou un numéro de téléphone qui n'est pas déjà enregistré. Le compte existant reste inchangé."
+    :normalized||"Inscription impossible. Vérifie les informations puis réessaie.";
+   say("employeeRegistrationMessage",friendly,"error");return;
+  }
   say("employeeRegistrationMessage","Compte créé. Connexion à ton espace personnel…");
   let sessionUser=null;
   if(identifier.includes("@")){
