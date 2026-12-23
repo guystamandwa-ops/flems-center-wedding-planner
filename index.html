@@ -1264,13 +1264,34 @@ async function createEmployeeEvent(){
  say("employeeCreateEventMessage","Événement créé dans ton espace personnel.");
  await loadEmployeeOwnEvents();
 }
+async function editEmployeeEvent(c){
+ openEditor("Modifier mon événement",[
+  {key:"couple_name",label:"Nom du couple / client",value:c.couple_name,required:true},
+  {key:"wedding_date",label:"Date de l’événement",type:"date",value:c.wedding_date||""},
+  {key:"phone",label:"Téléphone",type:"tel",value:c.phone||""},
+  {key:"email",label:"Adresse e-mail",type:"email",value:c.email||""},
+  {key:"venue",label:"Lieu",value:c.venue||""},
+  {key:"venue_address",label:"Adresse complète",value:c.venue_address||""},
+  {key:"wedding_theme",label:"Thème de la soirée",value:c.wedding_theme||""}
+ ],async v=>{
+  const {error}=await sb.from("couples").update({couple_name:v.couple_name.trim(),wedding_date:v.wedding_date||null,phone:v.phone.trim()||null,email:v.email.trim()||null,venue:v.venue.trim()||null,venue_address:v.venue_address.trim()||null,wedding_theme:v.wedding_theme.trim()||null}).eq("id",c.id);
+  if(error){say("employeeCreateEventMessage","Modification impossible : "+error.message,"error");return false;}
+  await loadEmployeeOwnEvents();say("employeeCreateEventMessage","Événement mis à jour.");return true;
+ });
+}
+async function deleteEmployeeEvent(c){
+ if(!confirm("Supprimer l’événement « "+c.couple_name+" » et ses données associées ? Cette action est définitive."))return;
+ const {error}=await sb.from("couples").delete().eq("id",c.id);
+ if(error){say("employeeCreateEventMessage","Suppression impossible : "+error.message,"error");return;}
+ say("employeeCreateEventMessage","Événement supprimé.");await loadEmployeeOwnEvents();
+}
 async function loadEmployeeOwnEvents(){
  const host=$("employeeOwnEvents");if(!host)return;
  const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,phone,email,venue,venue_address,wedding_theme").eq("created_by",user.id).order("created_at",{ascending:false});
  host.innerHTML="";
  if(error){host.textContent="Impossible de charger tes événements : "+error.message;return;}
  if(!data?.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé d’événement.");return;}
- data.forEach(c=>{const card=document.createElement("div");card.className="item";const title=document.createElement("strong");title.textContent=c.couple_name;const details=document.createElement("p");details.className="small";details.textContent=[c.wedding_date?"Date : "+c.wedding_date:"",c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:""].filter(Boolean).join(" · ");card.append(title,details);host.appendChild(card);});
+ data.forEach(c=>{const card=document.createElement("div");card.className="item";const title=document.createElement("strong");title.textContent=c.couple_name;const details=document.createElement("p");details.className="small";details.textContent=[c.wedding_date?"Date : "+c.wedding_date:"",c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:""].filter(Boolean).join(" · ");card.append(title,details);const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Modifier","edit",()=>editEmployeeEvent(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteEmployeeEvent(c)));card.appendChild(actions);host.appendChild(card);});
 }
 async function loadOwner(){clear("appMsg");const {data,error}=await sb.from("couples").select("id,created_by,couple_name,wedding_date,phone,email,venue,venue_address,wedding_theme,theme_color,guestbook_token").order("created_at",{ascending:false});if(error){say("appMsg","Chargement des couples impossible : "+error.message,"error");return;}couples=data||[];fillCoupleMenus();await loadEmployeeAccounts();await loadClientAccounts();renderCouples();await Promise.all([loadGuests(),loadBudget(),loadTasks(),loadEvents(),loadWeddingProgram($("programCouple").value,"weddingProgram",true),loadDrinkOptions($("drinkCouple").value,"drinkOptions",false)]);if($("designCouple").value)await loadDesignPanel($("designCouple").value,"owner");}
 function renderCouples(){const z=$("couples");z.innerHTML="";if(!couples.length)listMessage("couples","Aucun couple enregistré.");couples.forEach(c=>{const d=document.createElement("div");d.className="item";const b=document.createElement("strong");b.textContent=c.couple_name;d.appendChild(b);const p=document.createElement("p");p.className="small";p.textContent=[c.wedding_date?"Mariage : "+c.wedding_date:"",c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:""].filter(Boolean).join(" · ");d.appendChild(p);const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openOwnerWedding(c.id)));actions.appendChild(actionButton("Modifier","edit",()=>editCouple(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteCouple(c)));d.appendChild(actions);z.appendChild(d);});$("nCouples").textContent=couples.length;}
