@@ -1221,7 +1221,7 @@ async function inviteEmployeeAccount(){
   const waUrl="https://wa.me/"+whatsapp_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(message);
   say("accessEmployeeMessage","Lien d’inscription créé. WhatsApp va s’ouvrir avec le message prêt à envoyer. Appuie sur Envoyer dans WhatsApp.");
   $("accessEmployeeName").value="";$("accessEmployeePhone").value="";
-  window.open(waUrl,"_blank","noopener,noreferrer");
+  location.assign(waUrl);
  }finally{button.disabled=false;button.textContent="Créer le lien et ouvrir WhatsApp";}
 }
 async function completeEmployeeRegistration(event){
