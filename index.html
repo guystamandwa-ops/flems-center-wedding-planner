@@ -1240,13 +1240,13 @@ async function completeEmployeeRegistration(event){
   let sessionUser=null;
   if(identifier.includes("@")){
    const result=await sb.auth.signInWithPassword({email:identifier.toLowerCase(),password});
-   if(result.error){say("employeeRegistrationMessage","Ton compte est créé. Reviens à la connexion et utilise ton e-mail et ton mot de passe.","error");return;}
+   if(result.error){history.replaceState({},document.title,location.pathname);page("auth");$("email").value=identifier;say("authMsg","Ton compte employé est créé. Connecte-toi avec ton e-mail et le mot de passe choisi.","error");return;}
    sessionUser=result.data.user;
   }else{
    const result=await sb.functions.invoke("phone-password-login",{body:{phone:identifier.replace(/[\s().-]/g,""),password}});
-   if(result.error||!result.data?.access_token||!result.data?.refresh_token){say("employeeRegistrationMessage","Ton compte est créé. Reviens à la connexion et utilise ton numéro et ton mot de passe.","error");return;}
+   if(result.error||!result.data?.access_token||!result.data?.refresh_token){history.replaceState({},document.title,location.pathname);page("auth");$("email").value=identifier;say("authMsg","Ton compte employé est créé. Connecte-toi avec ton numéro et le mot de passe choisi.","error");return;}
    const session=await sb.auth.setSession({access_token:result.data.access_token,refresh_token:result.data.refresh_token});
-   if(session.error){say("employeeRegistrationMessage","Ton compte est créé. Connecte-toi avec ton numéro et ton mot de passe.","error");return;}
+   if(session.error){history.replaceState({},document.title,location.pathname);page("auth");$("email").value=identifier;say("authMsg","Ton compte employé est créé. Connecte-toi avec ton numéro et le mot de passe choisi.","error");return;}
    sessionUser=session.data.user;
   }
   history.replaceState({},document.title,location.pathname);
