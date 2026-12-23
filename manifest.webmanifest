@@ -1,9 +1,9 @@
 {
-  "name": "Flem's Wedding",
-  "short_name": "Flem's Wedding",
+  "name": "Flems Center Wedding Planner",
+  "short_name": "Flems Center",
   "description": "L’élégance au cœur de chaque célébration.",
   "lang": "fr",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
