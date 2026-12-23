@@ -1210,7 +1210,7 @@ async function inviteClientAccount(){
 }
 async function inviteEmployeeAccount(){
  const full_name=$("accessEmployeeName").value.trim();
- const whatsapp_phone=$("accessEmployeePhone").value.trim().replace(/[\\s().-]/g,"");
+ const whatsapp_phone=$("accessEmployeePhone").value.trim().replace(/[\s().-]/g,"");
  if(!full_name||!whatsapp_phone){say("accessEmployeeMessage","Indique le nom et le numéro WhatsApp de l’employé.","error");return;}
  const button=$("inviteEmployeeButton");button.disabled=true;button.textContent="Création du lien…";
  try{
@@ -1218,7 +1218,7 @@ async function inviteEmployeeAccount(){
   if(error||!data?.ok){say("accessEmployeeMessage",data?.error||error?.message||"Création de l’invitation impossible.","error");return;}
   const inviteUrl=location.origin+location.pathname+"?employee_invite="+encodeURIComponent(data.token);
   const message="Bonjour "+full_name+", voici ton invitation pour créer ton compte employé Flem's Wedding : "+inviteUrl+"\n\nOuvre ce lien, indique ton nom, ton numéro de téléphone ou ton adresse e-mail, puis choisis ton mot de passe personnel. Ce lien est valable 7 jours et ne peut être utilisé qu’une seule fois.";
-  const waUrl="https://wa.me/"+whatsapp_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(message);
+  const waUrl="https://wa.me/"+whatsapp_phone.replace(/\D/g,"")+"?text="+encodeURIComponent(message);
   say("accessEmployeeMessage","Lien d’inscription créé. WhatsApp va s’ouvrir avec le message prêt à envoyer. Appuie sur Envoyer dans WhatsApp.");
   $("accessEmployeeName").value="";$("accessEmployeePhone").value="";
   location.assign(waUrl);
@@ -1243,7 +1243,7 @@ async function completeEmployeeRegistration(event){
    if(result.error){say("employeeRegistrationMessage","Ton compte est créé. Reviens à la connexion et utilise ton e-mail et ton mot de passe.","error");return;}
    sessionUser=result.data.user;
   }else{
-   const result=await sb.functions.invoke("phone-password-login",{body:{phone:identifier.replace(/[\\s().-]/g,""),password}});
+   const result=await sb.functions.invoke("phone-password-login",{body:{phone:identifier.replace(/[\s().-]/g,""),password}});
    if(result.error||!result.data?.access_token||!result.data?.refresh_token){say("employeeRegistrationMessage","Ton compte est créé. Reviens à la connexion et utilise ton numéro et ton mot de passe.","error");return;}
    const session=await sb.auth.setSession({access_token:result.data.access_token,refresh_token:result.data.refresh_token});
    if(session.error){say("employeeRegistrationMessage","Ton compte est créé. Connecte-toi avec ton numéro et ton mot de passe.","error");return;}
