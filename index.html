@@ -448,6 +448,18 @@ footer{color:#bcae95}
 <header><img class="brand-mark" src="./icons/flems-icon-192.png" alt="Icône Flem's Wedding"><h1>FLEM'S WEDDING</h1><p><strong>WEDDING PLANNER</strong></p><p><em>L'élégance au cœur de chaque célébration.</em></p><p>Bienvenue chez Flem's Wedding, créons ensemble des souvenirs inoubliables.</p></header>
 <main>
 <section id="auth" class="auth"><h2>Connexion à Flem's Wedding</h2><p class="small">Connecte-toi avec ton adresse e-mail ou ton numéro de téléphone et ton mot de passe.</p><div id="authMsg" class="message"></div><div id="loginForm"><label for="email">Adresse e-mail ou numéro de téléphone</label><input id="email" type="text" autocomplete="username" placeholder="exemple@email.com ou +243..."><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe"><button id="login" style="width:100%">Se connecter</button><button id="forgot" class="secondary" style="width:100%">J'ai oublié mon mot de passe</button></div><div id="newPassForm" class="hidden"><h3>Créer un nouveau mot de passe</h3><label for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password"><button id="savePass" style="width:100%">Enregistrer le mot de passe</button></div></section>
+<section id="employeeRegistration" class="auth hidden">
+  <h2>Créer mon compte employé</h2>
+  <p class="small">Bienvenue chez Flem's Wedding. Complète tes informations pour ouvrir ton espace personnel.</p>
+  <div id="employeeRegistrationMessage" class="message" aria-live="polite"></div>
+  <form id="employeeRegistrationForm">
+    <label for="employeeRegisterName">Nom complet</label><input id="employeeRegisterName" maxlength="100" required autocomplete="name">
+    <label for="employeeRegisterIdentifier">Numéro de téléphone ou adresse e-mail</label><input id="employeeRegisterIdentifier" required autocomplete="username" placeholder="+243XXXXXXXXX ou nom@email.com">
+    <label for="employeeRegisterPassword">Choisir un mot de passe (8 caractères minimum)</label><input id="employeeRegisterPassword" type="password" minlength="8" required autocomplete="new-password">
+    <label for="employeeRegisterPasswordConfirm">Confirmer le mot de passe</label><input id="employeeRegisterPasswordConfirm" type="password" minlength="8" required autocomplete="new-password">
+    <button id="employeeRegisterSubmit" type="submit" style="width:100%">Créer mon compte et accéder à mon espace</button>
+  </form>
+</section>
 <section id="loading" class="hidden">Chargement de ton espace…</section>
 <div id="app" class="hidden">
 <section><div class="row"><div><h2 id="welcome">Mon espace Flem's Wedding</h2><p class="small" id="roleText"></p></div><button class="secondary" id="logout">Se déconnecter</button></div><div id="appMsg" class="message"></div></section><section><h2>Sécurité du compte</h2><p class="small">Après ta première connexion avec le mot de passe provisoire reçu sur WhatsApp, crée ton propre mot de passe.</p><label for="ownNewPassword">Nouveau mot de passe (8 caractères minimum)</label><input id="ownNewPassword" type="password" autocomplete="new-password"><button id="changeOwnPassword" type="button">Changer mon mot de passe</button><div id="ownPasswordMessage" class="message" aria-live="polite"></div></section>
@@ -490,10 +502,11 @@ footer{color:#bcae95}
       <label for="accessClientPhone">Numéro WhatsApp du client</label><input id="accessClientPhone" type="tel" placeholder="+243..."><label for="accessClientEmail">Adresse e-mail du client (facultatif)</label><input id="accessClientEmail" type="email" placeholder="Laisser vide si le client n’a pas d’e-mail"><p class="small">Le nom et le numéro WhatsApp suffisent pour créer son accès.</p><button id="inviteClientButton" type="button">Créer et envoyer l’accès complet</button>
       <div id="accessClientMessage" class="message" aria-live="polite"></div>
     </div>
-    <div class="item"><h3>Inviter un employé</h3>
+    <div class="item"><h3>Inviter un employé par WhatsApp</h3>
       <label for="accessEmployeeName">Nom de l’employé</label><input id="accessEmployeeName" maxlength="100" placeholder="Nom et prénom">
-      <label for="accessEmployeeEmail">Adresse e-mail de l’employé</label><input id="accessEmployeeEmail" type="email" placeholder="employe@exemple.com">
-      <button id="inviteEmployeeButton" type="button">Envoyer l’invitation à l’employé</button>
+      <label for="accessEmployeePhone">Numéro WhatsApp de l’employé</label><input id="accessEmployeePhone" type="tel" placeholder="+243XXXXXXXXX">
+      <p class="small">L’employé saisira lui-même son numéro de connexion ou son adresse e-mail lors de son inscription. Aucun e-mail n’est nécessaire pour lui envoyer l’invitation.</p>
+      <button id="inviteEmployeeButton" type="button">Créer le lien et ouvrir WhatsApp</button>
       <div id="accessEmployeeMessage" class="message" aria-live="polite"></div>
     </div>
   </div>
@@ -524,7 +537,19 @@ footer{color:#bcae95}
   </div>
 </section>
 </div>
-<div id="employee" class="hidden"><section><h2>Mes tâches</h2><div id="myTasks"></div></section>
+<div id="employee" class="hidden">
+<section><h2>Créer un événement pour mon client</h2><p class="small">Les événements que tu crées restent dans ton compte privé. Les autres employés ne peuvent pas les consulter.</p>
+<label for="employeeCoupleName">Nom du couple / client</label><input id="employeeCoupleName" placeholder="Ex. Marie et Jean">
+<label for="employeeWeddingDate">Date de l’événement</label><input id="employeeWeddingDate" type="date">
+<label for="employeeClientPhone">Téléphone du client (facultatif)</label><input id="employeeClientPhone" type="tel" placeholder="+243...">
+<label for="employeeClientEmail">Adresse e-mail (facultatif)</label><input id="employeeClientEmail" type="email">
+<label for="employeeVenue">Lieu de la célébration (facultatif)</label><input id="employeeVenue">
+<label for="employeeVenueAddress">Adresse complète (facultatif)</label><input id="employeeVenueAddress">
+<label for="employeeWeddingTheme">Thème de la soirée</label><select id="employeeWeddingTheme"><option value="">Choisir un thème</option><option>Soirée dansante</option><option>Soirée blanche</option><option>Garden chic</option><option>Black tie</option><option>Soirée tropicale</option><option>Soirée royale</option><option>Ambiance bohème</option><option>Soirée glamour</option></select>
+<button type="button" id="employeeCreateEvent">Créer mon événement</button><div id="employeeCreateEventMessage" class="message" aria-live="polite"></div>
+</section>
+<section><h2>Mes événements et mes clients</h2><div id="employeeOwnEvents"></div></section>
+<section><h2>Mes tâches</h2><div id="myTasks"></div></section>
 <section><h2>Informations de mes mariages affectés</h2><div id="employeeWeddingInfo"></div></section>
 <section class="item"><h2>Contrôle des invitations par QR code</h2><p class="small">Charge les invités de tes mariages avec Internet avant le contrôle. Les invitations déjà synchronisées pourront ensuite être recherchées hors connexion.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
 </div>
@@ -766,7 +791,7 @@ async function startQrScanner(videoId,resultId){
  try{await scanner.start();}catch(e){stopQrScanner();say(resultId,"Impossible d’ouvrir la caméra. Autorise l’accès à la caméra et vérifie que le site est en HTTPS. "+(e.message||""),"error");}
 }
 
-function page(id){["auth","loading","app","publicGuestbookView","publicInvitationView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
+function page(id){["auth","employeeRegistration","loading","app","publicGuestbookView","publicInvitationView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 function view(id){["owner","client","employee"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 function opt(s,v,t){const o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o);}
 function nameOf(id){return couples.find(c=>c.id===id)?.couple_name||"Mariage";}
@@ -987,6 +1012,8 @@ async function start(){
  if(!window.supabase?.createClient){page("auth");say("authMsg","La bibliothèque Supabase ne s'est pas chargée. Vérifie ta connexion Internet.","error");return;}
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  const params=new URLSearchParams(location.search);
+ const employeeInviteToken=params.get("employee_invite");
+ if(employeeInviteToken){page("employeeRegistration");$("employeeRegisterName").focus();return;}
  const invitationToken=params.get("invitation");
  if(invitationToken){page("publicInvitationView");await loadPublicInvitation(invitationToken);return;}
  const publicToken=params.get("livre");
@@ -1181,7 +1208,70 @@ async function inviteClientAccount(){
   button.textContent="Créer et envoyer l’accès complet";
  }
 }
-async function inviteEmployeeAccount(){const full_name=$("accessEmployeeName").value.trim(),email=$("accessEmployeeEmail").value.trim();if(!full_name||!email){say("accessEmployeeMessage","Indique le nom et l’adresse e-mail de l’employé.","error");return;}const button=$("inviteEmployeeButton");button.disabled=true;button.textContent="Envoi de l’invitation…";try{const {data,error}=await sb.functions.invoke("manage-flems-users",{body:{action:"invite_employee",full_name,email}});if(error||!data?.ok){say("accessEmployeeMessage",error?.message||data?.error||"L’invitation n’a pas pu être envoyée.","error");return;}say("accessEmployeeMessage",data.message||"Invitation envoyée.");$("accessEmployeeName").value="";$("accessEmployeeEmail").value="";await loadEmployeeAccounts();}finally{button.disabled=false;button.textContent="Envoyer l’invitation à l’employé";}}
+async function inviteEmployeeAccount(){
+ const full_name=$("accessEmployeeName").value.trim();
+ const whatsapp_phone=$("accessEmployeePhone").value.trim().replace(/[\\s().-]/g,"");
+ if(!full_name||!whatsapp_phone){say("accessEmployeeMessage","Indique le nom et le numéro WhatsApp de l’employé.","error");return;}
+ const button=$("inviteEmployeeButton");button.disabled=true;button.textContent="Création du lien…";
+ try{
+  const {data,error}=await sb.functions.invoke("employee-invitations",{body:{action:"create",full_name,whatsapp_phone}});
+  if(error||!data?.ok){say("accessEmployeeMessage",data?.error||error?.message||"Création de l’invitation impossible.","error");return;}
+  const inviteUrl=location.origin+location.pathname+"?employee_invite="+encodeURIComponent(data.token);
+  const message="Bonjour "+full_name+", voici ton invitation pour créer ton compte employé Flem's Wedding : "+inviteUrl+"\n\nOuvre ce lien, indique ton nom, ton numéro de téléphone ou ton adresse e-mail, puis choisis ton mot de passe personnel. Ce lien est valable 7 jours et ne peut être utilisé qu’une seule fois.";
+  const waUrl="https://wa.me/"+whatsapp_phone.replace(/\\D/g,"")+"?text="+encodeURIComponent(message);
+  say("accessEmployeeMessage","Lien d’inscription créé. WhatsApp va s’ouvrir avec le message prêt à envoyer. Appuie sur Envoyer dans WhatsApp.");
+  $("accessEmployeeName").value="";$("accessEmployeePhone").value="";
+  window.open(waUrl,"_blank","noopener,noreferrer");
+ }finally{button.disabled=false;button.textContent="Créer le lien et ouvrir WhatsApp";}
+}
+async function completeEmployeeRegistration(event){
+ event.preventDefault();clear("employeeRegistrationMessage");
+ const full_name=$("employeeRegisterName").value.trim(),identifier=$("employeeRegisterIdentifier").value.trim();
+ const password=$("employeeRegisterPassword").value,password_confirmation=$("employeeRegisterPasswordConfirm").value;
+ const token=new URLSearchParams(location.search).get("employee_invite");
+ if(!token){say("employeeRegistrationMessage","Lien d’invitation manquant. Demande un nouveau lien à l’administrateur.","error");return;}
+ if(password.length<8){say("employeeRegistrationMessage","Le mot de passe doit contenir au moins 8 caractères.","error");return;}
+ if(password!==password_confirmation){say("employeeRegistrationMessage","Les deux mots de passe ne correspondent pas.","error");return;}
+ const button=$("employeeRegisterSubmit");button.disabled=true;button.textContent="Création du compte…";
+ try{
+  const {data,error}=await sb.functions.invoke("employee-invitations",{body:{action:"complete",token,full_name,identifier,password,password_confirmation}});
+  if(error||!data?.ok){say("employeeRegistrationMessage",data?.error||error?.message||"Inscription impossible.","error");return;}
+  say("employeeRegistrationMessage","Compte créé. Connexion à ton espace personnel…");
+  let sessionUser=null;
+  if(identifier.includes("@")){
+   const result=await sb.auth.signInWithPassword({email:identifier.toLowerCase(),password});
+   if(result.error){say("employeeRegistrationMessage","Ton compte est créé. Reviens à la connexion et utilise ton e-mail et ton mot de passe.","error");return;}
+   sessionUser=result.data.user;
+  }else{
+   const result=await sb.functions.invoke("phone-password-login",{body:{phone:identifier.replace(/[\\s().-]/g,""),password}});
+   if(result.error||!result.data?.access_token||!result.data?.refresh_token){say("employeeRegistrationMessage","Ton compte est créé. Reviens à la connexion et utilise ton numéro et ton mot de passe.","error");return;}
+   const session=await sb.auth.setSession({access_token:result.data.access_token,refresh_token:result.data.refresh_token});
+   if(session.error){say("employeeRegistrationMessage","Ton compte est créé. Connecte-toi avec ton numéro et ton mot de passe.","error");return;}
+   sessionUser=session.data.user;
+  }
+  history.replaceState({},document.title,location.pathname);
+  if(sessionUser)await enter(sessionUser);
+ }finally{button.disabled=false;button.textContent="Créer mon compte et accéder à mon espace";}
+}
+async function createEmployeeEvent(){
+ clear("employeeCreateEventMessage");
+ const couple_name=$("employeeCoupleName").value.trim();
+ if(couple_name.length<2){say("employeeCreateEventMessage","Indique le nom du couple ou du client.","error");return;}
+ const theme=$("employeeWeddingTheme").value;
+ const {error}=await sb.from("couples").insert({created_by:user.id,couple_name,wedding_date:$("employeeWeddingDate").value||null,phone:$("employeeClientPhone").value.trim()||null,email:$("employeeClientEmail").value.trim()||null,venue:$("employeeVenue").value.trim()||null,venue_address:$("employeeVenueAddress").value.trim()||null,wedding_theme:theme||null,theme_color:ceremonyStyle(theme)?.color||"#B58A45"});
+ if(error){say("employeeCreateEventMessage","Création impossible : "+error.message,"error");return;}
+ ["employeeCoupleName","employeeWeddingDate","employeeClientPhone","employeeClientEmail","employeeVenue","employeeVenueAddress","employeeWeddingTheme"].forEach(id=>$(id).value="");
+ say("employeeCreateEventMessage","Événement créé dans ton espace personnel.");
+ await loadEmployeeOwnEvents();
+}
+async function loadEmployeeOwnEvents(){
+ const host=$("employeeOwnEvents");if(!host)return;
+ const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,phone,email,venue,venue_address,wedding_theme").eq("created_by",user.id).order("created_at",{ascending:false});
+ host.innerHTML="";
+ if(error){host.textContent="Impossible de charger tes événements : "+error.message;return;}
+ if(!data?.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé d’événement.");return;}
+ data.forEach(c=>{const card=document.createElement("div");card.className="item";const title=document.createElement("strong");title.textContent=c.couple_name;const details=document.createElement("p");details.className="small";details.textContent=[c.wedding_date?"Date : "+c.wedding_date:"",c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:""].filter(Boolean).join(" · ");card.append(title,details);host.appendChild(card);});
+}
 async function loadOwner(){clear("appMsg");const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,phone,email,venue,venue_address,wedding_theme,theme_color,guestbook_token").order("created_at",{ascending:false});if(error){say("appMsg","Chargement des couples impossible : "+error.message,"error");return;}couples=data||[];fillCoupleMenus();await loadEmployeeAccounts();await loadClientAccounts();renderCouples();await Promise.all([loadGuests(),loadBudget(),loadTasks(),loadEvents(),loadWeddingProgram($("programCouple").value,"weddingProgram",true),loadDrinkOptions($("drinkCouple").value,"drinkOptions",false)]);if($("designCouple").value)await loadDesignPanel($("designCouple").value,"owner");}
 function renderCouples(){const z=$("couples");z.innerHTML="";if(!couples.length)listMessage("couples","Aucun couple enregistré.");couples.forEach(c=>{const d=document.createElement("div");d.className="item";const b=document.createElement("strong");b.textContent=c.couple_name;d.appendChild(b);const p=document.createElement("p");p.className="small";p.textContent=[c.wedding_date?"Mariage : "+c.wedding_date:"",c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:""].filter(Boolean).join(" · ");d.appendChild(p);const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openOwnerWedding(c.id)));actions.appendChild(actionButton("Modifier","edit",()=>editCouple(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteCouple(c)));d.appendChild(actions);z.appendChild(d);});$("nCouples").textContent=couples.length;}
 function editCouple(c){openEditor("Modifier le couple",[
@@ -1453,7 +1543,7 @@ async function loadMyGuests(){const {data,error}=await sb.from("guests").select(
 async function addMyGuest(){const full_name=$("myGuestName").value.trim();if(!full_name){say("appMsg","Saisis le nom de l'invité.","error");return;}const {error}=await sb.from("guests").insert({couple_id:currentClientCouple.id,full_name,phone:$("myGuestPhone").value.trim()||null,rsvp:$("myGuestRsvp").value,table_number:$("myGuestTable").value.trim()||null});if(error){say("appMsg","Ajout impossible : "+error.message,"error");return;}$("myGuestName").value="";$("myGuestPhone").value="";$("myGuestTable").value="";await loadMyGuests();}
 async function loadMyBudget(){const z=$("myBudget");z.innerHTML="";const {data:b,error}=await sb.from("budgets").select("*").eq("couple_id",currentClientCouple.id).maybeSingle();if(error){z.textContent=error.message;return;}if(!b){z.textContent="Le budget n'a pas encore été communiqué.";return;}const {data:x,error:ee}=await sb.from("expenses").select("amount").eq("budget_id",b.id);if(ee){z.textContent=ee.message;return;}const total=x.reduce((s,a)=>s+Number(a.amount),0);z.textContent="Budget : "+cash(b.planned_amount,b.currency)+" · Dépenses : "+cash(total,b.currency)+" · Solde : "+cash(Number(b.planned_amount)-total,b.currency);}
 async function loadMyEvents(){const z=$("myEvents");z.innerHTML="";const {data,error}=await sb.from("calendar_events").select("title,event_date,event_time,location,reminder").eq("couple_id",currentClientCouple.id).order("event_date");if(error){z.textContent=error.message;return;}if(!data.length){listMessage("myEvents","Aucun événement communiqué.");return;}data.forEach(e=>{const p=document.createElement("p");p.textContent=e.title+" — "+e.event_date+(e.event_time?" à "+e.event_time:"")+(e.location?" — "+e.location:"")+" — Rappel : "+e.reminder;z.appendChild(p);});}
-async function loadEmployee(){const {data,error}=await sb.from("tasks").select("id,title,due_date,is_done,couple_id").eq("assigned_to",user.id).order("due_date");if(error){say("appMsg","Mode hors connexion : les tâches ne peuvent pas être actualisées. Les informations déjà mémorisées restent disponibles.","error");try{const saved=JSON.parse(localStorage.getItem("flems_employee_wedding_info_"+user.id)||"null");if(saved)renderEmployeeWeddingInfo(saved);}catch{}return;}const ids=[...new Set(data.map(t=>t.couple_id))];let names={};if(ids.length){const {data:c}=await sb.from("couples").select("id,couple_name").in("id",ids);(c||[]).forEach(x=>names[x.id]=x.couple_name);}
+async function loadEmployee(){await loadEmployeeOwnEvents();const {data,error}=await sb.from("tasks").select("id,title,due_date,is_done,couple_id").eq("assigned_to",user.id).order("due_date");if(error){say("appMsg","Mode hors connexion : les tâches ne peuvent pas être actualisées. Les informations déjà mémorisées restent disponibles.","error");try{const saved=JSON.parse(localStorage.getItem("flems_employee_wedding_info_"+user.id)||"null");if(saved)renderEmployeeWeddingInfo(saved);}catch{}return;}const ids=[...new Set(data.map(t=>t.couple_id))];let names={};if(ids.length){const {data:c}=await sb.from("couples").select("id,couple_name").in("id",ids);(c||[]).forEach(x=>names[x.id]=x.couple_name);}
  const {data:guestRows,error:guestError}=await sb.rpc("get_employee_assigned_guests");
  if(!guestError&&Array.isArray(guestRows)){
   const byCouple={};guestRows.forEach(g=>{if(!byCouple[g.coupleId])byCouple[g.coupleId]=[];byCouple[g.coupleId].push({token:g.token,name:g.name,rsvp:g.rsvp,tableNumber:g.tableNumber,checkedInAt:g.checkedInAt||null,coupleId:g.coupleId,coupleName:g.coupleName});});
@@ -1805,7 +1895,7 @@ if($("ownerPhotoUpload"))$("ownerPhotoUpload").addEventListener("change",()=>upl
 if($("clientPhotoUpload"))$("clientPhotoUpload").addEventListener("change",()=>uploadCouplePhotos("clientPhotoUpload","client"));if($("ownerMusicUpload"))$("ownerMusicUpload").addEventListener("change",uploadGuestbookMusic);
 
 $("login").addEventListener("click",login);$("forgot").addEventListener("click",forgot);$("savePass").addEventListener("click",savePassword);$("changeOwnPassword")?.addEventListener("click",changeOwnPassword);$("logout").addEventListener("click",logout);
-$("inviteClientButton")?.addEventListener("click",inviteClientAccount);$("inviteEmployeeButton")?.addEventListener("click",inviteEmployeeAccount);$("refreshClientAccounts")?.addEventListener("click",loadClientAccounts);
+$("inviteClientButton")?.addEventListener("click",inviteClientAccount);$("inviteEmployeeButton")?.addEventListener("click",inviteEmployeeAccount);$("employeeRegistrationForm")?.addEventListener("submit",completeEmployeeRegistration);$("employeeCreateEvent")?.addEventListener("click",createEmployeeEvent);$("refreshClientAccounts")?.addEventListener("click",loadClientAccounts);
 $("startOwnerQrScan")?.addEventListener("click",()=>startQrScanner("ownerQrVideo","ownerQrResult"));
 $("stopOwnerQrScan")?.addEventListener("click",stopQrScanner);
 $("startClientQrScan")?.addEventListener("click",()=>startQrScanner("clientQrVideo","clientQrResult"));
