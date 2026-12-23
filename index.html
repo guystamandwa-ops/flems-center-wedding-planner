@@ -338,14 +338,17 @@ footer{color:#bcae95}
 @media(max-width:560px){#invitationVenueSection,#invitationProgramSection,#invitationRsvpSection,#invitationQrSection,#invitationReminderSection,#invitationGuide,#invitationDrinkSection,#invitationMessageSection{padding:17px!important}}
 
 
-/* Accueil invitation : photo des mariés animée avec élégance et bouton parfaitement centré */
-#invitationWelcomeScreen .invitation-welcome-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:auto}
-#invitationWelcomeScreen .invitation-welcome-photo{width:min(100%,390px);height:clamp(190px,34vh,310px);object-fit:cover;object-position:center;margin:0 auto 22px;border:2px solid #e4c77f;border-radius:22px;animation:couplePhotoEntrance 1.7s cubic-bezier(.2,.75,.25,1) both,couplePhotoGlow 5s ease-in-out 1.7s infinite;transform-origin:center}
-#invitationWelcomeScreen .invitation-welcome-actions{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#invitationWelcomeScreen #invitationWelcomeEnter{display:block;width:min(100%,330px);margin:0 auto}
-@keyframes couplePhotoEntrance{from{opacity:0;transform:translateY(22px) scale(.94);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+/* Accueil invitation : éléments toujours visibles, centrés et animés */
+#invitationWelcomeScreen{display:flex!important;align-items:center!important;justify-content:center!important}
+#invitationWelcomeScreen[hidden]{display:none!important}
+#invitationWelcomeScreen .invitation-welcome-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:auto;width:min(100%,510px);max-height:calc(100dvh - 28px);overflow-y:auto}
+#invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){display:block!important;width:min(100%,390px);height:clamp(170px,32vh,290px);object-fit:cover;object-position:center;margin:0 auto 18px;border:2px solid #e4c77f;border-radius:22px;opacity:1!important;animation:couplePhotoEntrance 1.7s cubic-bezier(.2,.75,.25,1) both,couplePhotoGlow 5s ease-in-out 1.7s infinite!important;transform-origin:center}
+#invitationWelcomeScreen .invitation-welcome-actions{width:100%;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:11px;margin-top:20px;opacity:1!important;visibility:visible!important;animation:none!important}
+#invitationWelcomeScreen #invitationWelcomeEnter{display:block!important;visibility:visible!important;opacity:1!important;width:min(100%,330px);min-height:60px;margin:0 auto;color:#17120b!important}
+@keyframes couplePhotoEntrance{from{opacity:.15;transform:translateY(22px) scale(.94);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes couplePhotoGlow{0%,100%{box-shadow:0 12px 32px #0009,0 0 15px #d5b36b30;transform:translateY(0) scale(1)}50%{box-shadow:0 18px 42px #000b,0 0 28px #e4c77f70;transform:translateY(-4px) scale(1.008)}}
-@media(prefers-reduced-motion:reduce){#invitationWelcomeScreen .invitation-welcome-photo{animation:none!important;opacity:1;filter:none;transform:none}}
+@media(max-width:560px){#invitationWelcomeScreen{padding:12px!important}#invitationWelcomeScreen .invitation-welcome-card{padding:22px 17px;max-height:calc(100dvh - 24px)}#invitationWelcomeScreen .invitation-welcome-logo-wrap{width:76px;height:76px}#invitationWelcomeScreen .invitation-welcome-logo{width:58px;height:58px}#invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){height:clamp(150px,27vh,230px)}}
+@media(prefers-reduced-motion:reduce){#invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){animation:couplePhotoEntrance 1.7s ease-out both!important}}
 
 </style></head>
 <body>
@@ -1474,6 +1477,11 @@ function showInvitationGuideStep(index){
  };
 }
 function configureInvitationWelcome(result){
+ const welcomeScreen=$("invitationWelcomeScreen");
+ welcomeScreen.hidden=false;
+ welcomeScreen.classList.remove("leaving");
+ const welcomePhoto=$("invitationWelcomePhoto");
+ welcomePhoto.classList.remove("welcome-photo-ready");
  const couple=result.couple_name||"nos mariés",guest=result.guest_name||"cher invité";
  const date=result.wedding_date?dateForPdf(result.wedding_date):"";
  const venue=result.venue||"";
