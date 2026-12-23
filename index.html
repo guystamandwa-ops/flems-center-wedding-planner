@@ -387,7 +387,7 @@ footer{color:#bcae95}
 /* Invitation romantique : cœurs flottants, fleurs latérales et thème de soirée */
 #publicInvitationView{position:relative}
 #publicInvitationView .invitation-romance-decor{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}
-#publicInvitationView .invitation-side-flowers{position:absolute;top:12%;display:flex;flex-direction:column;gap:clamp(22px,5vh,54px);font-family:Georgia,serif;font-size:clamp(20px,3vw,34px);line-height:1;color:#e7c47c;text-shadow:0 0 9px #f3dba477,0 0 20px #c83c5c44;opacity:.82;animation:invitationFlowerSway 5.5s ease-in-out infinite}
+#publicInvitationView .invitation-side-flowers{position:absolute;top:9%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3.5vh,38px);font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:clamp(32px,4.4vw,48px);line-height:1.15;filter:drop-shadow(0 4px 7px #000d) drop-shadow(0 0 10px #f4c4d5aa);opacity:1;animation:invitationFlowerSway 5.5s ease-in-out infinite}
 #publicInvitationView .invitation-side-flowers-left{left:max(8px,calc((100vw - 1040px)/2 - 25px));}
 #publicInvitationView .invitation-side-flowers-right{right:max(8px,calc((100vw - 1040px)/2 - 25px));animation-delay:-2.5s;color:#f0b8c7}
 #publicInvitationView .invitation-floating-hearts{position:absolute;inset:0}
@@ -407,9 +407,23 @@ footer{color:#bcae95}
 #publicInvitationView .invitation-theme-card h3{margin:0;color:#f2d99e;letter-spacing:.06em}
 #publicInvitationView .invitation-theme-card p{margin:0;color:#fff0d1;font-size:1.08rem;font-weight:600}
 #publicInvitationView .invitation-theme-flower{font-size:27px;color:#eacb83;text-shadow:0 0 12px #e9c67b88;animation:invitationFlowerSway 4s ease-in-out infinite}
-@media(max-width:650px){#publicInvitationView .invitation-side-flowers{font-size:19px;gap:25px;opacity:.5}#publicInvitationView .invitation-side-flowers-left{left:2px}#publicInvitationView .invitation-side-flowers-right{right:2px}#publicInvitationView .invitation-theme-card{margin:14px 4px;padding:18px 14px}}
-@media(prefers-reduced-motion:reduce){#publicInvitationView .invitation-romance-decor{display:none!important}#publicInvitationView .invitation-theme-flower{animation:none!important}}
+@media(max-width:650px){#publicInvitationView .invitation-side-flowers{font-size:clamp(27px,8vw,36px);gap:24px;opacity:1;top:8%}#publicInvitationView .invitation-side-flowers-left{left:3px}#publicInvitationView .invitation-side-flowers-right{right:3px}#publicInvitationView .invitation-theme-card{margin:14px 4px;padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){#publicInvitationView .invitation-side-flowers,#publicInvitationView .invitation-theme-flower{animation:none!important}#publicInvitationView .invitation-floating-hearts{display:none!important}}
 
+
+
+/* Programme invité : accordéon clair et accessible */
+#publicInvitationView #invitationProgramSection{padding:0!important}
+#publicInvitationView #invitationProgramSection>summary{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:20px 22px;color:#f5dfae;font:700 clamp(17px,3vw,21px) Georgia,serif}
+#publicInvitationView #invitationProgramSection>summary::-webkit-details-marker{display:none}
+#publicInvitationView #invitationProgramSection>summary:before{content:"🗓️";display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #c7a45e;border-radius:14px;background:linear-gradient(145deg,#47371d,#17130c);font-size:23px}
+#publicInvitationView #invitationProgramSection>summary:after{content:"＋";display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #d6b36b;border-radius:50%;color:#f5dfae;font:24px Arial,sans-serif}
+#publicInvitationView #invitationProgramSection[open]>summary:after{content:"−"}
+#publicInvitationView #invitationProgramSection .program-toggle-hint{display:block;margin-left:auto;color:#d9c49d;font:12px Arial,sans-serif;text-align:right}
+#publicInvitationView #invitationProgramSection .invitation-program-content{position:relative;z-index:1;padding:0 20px 18px;animation:invitationCardReveal .35s ease both}
+#publicInvitationView #invitationProgramSection .invitation-program-content .item{border-color:#806536;background:#211a12;color:#f3e6ce;border-radius:12px;padding:14px;margin:10px 0}
+#publicInvitationView #invitationProgramSection>summary:focus-visible{outline:3px solid #f2d99e;outline-offset:-4px;border-radius:16px}
+@media(max-width:560px){#publicInvitationView #invitationProgramSection>summary{padding:16px;gap:9px}#publicInvitationView #invitationProgramSection .program-toggle-hint{max-width:110px;font-size:11px}#publicInvitationView #invitationProgramSection .invitation-program-content{padding:0 12px 14px}}
 
 /* Calendrier mensuel avec le jour du mariage encerclé */
 #publicInvitationView .invitation-date-calendar{width:min(100% - 24px,360px);margin:24px auto;padding:0 0 16px;overflow:hidden;border:1px solid #d8b66f;border-radius:20px;background:linear-gradient(155deg,#fffaf0,#f1e2c5);color:#342316;box-shadow:0 14px 34px #0005,0 0 22px #e3c47b33;animation:calendarSoftFloat 5s ease-in-out infinite}
@@ -536,7 +550,7 @@ footer{color:#bcae95}
   </div>
 </div>
 <div id="publicInvitationView" class="hidden">
-<div class="invitation-romance-decor" aria-hidden="true"><div class="invitation-side-flowers invitation-side-flowers-left">✿<br>❀<br>✾<br>❀<br>✿</div><div class="invitation-side-flowers invitation-side-flowers-right">❀<br>✿<br>❀<br>✾<br>❀</div><div class="invitation-floating-hearts"><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span></div></div><div id="invitationWelcomeScreen" class="invitation-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="invitationWelcomeTitle">
+<div class="invitation-romance-decor" aria-hidden="true"><div class="invitation-side-flowers invitation-side-flowers-left">🌸<br>🌿<br>🌷<br>🌿<br>🌺</div><div class="invitation-side-flowers invitation-side-flowers-right">🌺<br>🌿<br>🌷<br>🌿<br>🌸</div><div class="invitation-floating-hearts"><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span></div></div><div id="invitationWelcomeScreen" class="invitation-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="invitationWelcomeTitle">
   <div class="invitation-welcome-card">
     <img id="invitationWelcomePhoto" class="invitation-welcome-photo hidden" alt="Photo des mariés">
     <div class="welcome-floating-hearts" aria-hidden="true"><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span></div>
@@ -559,7 +573,7 @@ footer{color:#bcae95}
     <p><strong>FLEM'S WEDDING · INVITATION PERSONNELLE</strong></p>
     <h2 id="invitationCoupleName">Votre invitation</h2>
     <p id="invitationGuestName"></p>
-    <p id="invitationMeta" class="small"></p><section id="invitationDateCalendar" class="invitation-date-calendar" hidden aria-label="Calendrier de la célébration"><div class="invitation-calendar-top"><span>FLEM’S WEDDING</span><span class="invitation-calendar-rings" aria-hidden="true">✦ ✦</span></div><div class="invitation-calendar-heading"><span class="invitation-calendar-month" id="invitationCalendarMonth"></span><span class="invitation-calendar-year" id="invitationCalendarYear"></span></div><div class="invitation-calendar-grid" id="invitationCalendarGrid" aria-label="Jours du mois"></div><div class="invitation-calendar-caption">JOUR DE LA CÉLÉBRATION ENCERCLÉ</div></section><section id="invitationThemeSection" class="invitation-theme-card" hidden><span class="invitation-theme-flower" aria-hidden="true">✿</span><h3>Thème de la soirée</h3><p id="invitationWeddingTheme"></p><span class="invitation-theme-flower" aria-hidden="true">❀</span></section><button type="button" id="invitationRefresh" class="secondary">Actualiser les informations</button><section id="invitationVenueSection" class="item"><h3>Lieu de la célébration</h3><p id="invitationVenueDetails" class="small"></p><a id="invitationMapLink" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Google Maps</a></section><section id="invitationProgramSection" class="item"><h3>Programme de la journée</h3><div id="invitationProgram"></div></section>
+    <p id="invitationMeta" class="small"></p><section id="invitationDateCalendar" class="invitation-date-calendar" hidden aria-label="Calendrier de la célébration"><div class="invitation-calendar-top"><span>FLEM’S WEDDING</span><span class="invitation-calendar-rings" aria-hidden="true">✦ ✦</span></div><div class="invitation-calendar-heading"><span class="invitation-calendar-month" id="invitationCalendarMonth"></span><span class="invitation-calendar-year" id="invitationCalendarYear"></span></div><div class="invitation-calendar-grid" id="invitationCalendarGrid" aria-label="Jours du mois"></div><div class="invitation-calendar-caption">JOUR DE LA CÉLÉBRATION ENCERCLÉ</div></section><section id="invitationThemeSection" class="invitation-theme-card" hidden><span class="invitation-theme-flower" aria-hidden="true">✿</span><h3>Thème de la soirée</h3><p id="invitationWeddingTheme"></p><span class="invitation-theme-flower" aria-hidden="true">❀</span></section><button type="button" id="invitationRefresh" class="secondary">Actualiser les informations</button><section id="invitationVenueSection" class="item"><h3>Lieu de la célébration</h3><p id="invitationVenueDetails" class="small"></p><a id="invitationMapLink" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Google Maps</a></section><details id="invitationProgramSection" class="item invitation-program-accordion"><summary><span>Programme de la journée</span><span class="program-toggle-hint">Touchez pour découvrir le programme</span></summary><div id="invitationProgram" class="invitation-program-content"></div></details>
     <div id="invitationCountdown" class="item" aria-live="polite">Compte à rebours en préparation…</div>
     <section id="invitationRsvpSection" class="item" aria-label="Confirmation de présence">
       <h3>Confirmez votre présence</h3>
