@@ -410,6 +410,20 @@ footer{color:#bcae95}
 @media(max-width:650px){#publicInvitationView .invitation-side-flowers{font-size:19px;gap:25px;opacity:.5}#publicInvitationView .invitation-side-flowers-left{left:2px}#publicInvitationView .invitation-side-flowers-right{right:2px}#publicInvitationView .invitation-theme-card{margin:14px 4px;padding:18px 14px}}
 @media(prefers-reduced-motion:reduce){#publicInvitationView .invitation-romance-decor{display:none!important}#publicInvitationView .invitation-theme-flower{animation:none!important}}
 
+
+/* Calendrier décoratif de la date de la célébration */
+#publicInvitationView .invitation-date-calendar{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(100%,270px);margin:22px auto;padding:0 0 17px;overflow:hidden;border:1px solid #d8b66f;border-radius:20px;background:linear-gradient(155deg,#fff9ed 0%,#f5e6c9 100%);color:#342316;box-shadow:0 14px 34px #0006,0 0 22px #e3c47b33;animation:calendarSoftFloat 5s ease-in-out infinite}
+#publicInvitationView .invitation-date-calendar[hidden]{display:none!important}
+#publicInvitationView .invitation-calendar-top{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(100deg,#302116,#75512d);color:#f7e3b4;font-size:10px;font-weight:800;letter-spacing:.18em}
+#publicInvitationView .invitation-calendar-rings{font-size:13px;letter-spacing:3px;color:#eacb83}
+#publicInvitationView .invitation-calendar-month{text-transform:uppercase;margin-top:12px;color:#79542c;font-size:14px;font-weight:800;letter-spacing:.2em}
+#publicInvitationView .invitation-calendar-day{font-family:Georgia,serif;font-size:76px;line-height:.98;font-weight:700;color:#a52c45;text-shadow:1px 2px 0 #fff,0 4px 12px #8a243522}
+#publicInvitationView .invitation-calendar-year{font-size:17px;font-weight:700;letter-spacing:.22em;color:#63472d}
+#publicInvitationView .invitation-calendar-caption{margin-top:8px;padding-top:9px;width:78%;border-top:1px solid #c7a66c;text-align:center;color:#85653d;font-size:9px;font-weight:800;letter-spacing:.16em}
+#publicInvitationView .invitation-calendar-flower{position:absolute;right:12px;bottom:8px;color:#b88b4b;font-size:20px;text-shadow:0 0 9px #e4c77f88}
+@keyframes calendarSoftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#publicInvitationView .invitation-date-calendar{animation:none!important}}
+
 </style></head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -541,7 +555,7 @@ footer{color:#bcae95}
     <p><strong>FLEM'S WEDDING · INVITATION PERSONNELLE</strong></p>
     <h2 id="invitationCoupleName">Votre invitation</h2>
     <p id="invitationGuestName"></p>
-    <p id="invitationMeta" class="small"></p><section id="invitationThemeSection" class="invitation-theme-card" hidden><span class="invitation-theme-flower" aria-hidden="true">✿</span><h3>Thème de la soirée</h3><p id="invitationWeddingTheme"></p><span class="invitation-theme-flower" aria-hidden="true">❀</span></section><button type="button" id="invitationRefresh" class="secondary">Actualiser les informations</button><section id="invitationVenueSection" class="item"><h3>Lieu de la célébration</h3><p id="invitationVenueDetails" class="small"></p><a id="invitationMapLink" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Google Maps</a></section><section id="invitationProgramSection" class="item"><h3>Programme de la journée</h3><div id="invitationProgram"></div></section>
+    <p id="invitationMeta" class="small"></p><section id="invitationDateCalendar" class="invitation-date-calendar" hidden aria-label="Date de la célébration"><div class="invitation-calendar-top"><span>FLEM’S WEDDING</span><span class="invitation-calendar-rings" aria-hidden="true">●　●</span></div><div class="invitation-calendar-month" id="invitationCalendarMonth"></div><div class="invitation-calendar-day" id="invitationCalendarDay"></div><div class="invitation-calendar-year" id="invitationCalendarYear"></div><div class="invitation-calendar-caption">DATE DE LA CÉLÉBRATION</div><span class="invitation-calendar-flower" aria-hidden="true">✿</span></section><section id="invitationThemeSection" class="invitation-theme-card" hidden><span class="invitation-theme-flower" aria-hidden="true">✿</span><h3>Thème de la soirée</h3><p id="invitationWeddingTheme"></p><span class="invitation-theme-flower" aria-hidden="true">❀</span></section><button type="button" id="invitationRefresh" class="secondary">Actualiser les informations</button><section id="invitationVenueSection" class="item"><h3>Lieu de la célébration</h3><p id="invitationVenueDetails" class="small"></p><a id="invitationMapLink" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’itinéraire dans Google Maps</a></section><section id="invitationProgramSection" class="item"><h3>Programme de la journée</h3><div id="invitationProgram"></div></section>
     <div id="invitationCountdown" class="item" aria-live="polite">Compte à rebours en préparation…</div>
     <section id="invitationRsvpSection" class="item" aria-label="Confirmation de présence">
       <h3>Confirmez votre présence</h3>
@@ -1620,6 +1634,18 @@ async function loadPublicInvitation(token,silentRefresh=false){
   }finally{button.disabled=false;button.textContent="Envoyer aux mariés";}
  };
  $("invitationMeta").textContent=[result.wedding_date?"Date : "+dateForPdf(result.wedding_date):"Date à confirmer",result.venue?"Lieu : "+result.venue:"",result.table_number?"Votre table : "+result.table_number:""].filter(Boolean).join(" · ");
+ const calendar=$("invitationDateCalendar");
+ if(result.wedding_date){
+  const dateParts=String(result.wedding_date).slice(0,10).split("-").map(Number);
+  if(dateParts.length===3&&dateParts.every(Number.isFinite)){
+   const eventDate=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
+   $("invitationCalendarMonth").textContent=eventDate.toLocaleDateString("fr-FR",{month:"long"});
+   $("invitationCalendarDay").textContent=String(dateParts[2]).padStart(2,"0");
+   $("invitationCalendarYear").textContent=String(dateParts[0]);
+   calendar.hidden=false;
+  }else{calendar.hidden=true;}
+ }else{calendar.hidden=true;}
+
  const themeSection=$("invitationThemeSection"),themeText=$("invitationWeddingTheme");
  if(result.wedding_theme){themeText.textContent=result.wedding_theme;themeSection.hidden=false;}else{themeText.textContent="";themeSection.hidden=true;}
  const venueText=[result.venue||"",result.venue_address||""].filter(Boolean).join(" · ");
