@@ -1096,7 +1096,7 @@ function movePhotoViewer(step){const next=photoViewerIndex+step;if(next<0||next>
 async function openOwnerWedding(coupleId,editMode=false){
  const couple=couples.find(item=>item.id===coupleId);
  if(!couple){say("appMsg","Le dossier de ce mariage est introuvable.","error");return;}
- ["gCouple","bCouple","drinkCouple","tCouple","vCouple","designCouple","accessClientCouple","programCouple"].forEach(id=>{
+ ["gCouple","bCouple","drinkCouple","tCouple","designCouple","accessClientCouple","programCouple"].forEach(id=>{
   const select=$(id);
   if(select&&Array.from(select.options).some(option=>option.value===coupleId))select.value=coupleId;
  });
