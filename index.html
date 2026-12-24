@@ -1986,8 +1986,8 @@ async function loadPublicInvitation(token,silentRefresh=false){
   }
  };
  const groups=[["Boissons sans alcool",[]],["Boissons avec alcool",[]],["Autres boissons proposées",[]]];
- const alcohol=/\\b(beaufort|castel|class|heineken|legend|mutzig|primus|skol|tembo|leffe|bi[eè]re|beer|vin|wine|champagne|vodka|whisky|whiskey|rhum|rum|liqueur|cidre|cider)\\b/i;
- const soft=/\\b(coca|coca[- ]?cola|cola|energy malt|fanta|maltina|sprite|tonic|vitalo|pepsi|schweppes|eau|water|jus|juice|soda|orangina|limonade|malta)\\b/i;
+ const alcohol=/\b(beaufort|castel|class|heineken|legend|mutzig|primus|skol|tembo|leffe|bi[eè]re|beer|vin|wine|champagne|vodka|whisky|whiskey|rhum|rum|liqueur|cidre|cider)\b/i;
+ const soft=/\b(coca|coca[- ]?cola|cola|energy malt|fanta|maltina|sprite|tonic|vitalo|pepsi|schweppes|eau|water|jus|juice|soda|orangina|limonade|malta)\b/i;
  (result.options||[]).forEach(option=>{const name=String(option.name||"");const group=alcohol.test(name)?1:soft.test(name)?0:2;groups[group][1].push(option);});
  groups.forEach(([title,options])=>{if(!options.length)return;const heading=document.createElement("h3");heading.className="drink-category";heading.textContent=title;const grid=document.createElement("div");grid.className="drink-grid";host.append(heading,grid);options.forEach(option=>{
   const label=document.createElement("label");label.className="drink-choice";
