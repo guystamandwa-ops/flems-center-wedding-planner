@@ -1513,51 +1513,42 @@ async function toggleEventGuests(event,host,button){
  host.insertBefore(panel,host.querySelector(".actions"));
  button.disabled=false;button.textContent="Masquer les invités";
 }
-async function loadEvents(){const {data,error}=await sb.from("calendar_events").select("id,couple_id,title,event_date,event_time,location,reminder").order("event_date");if(error){say("appMsg","Calendrier : "+error.message,"error");return;}const rows=data||[];$("nEvents").textContent=rows.length;const z=$("events");z.innerHTML="";const ownerList=$("ownerEventsList");if(ownerList)ownerList.innerHTML="";if(!rows.length)listMessage("events","Aucun rendez-vous enregistré dans le calendrier.");rows.forEach(e=>{const coupleName=nameOf(e.couple_id)||"Mariage non précisé";const summary=e.title+" — "+coupleName+" — "+e.event_date+(e.event_time?" à "+e.event_time:"")+(e.location?" — "+e.location:"")+" — Rappel : "+(e.reminder||"Aucun");const d=document.createElement("div");d.className="item";const details=document.createElement("details");const heading=document.createElement("summary");heading.textContent=e.title+" · "+coupleName+" · "+e.event_date;details.appendChild(heading);const p=document.createElement("p");p.textContent=summary;details.appendChild(p);const actions=document.createElement("div");actions.className="actions";if(e.couple_id){const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests(e,details,guestButton));actions.appendChild(guestButton);}actions.appendChild(actionButton("Modifier","edit",()=>editEvent(e)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteEvent(e)));details.appendChild(actions);d.appendChild(details);z.appendChild(d);});if(ownerList){if(!couples.length){listMessage("ownerEventsList","Aucun mariage enregistré pour le moment.");return;}couples.forEach(c=>{const card=document.createElement("div");card.className="item";const heading=document.createElement("strong");heading.textContent=c.couple_name+" · "+(c.wedding_date||"Date à définir");card.appendChild(heading);const info=document.createElement("p");info.className="small";info.textContent=[c.venue?"Lieu : "+c.venue:"",c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:"",c.phone?"Téléphone : "+c.phone:""].filter(Boolean).join(" · ");card.appendChild(info);const related=rows.filter(e=>e.couple_id===c.id);const activity=document.createElement("p");activity.className="small";activity.textContent=related.length?related.length+" rendez-vous au calendrier : "+related.map(e=>e.title+" ("+e.event_date+")").join(" · "):"Aucun rendez-vous au calendrier pour le moment. Le dossier du mariage apparaît quand même ici.";card.appendChild(activity);const cardActions=document.createElement("div");cardActions.className="actions";cardActions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openOwnerWedding(c.id)));const guestsButton=actionButton("Mes invités","",()=>toggleEventGuests({couple_id:c.id},card,guestsButton));guestsButton.dataset.showLabel="Mes invités";cardActions.appendChild(guestsButton);cardActions.appendChild(actionButton("Modifier","edit",()=>editCouple(c)));card.appendChild(cardActions);ownerList.appendChild(card);});}}
-async function editAllEventInfo(e){
- const couple=couples.find(item=>item.id===e.couple_id);
- if(!couple){say("appMsg","Le dossier du mariage associé à cet événement est introuvable.","error");return;}
- const {data:budget,error:budgetError}=await sb.from("budgets").select("planned_amount,currency").eq("couple_id",couple.id).maybeSingle();
- if(budgetError){say("appMsg","Impossible de charger le budget : "+budgetError.message,"error");return;}
- const colorOptions=FLEMS_THEMES.map(theme=>({value:theme.color,label:theme.name}));
- openEditor("Modifier toutes les informations",[
-  {key:"couple_name",label:"Nom du couple",value:couple.couple_name,required:true},
-  {key:"wedding_date",label:"Date du mariage",type:"date",value:couple.wedding_date||""},
-  {key:"phone",label:"Téléphone",type:"tel",value:couple.phone||""},
-  {key:"email",label:"Adresse e-mail",type:"email",value:couple.email||""},
-  {key:"venue",label:"Lieu du mariage",value:couple.venue||""},
-  {key:"venue_address",label:"Adresse du lieu",value:couple.venue_address||""},
-  {key:"wedding_theme",label:"Thème de la cérémonie",value:couple.wedding_theme||"",options:[{value:"",label:"Choisir un thème"},{value:"Soirée dansante",label:"💃 Soirée dansante"},{value:"Soirée blanche",label:"🤍 Soirée blanche"},{value:"Garden chic",label:"🌿 Garden chic"},{value:"Black tie",label:"🖤 Black tie"},{value:"Soirée tropicale",label:"🌴 Soirée tropicale"},{value:"Soirée royale",label:"👑 Soirée royale"},{value:"Ambiance bohème",label:"🌾 Ambiance bohème"},{value:"Soirée glamour",label:"✨ Soirée glamour"}]},
-  {key:"theme_color",label:"Couleur du mariage",value:couple.theme_color||"#B58A45",options:colorOptions},
-  {key:"planned_amount",label:"Budget prévu",type:"number",min:0,step:"0.01",value:budget?.planned_amount??"",placeholder:"Montant du budget"},
-  {key:"currency",label:"Devise du budget",value:budget?.currency||"USD",options:[{value:"USD",label:"Dollar américain (USD)"},{value:"CDF",label:"Franc congolais (CDF)"}]},
-  {key:"title",label:"Nom de cette activité",value:e.title,required:true},
-  {key:"event_date",label:"Date de cette activité",type:"date",value:e.event_date,required:true},
-  {key:"event_time",label:"Heure",type:"time",value:e.event_time||""},
-  {key:"location",label:"Lieu de cette activité",value:e.location||""},
-  {key:"reminder",label:"Rappel",value:e.reminder||"Aucun",options:[{value:"La veille",label:"La veille"},{value:"Le jour même",label:"Le jour même"},{value:"Aucun",label:"Aucun"}]}
- ],async v=>{
-  const amount=v.planned_amount===""?null:Number(v.planned_amount);
-  if(amount!==null&&(!Number.isFinite(amount)||amount<0)){say("appMsg","Saisis un budget valide.","error");return false;}
-  const {error:coupleError}=await sb.from("couples").update({
-   couple_name:v.couple_name.trim(),wedding_date:v.wedding_date||null,phone:v.phone.trim()||null,email:v.email.trim()||null,
-   venue:v.venue.trim()||null,venue_address:v.venue_address.trim()||null,wedding_theme:v.wedding_theme.trim()||null
-  }).eq("id",couple.id);
-  if(coupleError){say("appMsg","Les informations du mariage n’ont pas été enregistrées : "+coupleError.message,"error");return false;}
-  const {data:colorData,error:colorError}=await sb.rpc("save_flems_couple_theme",{p_couple_id:couple.id,p_theme_color:v.theme_color});
-  const colorResult=Array.isArray(colorData)?colorData[0]:colorData;
-  if(colorError||!colorResult?.ok){say("appMsg","Les informations du mariage sont enregistrées, mais la couleur n’a pas pu être modifiée : "+(colorError?.message||colorResult?.message||"Erreur inconnue"),"error");await loadOwner();return false;}
-  if(amount!==null){
-   const {error}=await sb.from("budgets").upsert({couple_id:couple.id,planned_amount:amount,currency:v.currency},{onConflict:"couple_id"});
-   if(error){say("appMsg","Le mariage et sa couleur sont enregistrés, mais le budget n’a pas été modifié : "+error.message,"error");await loadOwner();return false;}
-  }
-  const {error:eventError}=await sb.from("calendar_events").update({
-   title:v.title.trim(),event_date:v.event_date,event_time:v.event_time||null,location:v.location.trim()||null,reminder:v.reminder
-  }).eq("id",e.id);
-  if(eventError){say("appMsg","Le mariage et le budget sont enregistrés, mais cette activité n’a pas été modifiée : "+eventError.message,"error");await loadOwner();return false;}
-  say("appMsg","Toutes les informations modifiables de ce mariage ont été enregistrées.");
-  await loadOwner();return true;
- });
+async function loadEvents(){const {data,error}=await sb.from("calendar_events").select("id,couple_id,title,event_date,event_time,location,reminder").order("event_date");if(error){say("appMsg","Calendrier : "+error.message,"error");return;}const rows=data||[];$("nEvents").textContent=rows.length;const z=$("events");z.innerHTML="";const ownerList=$("ownerEventsList");if(ownerList)ownerList.innerHTML="";if(!rows.length)listMessage("events","Aucun rendez-vous enregistré dans le calendrier.");rows.forEach(e=>{const coupleName=nameOf(e.couple_id)||"Mariage non précisé";const summary=e.title+" — "+coupleName+" — "+e.event_date+(e.event_time?" à "+e.event_time:"")+(e.location?" — "+e.location:"")+" — Rappel : "+(e.reminder||"Aucun");const d=document.createElement("div");d.className="item";const details=document.createElement("details");const heading=document.createElement("summary");heading.textContent=e.title+" · "+coupleName+" · "+e.event_date;details.appendChild(heading);const p=document.createElement("p");p.textContent=summary;details.appendChild(p);const actions=document.createElement("div");actions.className="actions";if(e.couple_id){const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests(e,details,guestButton));actions.appendChild(guestButton);}actions.appendChild(actionButton("Modifier","edit",()=>editEvent(e)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteEvent(e)));details.appendChild(actions);d.appendChild(details);z.appendChild(d);});if(ownerList){if(!couples.length){listMessage("ownerEventsList","Aucun mariage enregistré pour le moment.");return;}couples.forEach(c=>{const card=document.createElement("div");card.className="item";const heading=document.createElement("strong");heading.textContent=c.couple_name+" · "+(c.wedding_date||"Date à définir");card.appendChild(heading);const info=document.createElement("p");info.className="small";info.textContent=[c.venue?"Lieu : "+c.venue:"",c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:"",c.phone?"Téléphone : "+c.phone:""].filter(Boolean).join(" · ");card.appendChild(info);const related=rows.filter(e=>e.couple_id===c.id);const activity=document.createElement("p");activity.className="small";activity.textContent=related.length?related.length+" rendez-vous au calendrier : "+related.map(e=>e.title+" ("+e.event_date+")").join(" · "):"Aucun rendez-vous au calendrier pour le moment. Le dossier du mariage apparaît quand même ici.";card.appendChild(activity);const cardActions=document.createElement("div");cardActions.className="actions";cardActions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openOwnerWedding(c.id)));const guestsButton=actionButton("Mes invités","",()=>toggleEventGuests({couple_id:c.id},card,guestsButton));guestsButton.dataset.showLabel="Mes invités";cardActions.appendChild(guestsButton);cardActions.appendChild(actionButton("Modifier","edit",()=>editAllEventInfo(c,related[0]||null)));card.appendChild(cardActions);ownerList.appendChild(card);});}}
+async function editAllEventInfo(couple,event){
+  if(!couple){say("appMsg","Le dossier du mariage est introuvable.","error");return;}
+  const {data:budget,error:budgetError}=await sb.from("budgets").select("planned_amount,currency").eq("couple_id",couple.id).maybeSingle();
+  if(budgetError){say("appMsg","Impossible de charger le budget : "+budgetError.message,"error");return;}
+  const colorOptions=FLEMS_THEMES.map(theme=>({value:theme.color,label:theme.name}));
+  openEditor("Modifier toutes les informations de l’événement",[
+   {key:"couple_name",label:"Nom du couple / client",value:couple.couple_name||"",required:true},
+   {key:"wedding_date",label:"Date du mariage",type:"date",value:couple.wedding_date||""},
+   {key:"phone",label:"Téléphone du client",type:"tel",value:couple.phone||""},
+   {key:"email",label:"Adresse e-mail (facultative)",type:"email",value:couple.email||""},
+   {key:"venue",label:"Lieu de la célébration",value:couple.venue||""},
+   {key:"venue_address",label:"Adresse complète du lieu",value:couple.venue_address||""},
+   {key:"wedding_theme",label:"Thème de la cérémonie",value:couple.wedding_theme||"",options:[{value:"",label:"Choisir un thème"},{value:"Soirée dansante",label:"💃 Soirée dansante"},{value:"Soirée blanche",label:"🤍 Soirée blanche"},{value:"Garden chic",label:"🌿 Garden chic"},{value:"Black tie",label:"🖤 Black tie"},{value:"Soirée tropicale",label:"🌴 Soirée tropicale"},{value:"Soirée royale",label:"👑 Soirée royale"},{value:"Ambiance bohème",label:"🌾 Ambiance bohème"},{value:"Soirée glamour",label:"✨ Soirée glamour"}]},
+   {key:"theme_color",label:"Couleur du mariage",value:couple.theme_color||"#B58A45",options:colorOptions},
+   {key:"planned_amount",label:"Budget prévu",type:"number",min:0,step:"0.01",value:budget?.planned_amount??"",placeholder:"Montant du budget"},
+   {key:"currency",label:"Devise du budget",value:budget?.currency||"USD",options:[{value:"USD",label:"Dollar américain (USD)"},{value:"CDF",label:"Franc congolais (CDF)"}]},
+   {key:"title",label:"Nom de l’activité / rendez-vous",value:event?.title||"Célébration du mariage",required:true},
+   {key:"event_date",label:"Date de l’activité",type:"date",value:event?.event_date||couple.wedding_date||"",required:true},
+   {key:"event_time",label:"Heure",type:"time",value:event?.event_time||""},
+   {key:"location",label:"Lieu de l’activité",value:event?.location||couple.venue||""},
+   {key:"reminder",label:"Rappel",value:event?.reminder||"Aucun",options:[{value:"La veille",label:"La veille"},{value:"Le jour même",label:"Le jour même"},{value:"Aucun",label:"Aucun"}]}
+  ],async v=>{
+   const amount=v.planned_amount===""?null:Number(v.planned_amount);
+   if(amount!==null&&(!Number.isFinite(amount)||amount<0)){say("appMsg","Saisis un budget valide.","error");return false;}
+   const {error:coupleError}=await sb.from("couples").update({couple_name:v.couple_name.trim(),wedding_date:v.wedding_date||null,phone:v.phone.trim()||null,email:v.email.trim()||null,venue:v.venue.trim()||null,venue_address:v.venue_address.trim()||null,wedding_theme:v.wedding_theme.trim()||null}).eq("id",couple.id);
+   if(coupleError){say("appMsg","Les informations du mariage n’ont pas été enregistrées : "+coupleError.message,"error");return false;}
+   const {data:colorData,error:colorError}=await sb.rpc("save_flems_couple_theme",{p_couple_id:couple.id,p_theme_color:v.theme_color});
+   const colorResult=Array.isArray(colorData)?colorData[0]:colorData;
+   if(colorError||!colorResult?.ok){say("appMsg","Les informations du mariage sont enregistrées, mais la couleur n’a pas pu être modifiée : "+(colorError?.message||colorResult?.message||"Erreur inconnue"),"error");await loadOwner();return false;}
+   if(amount!==null){const {error}=await sb.from("budgets").upsert({couple_id:couple.id,planned_amount:amount,currency:v.currency},{onConflict:"couple_id"});if(error){say("appMsg","Le mariage et sa couleur sont enregistrés, mais le budget n’a pas été modifié : "+error.message,"error");await loadOwner();return false;}}
+   const eventValues={couple_id:couple.id,title:v.title.trim(),event_date:v.event_date,event_time:v.event_time||null,location:v.location.trim()||null,reminder:v.reminder};
+   const result=event?.id?await sb.from("calendar_events").update(eventValues).eq("id",event.id):await sb.from("calendar_events").insert(eventValues);
+   if(result.error){say("appMsg","Le mariage et le budget sont enregistrés, mais l’activité n’a pas été modifiée : "+result.error.message,"error");await loadOwner();return false;}
+   say("appMsg","Toutes les informations générales de l’événement ont été enregistrées.");await loadOwner();return true;
+  });
 }
 function editEvent(e){openEditor("Modifier un événement",[
   {key:"title",label:"Type d'événement",value:e.title,required:true},
