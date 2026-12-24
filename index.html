@@ -1563,7 +1563,7 @@ async function addEvent(){
   if($("vInviteCouple").checked&&couple?.client_user_id)invitees.push(couple.client_user_id);
   const unique=[...new Set(invitees)];
   if(unique.length){
-   const {error:inviteError}=await sb.from("calendar_event_participants").insert(unique.map(user_id=>({event_id:event.id,user_id}));
+   const {error:inviteError}=await sb.from("calendar_event_participants").insert(unique.map(user_id=>({event_id:event.id,user_id})));
    if(inviteError){say("appMsg","Le rendez-vous est enregistré, mais les invitations n’ont pas été enregistrées : "+inviteError.message,"error");await loadEvents();return;}
   }
   ["vTitle","vDate","vTime","vPlace"].forEach(id=>$(id).value="");
