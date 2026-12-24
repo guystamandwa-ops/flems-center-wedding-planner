@@ -478,6 +478,21 @@ footer{color:#bcae95}
 #invitationOptions .drink-choice input:focus-visible+span{outline:3px solid #b58a45;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#invitationWelcomeScreen #invitationWelcomeEnter:after,#invitationWelcomeScreen #invitationWelcomeEnter:before,#invitationWelcomeScreen .invitation-welcome-card{transition:none!important}}
 </style>
+<style id="real-envelope">
+#invitationWelcomeScreen #invitationWelcomeEnter{overflow:visible!important;isolation:isolate;perspective:700px;background:#d3ae74!important;transition:opacity .3s ease .55s!important}
+#invitationWelcomeScreen #invitationWelcomeEnter:before{z-index:3!important;clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%)!important;transition:none!important;transform:none!important;opacity:1!important;background:linear-gradient(145deg,#e5c38c,#b88a4d)!important}
+#invitationWelcomeScreen #invitationWelcomeEnter:after{z-index:4!important;clip-path:polygon(0 0,100% 0,50% 58%)!important;background:linear-gradient(#f3d8a5,#c49758)!important;transform-origin:top center!important;backface-visibility:hidden;transition:transform .65s ease!important;opacity:1!important}
+#invitationWelcomeScreen #invitationWelcomeEnter.opening:after{transform:rotateX(180deg)!important}
+#invitationWelcomeScreen #invitationWelcomeEnter .envelope-seal{z-index:5!important;transition:opacity .2s,transform .25s!important}
+#invitationWelcomeScreen #invitationWelcomeEnter.opening .envelope-seal{opacity:0!important;transform:translate(-50%,-50%) scale(.4)!important}
+#invitationWelcomeScreen .envelope-letter{position:absolute;z-index:2;left:8%;width:84%;top:10%;height:82%;border:1px solid #c4a36e;border-radius:4px;background:#fff9ec;color:#76532d;display:grid;place-items:center;font:italic 24px Georgia,serif;transition:transform .6s ease .45s;pointer-events:none}
+#invitationWelcomeScreen #invitationWelcomeEnter.opening .envelope-letter{transform:translateY(-75%)}
+#invitationWelcomeScreen.envelope-reveal .invitation-welcome-card{opacity:0!important;transform:translateY(-12px)!important}
+.drink-preset-list{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.drink-preset-list button{padding:8px 12px;border:1px solid #b8aa98;border-radius:8px;background:#fffdf9;color:#49382d;font:600 13px Arial,sans-serif;cursor:pointer}
+.drink-preset-list button:focus-visible{outline:2px solid #b58a45}
+@media(prefers-reduced-motion:reduce){#invitationWelcomeScreen #invitationWelcomeEnter:after,#invitationWelcomeScreen .envelope-letter{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -516,7 +531,7 @@ footer{color:#bcae95}
 <section><h2>4. Boissons proposées aux invités</h2>
   <p class="small">Choisis un mariage puis ajoute les boissons que les mariés souhaitent proposer. Les choix se cochent directement sur la fiche de chaque invité. Le choix est enregistré sur la fiche de l’invité et visible directement dans la liste.</p>
   <label for="drinkCouple">Choisir un couple</label><select id="drinkCouple"></select>
-  <label for="drinkName">Nouvelle boisson</label><input id="drinkName" maxlength="100" placeholder="Ex. Eau, Coca-Cola, jus d'ananas, bière sans alcool…">
+  <div class="drink-preset" data-drink-target="drinkName"><p class="small">Boissons sans alcool — appuyez sur une boisson pour remplir le nom, puis ajoutez-la.</p><div class="drink-preset-list"></div></div><label for="drinkName">Nouvelle boisson</label><input id="drinkName" maxlength="100" placeholder="Ex. Eau, Coca-Cola, jus d'ananas, bière sans alcool…">
   <button id="addDrink">Ajouter cette boisson</button>
   <div id="drinkOptions"></div>
 </section>
@@ -561,7 +576,7 @@ footer{color:#bcae95}
 <video id="clientQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video>
 <div id="clientQrResult" class="message" aria-live="polite"></div></section><div class="drink-summary"><h3>Récapitulatif des boissons</h3><div id="myDrinkSummary"><p class="small">Le récapitulatif apparaîtra ici.</p></div></div></section><section><h2>Mon budget</h2><div id="myBudget"></div></section></div><section><h2>Mes boissons proposées aux invités</h2>
   <p class="small">Ajoute les boissons que tes invités pourront cocher directement dans la liste des invités. Les choix enregistrés apparaissent sur chaque fiche.</p>
-  <label for="myDrinkName">Nouvelle boisson</label><input id="myDrinkName" maxlength="100" placeholder="Ex. Eau, jus d'orange, soda…">
+  <div class="drink-preset" data-drink-target="myDrinkName"><p class="small">Boissons sans alcool — appuyez sur une boisson pour remplir le nom, puis ajoutez-la.</p><div class="drink-preset-list"></div></div><label for="myDrinkName">Nouvelle boisson</label><input id="myDrinkName" maxlength="100" placeholder="Ex. Eau, jus d'orange, soda…">
   <button id="myAddDrink">Ajouter cette boisson</button>
   <div id="myDrinkOptions"></div>
 </section><section><h2>Mon calendrier</h2><div id="myEvents"></div></section>
@@ -625,7 +640,7 @@ footer{color:#bcae95}
     <p id="invitationWelcomeDetails" class="small">L’élégance au cœur de chaque célébration.</p>
     <div class="invitation-welcome-actions">
       <button type="button" id="invitationWelcomeListen" class="secondary">Écouter le message de bienvenue</button>
-      <button type="button" id="invitationWelcomeEnter" aria-label="Ouvrir mon invitation"><span class="envelope-seal" aria-hidden="true">♥</span></button><p class="envelope-hint">Touchez l’enveloppe pour ouvrir</p>
+      <button type="button" id="invitationWelcomeEnter" aria-label="Ouvrir mon invitation"><span class="envelope-letter" aria-hidden="true">Invitation</span><span class="envelope-seal" aria-hidden="true">♥</span></button><p class="envelope-hint">Touchez l’enveloppe pour ouvrir</p>
     </div>
     <p id="invitationWelcomeVoiceStatus" class="small" aria-live="polite">Votre invitation se prépare…</p>
   </div>
@@ -1840,7 +1855,7 @@ function configureInvitationWelcome(result){
   utterance.onerror=()=>welcomeStatus.textContent="La voix du téléphone n’a pas pu démarrer. Appuyez à nouveau ou vérifiez la voix française dans les réglages du téléphone.";
   welcomeStatus.textContent="Préparation de la voix…";synth.speak(utterance);
  };
- $("invitationWelcomeEnter").onclick=()=>{const screen=$("invitationWelcomeScreen"),button=$("invitationWelcomeEnter");if(button.classList.contains("opening"))return;button.classList.add("opening");const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;setTimeout(()=>screen.classList.add("envelope-reveal"),reduced?0:480);setTimeout(()=>{screen.hidden=true;screen.classList.remove("leaving","envelope-reveal");button.classList.remove("opening");},reduced?0:900);};
+ $("invitationWelcomeEnter").onclick=()=>{const screen=$("invitationWelcomeScreen"),button=$("invitationWelcomeEnter");if(button.classList.contains("opening"))return;button.classList.add("opening");const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;setTimeout(()=>screen.classList.add("envelope-reveal"),reduced?0:1050);setTimeout(()=>{screen.hidden=true;screen.classList.remove("leaving","envelope-reveal");button.classList.remove("opening");},reduced?0:1500);};
 }
 
 let activePublicInvitationToken=null;
@@ -2119,4 +2134,13 @@ window.addEventListener("appinstalled", () => {
 if("serviceWorker" in navigator && location.protocol === "https:"){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker non enregistré :",error)));
 }
-</script></body></html>
+</script><script>
+document.querySelectorAll(".drink-preset").forEach(panel=>{
+ const input=document.getElementById(panel.dataset.drinkTarget),list=panel.querySelector(".drink-preset-list");
+ ["Coca-Cola","Energy Malt","Fanta","Maltina","Sprite","Tonic","Vitalo","Eau","Jus d’orange","Jus d’ananas"].forEach(name=>{
+  const button=document.createElement("button");button.type="button";button.textContent=name;
+  button.addEventListener("click",()=>{input.value=name;input.focus();});list.appendChild(button);
+ });
+});
+</script>
+</body></html>
