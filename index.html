@@ -1424,7 +1424,7 @@ function showOwnerWeddingFocus(coupleId){
  const units=["Jours","Heures","Minutes","Secondes"].map(label=>{const box=document.createElement("div");box.style.cssText="text-align:center;background:#302719;color:#f6dfa5;border:1px solid #b58a45;border-radius:10px;padding:10px 3px";const value=document.createElement("strong");value.style.cssText="display:block;font:600 clamp(22px,5vw,34px) Georgia,serif;font-variant-numeric:tabular-nums";const caption=document.createElement("span");caption.style.cssText="font:12px Arial,sans-serif";caption.textContent=label;box.append(value,caption);clock.append(box);return value;});
  const note=$("ownerWeddingFocusNote");
  if(ownerWeddingFocusTimer)clearInterval(ownerWeddingFocusTimer);
- const tick=()=>{const target=weddingTimestamp(c);if(!Number.isFinite(target)){units.forEach(x=>x.textContent="—");note.textContent="Ajoutez une date et une heure pour activer le compte à rebours.";return;}const seconds=Math.max(0,Math.floor((target-Date.now())/1000));const vals=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];units.forEach((x,i)=>x.textContent=String(vals[i]).padStart(2,"0"));note.textContent=seconds>0?"Compte à rebours actualisé chaque seconde · Heure de Kinshasa": "Cet événement est arrivé à sa date. Consultez le prochain événement à venir.";if(seconds===0){clearInterval(ownerWeddingFocusTimer);ownerWeddingFocusTimer=null;setTimeout(updateNextWedding,500);}};
+ const tick=()=>{const target=weddingTimestamp(c);if(!c.wedding_time||!Number.isFinite(target)){units.forEach(x=>x.textContent="—");note.textContent="Ajoutez une heure de cérémonie pour activer le compte à rebours.";return;}const seconds=Math.max(0,Math.floor((target-Date.now())/1000));const vals=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];units.forEach((x,i)=>x.textContent=String(vals[i]).padStart(2,"0"));note.textContent=seconds>0?"Compte à rebours actualisé chaque seconde · Heure de Kinshasa": "Cet événement est arrivé à sa date. Consultez le prochain événement à venir.";if(seconds===0){clearInterval(ownerWeddingFocusTimer);ownerWeddingFocusTimer=null;setTimeout(updateNextWedding,500);}};
  tick();if(weddingTimestamp(c)>Date.now())ownerWeddingFocusTimer=setInterval(tick,1000);
  const index=sorted.findIndex(x=>String(x.id)===String(c.id));
  $("ownerWeddingPrev").disabled=index<=0;$("ownerWeddingNext").disabled=index<0||index>=sorted.length-1;
@@ -1439,14 +1439,14 @@ function updateNextWedding(){
  if(!name||!date||!clock||!note||!open)return;
  if(nextWeddingTimer)clearInterval(nextWeddingTimer);
  clock.replaceChildren();open.hidden=false;date.textContent="";note.textContent="";open.textContent="Voir la fiche du couple";open.onclick=()=>{const el=$("couples");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});};
- const now=Date.now();
- const candidates=couples.filter(c=>c.wedding_date&&(!c.wedding_time||weddingTimestamp(c)>now)).sort((a,b)=>weddingTimestamp(a)-weddingTimestamp(b));
+ const now=Date.now(),today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kinshasa",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+ const candidates=couples.filter(c=>c.wedding_date&&(c.wedding_time?weddingTimestamp(c)>now:c.wedding_date>=today)).sort((a,b)=>weddingTimestamp(a)-weddingTimestamp(b));
  const c=candidates[0];if(!c){name.textContent="Aucun mariage à venir avec une date définie.";open.textContent="Voir les fiches des couples";return;}
  name.textContent=c.couple_name||"Mariage";
  const d=new Date(c.wedding_date+"T"+(c.wedding_time||"00:00").slice(0,5)+":00+01:00");
  date.textContent="Date : "+new Intl.DateTimeFormat("fr-FR",{timeZone:"Africa/Kinshasa",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d)+(c.wedding_time?" · "+c.wedding_time.slice(0,5):"");
  open.hidden=false;open.onclick=()=>{const el=$("couple-card-"+c.id);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("next-highlight");setTimeout(()=>el.classList.remove("next-highlight"),2500);}};
- if(!c.wedding_time){note.textContent="Heure de cérémonie à préciser pour activer le compte à rebours.";return;}
+ if(!c.wedding_time){note.textContent="Heure de cérémonie à préciser pour activer le compte à rebours.";nextWeddingTimer=setInterval(updateNextWedding,60000);return;}
  if(Number.isNaN(d.getTime())){note.textContent="Date à vérifier.";return;}
  const units=["Jours","Heures","Minutes","Secondes"].map(label=>{const box=document.createElement("div"),n=document.createElement("strong"),l=document.createElement("span");l.textContent=label;box.append(n,l);clock.append(box);return n;});
  const tick=()=>{const sec=Math.max(0,Math.floor((d.getTime()-Date.now())/1000));const vals=[Math.floor(sec/86400),Math.floor(sec%86400/3600),Math.floor(sec%3600/60),sec%60];units.forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));note.textContent=sec>0?"Avant le début de la cérémonie · Heure de Kinshasa":"C’est le grand jour !";if(sec===0&&nextWeddingTimer){clearInterval(nextWeddingTimer);nextWeddingTimer=null;setTimeout(updateNextWedding,1000);}};
