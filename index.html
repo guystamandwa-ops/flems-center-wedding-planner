@@ -515,7 +515,53 @@ footer{color:#bcae95}
 <style>
 .next-wedding{border:1px solid #c7a467;background:linear-gradient(135deg,#fffaf0,#f1e2c8);color:#493422;padding:clamp(16px,4vw,28px);border-radius:20px}
 .next-label{font:600 11px Arial,sans-serif;letter-spacing:.16em;color:#805d32}.next-wedding h2{margin:8px 0}.next-wedding h3{font:600 clamp(22px,5vw,34px) Georgia,serif;color:#63451f;margin:8px 0}.next-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;max-width:620px}.next-clock>div{background:#332719;color:#f9e3ac;border:1px solid #b48a49;border-radius:12px;text-align:center;padding:12px 2px}.next-clock strong{display:block;font:600 clamp(24px,6vw,42px) Georgia,serif;font-variant-numeric:tabular-nums}.next-clock span{font:500 clamp(11px,2.5vw,15px) Arial,sans-serif}.next-wedding button[hidden]{display:none!important}
-</style><style>.next-highlight{outline:3px solid #b48a49;outline-offset:3px;scroll-margin:20px}</style></head>
+</style><style>.next-highlight{outline:3px solid #b48a49;outline-offset:3px;scroll-margin:20px}</style><style id="flems-signature-polish">
+/* Signature visuelle unifiée Flem's Wedding : ivoire, champagne et or discret */
+:root{--bg:#f5f1e9;--brown:#392d23;--gold:#b58a45;--theme-deep:#392d23;--theme-soft:#efe5d5;--white:#fffdf9;--border:#e7ddce;--muted:#7d7062;color-scheme:light}
+html{background:#f5f1e9}
+body{padding:clamp(10px,2.2vw,24px);background:radial-gradient(ellipse at 50% -18%,#fffdf8 0,#f5f1e9 58%,#eee5d8 100%);color:#392d23;font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+body:before{display:none}
+header{position:relative;isolation:isolate;overflow:hidden;max-width:1120px;margin:0 auto 22px;padding:clamp(22px,4vw,38px) 20px;background:linear-gradient(118deg,#30251d 0%,#59432e 58%,#9b7541 100%);border:1px solid #c7a66b;border-radius:22px;box-shadow:0 12px 34px #49382d1c}
+header:after{content:"";position:absolute;z-index:-1;width:250px;height:250px;right:-85px;top:-125px;border:1px solid #f2dca455;border-radius:50%;box-shadow:0 0 0 22px #f2dca41a,0 0 0 46px #f2dca410}
+header h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.09em}
+header p{line-height:1.5}
+.brand-mark{border:1px solid #d6b779;border-radius:20px;box-shadow:0 7px 22px #120d0870}
+main{max-width:1120px}
+main>section{background:#fffdf9;border:1px solid #e7ddce;border-radius:17px;padding:clamp(15px,2.5vw,23px);margin-bottom:17px;box-shadow:0 5px 20px #49382d0a}
+h2,h3{font-family:Georgia,serif;font-weight:500;letter-spacing:.005em}
+h2{color:#765638}
+label{font:600 13px Arial,sans-serif;color:#6c5845}
+input,select,textarea{border:1px solid #ded2c1;border-radius:10px;background:#fffefa;color:#392d23;padding:12px 13px;font:15px Arial,sans-serif;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#b58a45;box-shadow:0 0 0 3px #b58a4520}
+button{border:1px solid #a77c3e;border-radius:999px;padding:11px 17px;background:linear-gradient(120deg,#b58a45,#c9a66b);color:#fffdf8;font:600 13px Arial,sans-serif;letter-spacing:.01em;box-shadow:0 3px 9px #49382d14;transition:transform .16s,filter .16s,box-shadow .16s}
+button:hover{filter:brightness(1.04);box-shadow:0 5px 13px #49382d20}
+button:active{transform:translateY(1px)}
+button.secondary,button.edit{background:#f4eee4;color:#594735;border-color:#ded1bf;box-shadow:none}
+button.danger{background:#8f4438;border-color:#8f4438;color:white}
+button:focus-visible{outline:3px solid #b58a4580;outline-offset:3px}
+section .item{padding:12px 0;border-color:#eee6da}
+.stats{gap:11px}
+.stat{border:1px solid #e7ddce;border-radius:15px;background:linear-gradient(150deg,#fffefa,#f7f0e5);box-shadow:0 4px 13px #49382d09}
+.stat strong{color:#9a7135;font-variant-numeric:tabular-nums}
+.auth{max-width:490px}
+#auth{padding:clamp(20px,4vw,30px);border-color:#ddcba9;box-shadow:0 12px 34px #49382d12}
+#auth h2{text-align:center;font-size:25px}
+#auth #login{background:linear-gradient(110deg,#8c6534,#bd9555);min-height:47px}
+#owner .owner-hero{box-shadow:0 12px 28px #49382d1c}
+#owner section{box-shadow:0 5px 18px #49382d0b}
+#owner .stat{background:linear-gradient(150deg,#fffefa,#f7f0e5)}
+#owner .row #showMyMeetings,#owner .row #showOwnerEvents{background:#765638;border-color:#765638}
+.next-wedding{box-shadow:0 8px 24px #49382d12}
+@media(max-width:600px){
+ body{padding:9px}
+ header{border-radius:16px;margin-bottom:14px;padding:22px 15px}
+ header p{font-size:13px}
+ main>section{border-radius:14px;margin-bottom:12px}
+ .actions button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){button,input,select,textarea{transition:none!important}}
+</style>
+</head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
 <header><img class="brand-mark" src="./icons/flems-icon-192.png" alt="Icône Flem's Wedding"><h1>FLEM'S WEDDING</h1><p><strong>WEDDING PLANNER</strong></p><p><em>L'élégance au cœur de chaque célébration.</em></p><p>Bienvenue chez Flem's Wedding, créons ensemble des souvenirs inoubliables.</p></header>
@@ -1127,7 +1173,7 @@ async function savePassword(){const password=$("newPass").value;if(password.leng
 async function changeOwnPassword(){const password=$("ownNewPassword").value;if(password.length<8){say("ownPasswordMessage","Le mot de passe doit contenir au moins 8 caractères.","error");return;}const {error}=await sb.auth.updateUser({password});if(error)say("ownPasswordMessage","Modification impossible : "+error.message,"error");else{$("ownNewPassword").value="";say("ownPasswordMessage","Ton nouveau mot de passe a été enregistré.");}}
 async function speakWelcomeAnnouncement(){
  if(!assistantVoiceEnabled)return;
- let announcement="Bienvenue chez Flem's Wedding Wedding Planner. Nous sommes heureux de vous accueillir dans votre espace. L’élégance au cœur de chaque célébration.";
+ let announcement="Bienvenue chez Flem's Wedding. Nous sommes heureux de vous accueillir dans votre espace. L’élégance au cœur de chaque célébration.";
  try{
   if(role==="client"&&currentClientCouple){
    const c=currentClientCouple;
