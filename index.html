@@ -451,7 +451,7 @@ footer{color:#bcae95}
 .owner-hero .owner-eyebrow{font:600 11px Arial,sans-serif;letter-spacing:2px;color:#f2d7a3;margin-bottom:10px}.owner-hero h2{color:#fff8e9;font-size:clamp(23px,4vw,34px);margin:0 0 7px}.owner-hero p{margin:0;color:#f2dfc1;font-style:italic}
 #owner .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#owner .stat{border:1px solid #dfcba8;border-radius:15px;padding:17px 8px;background:linear-gradient(150deg,#fffdf9,#f5ead7);box-shadow:0 3px 10px #49382d0d;font:13px Arial,sans-serif;color:#70563b}#owner .stat strong{font:600 29px Georgia,serif;color:#8a622d;margin-bottom:5px}#owner section{border-radius:16px}#owner #showMyMeetings,#owner #showOwnerEvents{border-radius:24px;padding:12px 19px;background:#805d32;color:#fff9ed}
 @media(max-width:560px){#owner .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#owner .row #showMyMeetings,#owner .row #showOwnerEvents{width:100%}}
-</style><style id="wedding-envelope-style">
+.beverage-admin-image{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:12px;border:1px solid var(--border);background:#f4ead9}.beverage-card{align-items:center}@media(max-width:560px){.beverage-admin-image{width:68px;height:68px;flex-basis:68px}}</style><style id="wedding-envelope-style">
 #invitationWelcomeScreen{background:radial-gradient(ellipse at center,#fffdf7 20%,#f4e7d4 100%)!important;overflow:auto}
 #invitationWelcomeScreen .invitation-welcome-card{background:transparent!important;color:#594126!important;border:0!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;padding:clamp(24px,6vw,55px) 20px!important;gap:12px}
 #invitationWelcomeScreen .invitation-welcome-card:before,#invitationWelcomeScreen .invitation-welcome-card:after{display:none!important}
@@ -2097,13 +2097,33 @@ function editGuest(g,clientMode=false){openEditor("Modifier un invité",[
 ],async v=>{const {error}=await sb.from("guests").update({full_name:v.full_name.trim(),phone:v.phone.trim()||null,rsvp:v.rsvp}).eq("id",g.id);if(error){say("appMsg","Modification de l'invité impossible : "+error.message,"error");return false;}say("appMsg","Invité modifié.");if(clientMode)await loadMyGuests();else await loadGuests();return true;});}
 async function deleteGuest(g,clientMode=false){if(!confirm("Supprimer l'invité « "+g.full_name+" » ?"))return;const {error}=await sb.from("guests").delete().eq("id",g.id);if(error){say("appMsg","Suppression de l'invité impossible : "+error.message,"error");return;}say("appMsg","Invité supprimé.");if(clientMode)await loadMyGuests();else await loadGuests();}
 async function addGuest(){const couple_id=$("gCouple").value,full_name=$("gName").value.trim();if(!couple_id||!full_name){say("appMsg","Choisis un couple et saisis le nom de l'invité.","error");return;}const {error}=await sb.from("guests").insert({couple_id,full_name,phone:$("gPhone").value.trim()||null,rsvp:$("gRsvp").value,table_number:$("gTable").value.trim()||null});if(error){say("appMsg","Ajout invité impossible : "+error.message,"error");return;}$("gName").value="";$("gPhone").value="";$("gTable").value="";say("appMsg","Invité enregistré.");await loadGuests();}
+function beveragePhotoSource(name){
+ const value=String(name||"").toLowerCase();
+ if(/coca|cola|pepsi/.test(value))return "https://images.unsplash.com/photo-1606411324897-1cfa6b9336e7?auto=format&fit=crop&w=900&q=82";
+ if(/fanta/.test(value))return "https://cdn.mafrservices.com/sys-master-root/h6e/h1e/12456184447006/24172_Main.jpg?im=Resize%3D480%3Fim%3DResize%3D%2860%2C60%29";
+ if(/eau|water/.test(value))return "https://www.calibeb.com/images/s2.png";
+ if(/jus|juice|orange|ananas|pineapple|mangue|mango|citron|lemon/.test(value))return "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82";
+ if(/bi[eè]re|beer|castel|primus|mutzig|heineken|beaufort|skol|tembo/.test(value))return "https://images.unsplash.com/photo-151 líquido?auto=format&fit=crop&w=900&q=82".replace("151 líquido","1513558161293-cdaf765edfd4");
+ if(/champagne|vin|wine|cocktail|mocktail/.test(value))return "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=900&q=82";
+ return "";
+}
+function beverageFallbackImage(){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff9eb"/><stop offset="1" stop-color="#e8d3ad"/></linearGradient></defs><rect width="240" height="190" rx="22" fill="url(#g)"/><path d="M80 38h80l-9 88q-3 20-31 20t-31-20z" fill="#fff" fill-opacity=".72" stroke="#9b8059" stroke-width="5"/><path d="M87 82h66l-5 43q-3 13-28 13t-28-13z" fill="#d8a34a"/><path d="M120 146v23m-25 5h50" stroke="#9b8059" stroke-width="5" stroke-linecap="round"/></svg>';
+ return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+}
 async function loadDrinkOptions(coupleId,targetId,clientMode=false){
  const z=$(targetId);z.innerHTML="";
  if(!coupleId){listMessage(targetId,"Choisis un couple pour gérer les boissons proposées.");return;}
  const {data,error}=await sb.from("beverage_options").select("id,name").eq("couple_id",coupleId).order("name");
  if(error){listMessage(targetId,"Impossible de charger les boissons : "+error.message);say("appMsg","Boissons : "+error.message,"error");return;}
  if(!data.length){listMessage(targetId,"Aucune boisson proposée pour le moment. Ajoute les choix souhaités par les mariés.");return;}
- data.forEach(option=>{const row=document.createElement("article");row.className="beverage-card";const icon=document.createElement("div");icon.className="beverage-card-icon";icon.textContent="🥤";const body=document.createElement("div");body.className="beverage-card-body";const label=document.createElement("h3");label.textContent=option.name;const note=document.createElement("p");note.className="small";note.textContent="Boisson proposée aux invités";body.append(label,note);const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Retirer","danger",()=>deleteDrinkOption(option,coupleId,targetId,clientMode)));row.append(icon,body,actions);z.appendChild(row);});
+ data.forEach(option=>{
+  const row=document.createElement("article");row.className="beverage-card";
+  const image=document.createElement("img");image.className="beverage-admin-image";image.alt="Photo de "+option.name;image.loading="lazy";image.src=beveragePhotoSource(option.name)||beverageFallbackImage();image.onerror=()=>{image.onerror=null;image.src=beverageFallbackImage();};
+  const body=document.createElement("div");body.className="beverage-card-body";const label=document.createElement("h3");label.textContent=option.name;const note=document.createElement("p");note.className="small";note.textContent="Aperçu de la boisson proposée aux invités";body.append(label,note);
+  const actions=document.createElement("div");actions.className="actions";actions.appendChild(actionButton("Retirer","danger",()=>deleteDrinkOption(option,coupleId,targetId,clientMode)));
+  row.append(image,body,actions);z.appendChild(row);
+ });
 }
 async function addDrinkOption(clientMode=false){
  const coupleId=clientMode?currentClientCouple?.id:$("drinkCouple").value;
