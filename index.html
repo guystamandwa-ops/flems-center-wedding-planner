@@ -2395,7 +2395,13 @@ async function loadPublicInvitation(token,silentRefresh=false){
  const host=$("invitationOptions");host.innerHTML="";
  if(!(result.options||[]).length){host.textContent="Les mariés n’ont pas encore proposé de boissons.";return;}
  const drinkIllustrationDataUri=(name)=>{
-  const value=String(name||"").toLowerCase();let kind="glass",liquid="#d8a34a",accent="#f6d98e";
+  const value=String(name||"").toLowerCase();
+  // Photographies réelles pour les boissons courantes ; illustration locale en secours.
+  if(/coca|cola|pepsi/.test(value))return "https://images.unsplash.com/photo-1606411324897-1cfa6b9336e7?auto=format&fit=crop&w=900&q=82";
+  if(/fanta/.test(value))return "https://cdn.mafrservices.com/sys-master-root/h6e/h1e/12456184447006/24172_Main.jpg?im=Resize%3D480%3Fim%3DResize%3D%2860%2C60%29";
+  if(/eau|water/.test(value))return "https://www.calibeb.com/images/s2.png";
+  if(/jus|juice|orange|ananas|pineapple|mangue|mango|citron|lemon/.test(value))return "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=82";
+  let kind="glass",liquid="#d8a34a",accent="#f6d98e";
   if(/eau|water/.test(value)){kind="water";liquid="#8cc9df";accent="#dff7ff";}
   else if(/coca|cola|pepsi|soda|bi[eè]re|beer|castel|primus|mutzig|heineken|beaufort|skol|tembo/.test(value)){kind="bottle";liquid="#9a4c25";accent="#e7c37a";}
   else if(/fanta|orange|ananas|pineapple|mangue|mango|jus|juice|citron|lemon/.test(value)){kind="glass";liquid="#e9a52e";accent="#ffe6a0";}
