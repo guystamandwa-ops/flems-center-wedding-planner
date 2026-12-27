@@ -769,6 +769,59 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 }
 </style>
 
+
+<style id="flems-gallery-cinematic">
+#photoViewer{
+ background:radial-gradient(ellipse at 50% 38%,#40301bdc 0%,#17120ef2 48%,#050505f7 100%);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+#photoViewer .photo-viewer-inner{gap:14px}
+#photoViewer .photo-viewer-image{
+ max-width:min(100%,1100px);max-height:min(72vh,820px);
+ border:1px solid #c7a45e;border-radius:18px;
+ box-shadow:0 22px 65px #000c,0 0 0 5px #c7a45e18,0 0 35px #d6b36b30;
+ transform-origin:center;will-change:transform,opacity,filter;
+}
+#photoViewer .photo-viewer-image.gallery-cinematic-enter{
+ animation:flemsGalleryPhotoReveal .72s cubic-bezier(.2,.75,.25,1) both;
+}
+#photoViewer .photo-viewer-caption{
+ color:#f4e4c2;font:500 clamp(14px,2.4vw,18px) Georgia,serif;
+ letter-spacing:.035em;text-shadow:0 2px 12px #000;
+}
+#photoViewer .photo-viewer-caption.gallery-caption-enter{
+ animation:flemsGalleryCaptionReveal .55s ease both;
+}
+#photoViewer .photo-viewer-actions{gap:14px}
+#photoViewer .photo-viewer-actions button{
+ border:1px solid #c7a45e;background:linear-gradient(135deg,#49371f,#20170e);
+ color:#f6dfa5;border-radius:999px;min-height:42px;padding:10px 18px;
+}
+#photoViewer .photo-viewer-actions button:disabled{opacity:.38}
+#photoViewer .photo-viewer-close{
+ border:1px solid #c7a45e!important;border-radius:999px!important;
+ background:#21180f!important;color:#f6dfa5!important;padding:10px 16px!important;
+}
+@keyframes flemsGalleryPhotoReveal{
+ 0%{opacity:0;transform:scale(.94) translateY(12px);filter:blur(9px)}
+ 100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
+}
+@keyframes flemsGalleryCaptionReveal{
+ 0%{opacity:0;transform:translateY(7px)}
+ 100%{opacity:1;transform:translateY(0)}
+}
+@media(max-width:560px){
+ #photoViewer{padding:12px}
+ #photoViewer .photo-viewer-image{max-height:65vh;border-radius:13px}
+ #photoViewer .photo-viewer-actions{width:100%;gap:8px}
+ #photoViewer .photo-viewer-actions button{min-width:0;flex:1;padding:10px 8px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ #photoViewer .photo-viewer-image.gallery-cinematic-enter,
+ #photoViewer .photo-viewer-caption.gallery-caption-enter{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -1425,7 +1478,7 @@ function startInvitationGalleryMusic(){
  if(attempt&&typeof attempt.then==="function")attempt.then(()=>{if(hint)hint.textContent="♪ Musique des mariés en lecture";}).catch(()=>{if(hint)hint.textContent="Le navigateur bloque le démarrage automatique : appuyez sur Lecture.";});
 }
 function openPhotoViewer(items,index){photoViewerItems=(items||[]).filter(photo=>photo&&photo.public_url);if(!photoViewerItems.length)return;photoViewerIndex=Math.max(0,Math.min(index,photoViewerItems.length-1));renderPhotoViewer();$("photoViewer").classList.remove("hidden");document.body.style.overflow="hidden";startInvitationGalleryMusic();$("photoViewerClose").focus();}
-function renderPhotoViewer(){const photo=photoViewerItems[photoViewerIndex];if(!photo)return;$("photoViewerImage").src=photo.public_url;$("photoViewerImage").alt=photo.caption||"Photo des mariés";$("photoViewerCaption").textContent=photo.caption||"Photo des mariés";$("photoViewerCount").textContent=(photoViewerIndex+1)+" / "+photoViewerItems.length;$("photoViewerPrev").disabled=photoViewerIndex===0;$("photoViewerNext").disabled=photoViewerIndex===photoViewerItems.length-1;}
+function renderPhotoViewer(){const photo=photoViewerItems[photoViewerIndex];if(!photo)return;const image=$("photoViewerImage"),caption=$("photoViewerCaption");image.classList.remove("gallery-cinematic-enter");image.src=photo.public_url;image.alt=photo.caption||"Photo des mariés";caption.textContent=photo.caption||"Photo des mariés";caption.classList.remove("gallery-caption-enter");$("photoViewerCount").textContent=(photoViewerIndex+1)+" / "+photoViewerItems.length;$("photoViewerPrev").disabled=photoViewerIndex===0;$("photoViewerNext").disabled=photoViewerIndex===photoViewerItems.length-1;requestAnimationFrame(()=>{image.classList.add("gallery-cinematic-enter");caption.classList.add("gallery-caption-enter");});}
 function closePhotoViewer(){$("photoViewer").classList.add("hidden");$("photoViewerImage").removeAttribute("src");$("photoViewerMusic").pause();document.body.style.overflow="";}
 function movePhotoViewer(step){const next=photoViewerIndex+step;if(next<0||next>=photoViewerItems.length)return;photoViewerIndex=next;renderPhotoViewer();}
 $("photoViewerMusicToggle").addEventListener("click",toggleInvitationGalleryMusic);
