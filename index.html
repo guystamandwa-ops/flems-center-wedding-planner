@@ -724,6 +724,51 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 @keyframes flemsEnvelopeHalo{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}35%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){#invitationWelcomeScreen.ceremony-transition:before,#invitationWelcomeScreen.ceremony-transition:after,#invitationWelcomeScreen #invitationWelcomeEnter.opening{animation:none!important}}
 </style>
+
+<style id="flems-countdown-luxury">
+#publicInvitationView #invitationCountdown{
+ border:1px solid #d2ad68!important;border-radius:24px!important;
+ background:radial-gradient(ellipse at 50% 0%,#4a3820 0%,#17120c 48%,#090909 100%)!important;
+ box-shadow:0 18px 46px #0009,0 0 28px #c6a15b20,inset 0 1px #f6dfa530!important;
+}
+#publicInvitationView #invitationCountdown .countdown-heading{
+ color:#f6dfa5;letter-spacing:.045em;text-shadow:0 2px 14px #d6b36b35;
+}
+#publicInvitationView #invitationCountdown .countdown-units{gap:clamp(5px,2.2vw,14px)}
+#publicInvitationView #invitationCountdown .countdown-unit{
+ min-width:0;position:relative;overflow:hidden;
+ border:1px solid #b58a45;border-radius:16px;
+ background:linear-gradient(155deg,#49371f 0%,#21190f 58%,#120f0b 100%);
+ box-shadow:inset 0 1px #fff2,0 8px 20px #0005,0 0 15px #d6b36b12;
+ transition:border-color .25s,box-shadow .25s;
+}
+#publicInvitationView #invitationCountdown .countdown-unit:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 25%,#fff1 48%,transparent 70%);
+}
+#publicInvitationView #invitationCountdown .countdown-number{
+ display:block;color:#fff0c5;text-shadow:0 0 18px #e6c77b55;
+ animation:flemsCountdownTick .48s ease-out both;
+}
+#publicInvitationView #invitationCountdown .countdown-unit span{
+ color:#d9c49b;text-transform:uppercase;letter-spacing:.09em;font-size:clamp(9px,2.2vw,12px);
+}
+@keyframes flemsCountdownTick{
+ 0%{transform:translateY(5px);opacity:.55;text-shadow:0 0 0 transparent}
+ 100%{transform:translateY(0);opacity:1;text-shadow:0 0 18px #e6c77b55}
+}
+@media(max-width:380px){
+ #publicInvitationView #invitationCountdown{padding:17px 7px!important}
+ #publicInvitationView #invitationCountdown .countdown-units{gap:5px}
+ #publicInvitationView #invitationCountdown .countdown-unit{padding:10px 1px;border-radius:12px}
+ #publicInvitationView #invitationCountdown .countdown-number{font-size:clamp(23px,7.5vw,34px)}
+ #publicInvitationView #invitationCountdown .countdown-unit span{font-size:9px;letter-spacing:.04em}
+}
+@media(prefers-reduced-motion:reduce){
+ #publicInvitationView #invitationCountdown .countdown-number{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -2446,7 +2491,7 @@ async function loadPublicInvitation(token,silentRefresh=false){
   if(remaining<=0){const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kinshasa",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());countdown.textContent=today===dateString?"C’est le grand jour !":"Le mariage a déjà eu lieu.";if(window.flemsCountdownTimer)clearInterval(window.flemsCountdownTimer);return;}
   const total=Math.ceil(remaining/1000);
   const units=[["Jours",Math.floor(total/86400)],["Heures",Math.floor(total%86400/3600)],["Minutes",Math.floor(total%3600/60)],["Secondes",total%60]];
-  countdown.innerHTML='<div class="countdown-heading">Compte à rebours · Le grand jour</div><div class="countdown-units">'+units.map(([label,n])=>'<div class="countdown-unit"><strong>'+String(n).padStart(2,"0")+'</strong><span>'+label+'</span></div>').join("")+'</div><small class="countdown-note">Jusqu’au début de la cérémonie · Kinshasa</small>';
+  countdown.innerHTML='<div class="countdown-heading">Compte à rebours · Le grand jour</div><div class="countdown-units">'+units.map(([label,n])=>'<div class="countdown-unit"><strong class="countdown-number">'+String(n).padStart(2,"0")+'</strong><span>'+label+'</span></div>').join("")+'</div><small class="countdown-note">Jusqu’au début de la cérémonie · Kinshasa</small>';
  };
  updateCountdown();
  if(weddingDate&&!Number.isNaN(weddingDate.getTime())&&weddingDate.getTime()>Date.now())window.flemsCountdownTimer=setInterval(updateCountdown,1000);
