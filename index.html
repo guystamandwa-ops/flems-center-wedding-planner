@@ -485,6 +485,15 @@ footer{color:#bcae95}
 #invitationOptions .drink-choice span{display:block;border:1px solid #b8aa98;border-radius:7px;padding:9px 13px;font:600 13px Arial,sans-serif;text-transform:uppercase;color:#55483b;background:white}
 #invitationOptions .drink-choice input:checked+span{background:#79572f;color:white;border-color:#79572f}
 #invitationOptions .drink-choice input:focus-visible+span{outline:3px solid #b58a45;outline-offset:2px}
+ #invitationOptions .drink-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;max-width:900px;margin:0 auto}
+ #invitationOptions .drink-choice.beverage-visual-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;position:relative;min-width:0;overflow:hidden;border:1px solid #b99a69;border-radius:14px;background:linear-gradient(155deg,#fffdf8,#f2e5d1);box-shadow:0 5px 16px #120d0718;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+ #invitationOptions .drink-choice.beverage-visual-card:has(input:checked){border:2px solid #d4ad63;box-shadow:0 0 0 3px #d4ad6333,0 8px 22px #120d0725;transform:translateY(-2px)}
+ #invitationOptions .beverage-illustration{display:block;width:100%;height:112px;object-fit:contain;padding:8px 14px 0;background:radial-gradient(ellipse at 50% 80%,#d8c39b66,transparent 65%)}
+ #invitationOptions .drink-choice.beverage-visual-card span{display:block;width:100%;padding:11px 8px 13px;border:0;border-radius:0;background:transparent;color:#49382d;font:600 13px Arial,sans-serif;text-transform:none;letter-spacing:.02em;overflow-wrap:anywhere}
+ #invitationOptions .drink-choice.beverage-visual-card input{position:absolute;inset:0;z-index:2;opacity:0;width:100%;height:100%;cursor:pointer}
+ #invitationOptions .drink-choice.beverage-visual-card input:checked+span{background:linear-gradient(120deg,#9c783d,#e0c17b);color:#17120b}
+ #invitationOptions .drink-choice.beverage-visual-card input:focus-visible{outline:3px solid #d4ad63;outline-offset:-4px}
+ @media(max-width:420px){#invitationOptions .drink-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#invitationOptions .beverage-illustration{height:94px}}
 @media(prefers-reduced-motion:reduce){#invitationWelcomeScreen #invitationWelcomeEnter:after,#invitationWelcomeScreen #invitationWelcomeEnter:before,#invitationWelcomeScreen .invitation-welcome-card{transition:none!important}}
 </style>
 <style id="real-envelope">
@@ -2385,6 +2394,16 @@ async function loadPublicInvitation(token,silentRefresh=false){
  msg.className="message ok";
  const host=$("invitationOptions");host.innerHTML="";
  if(!(result.options||[]).length){host.textContent="Les mariés n’ont pas encore proposé de boissons.";return;}
+ const drinkIllustrationDataUri=(name)=>{
+  const value=String(name||"").toLowerCase();let kind="glass",liquid="#d8a34a",accent="#f6d98e";
+  if(/eau|water/.test(value)){kind="water";liquid="#8cc9df";accent="#dff7ff";}
+  else if(/coca|cola|pepsi|soda|bi[eè]re|beer|castel|primus|mutzig|heineken|beaufort|skol|tembo/.test(value)){kind="bottle";liquid="#9a4c25";accent="#e7c37a";}
+  else if(/fanta|orange|ananas|pineapple|mangue|mango|jus|juice|citron|lemon/.test(value)){kind="glass";liquid="#e9a52e";accent="#ffe6a0";}
+  else if(/champagne|vin|wine|cocktail|mocktail/.test(value)){kind="flute";liquid="#d7a64d";accent="#f9e5b3";}
+  const shape=kind==="water"?'<path d="M65 23h70l-7 17h-56z" fill="#e8f7fb" stroke="#7fa9b8" stroke-width="4"/><path d="M69 40h62l12 123q2 13-13 13H70q-15 0-13-13z" fill="#d8f1fa" stroke="#7fa9b8" stroke-width="4"/><path d="M63 100q34-12 74 0l5 57q1 12-13 12H70q-14 0-13-12z" fill="'+liquid+'"/>' : kind==="bottle"?'<path d="M84 18h32v24l12 15v112q0 12-13 12H85q-13 0-13-12V57l12-15z" fill="#ffffff" fill-opacity=".7" stroke="#947348" stroke-width="4"/><path d="M76 91h48v77q0 9-11 9H87q-11 0-11-9z" fill="'+liquid+'"/><path d="M82 24h36v12H82z" fill="'+accent+'" stroke="#947348" stroke-width="3"/><rect x="76" y="102" width="48" height="31" rx="4" fill="'+accent+'"/>' : kind==="flute"?'<path d="M72 20h56l-8 75q-4 28-20 30-16-2-20-30z" fill="#ffffff" fill-opacity=".65" stroke="#a68a60" stroke-width="4"/><path d="M76 63h48l-4 31q-3 24-20 24T80 94z" fill="'+liquid+'"/><path d="M100 125v47m-24 5h48" stroke="#a68a60" stroke-width="5" stroke-linecap="round"/>' : '<path d="M55 24h90l-10 103q-2 18-35 18t-35-18z" fill="#ffffff" fill-opacity=".72" stroke="#9b8059" stroke-width="4"/><path d="M63 78h74l-3 47q-2 13-34 13t-34-13z" fill="'+liquid+'"/><path d="M100 146v25m-26 5h52" stroke="#9b8059" stroke-width="5" stroke-linecap="round"/>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 190"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#ead7b7"/></linearGradient></defs><rect x="5" y="5" width="190" height="180" rx="24" fill="url(#bg)"/><circle cx="100" cy="92" r="67" fill="#fff" opacity=".28"/>'+shape+'</svg>';
+  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+ };
  const saveDrinkChoice=async(selectedId)=>{
   const button=$("invitationSave");
   if(!selectedId)return;
@@ -2417,7 +2436,8 @@ async function loadPublicInvitation(token,silentRefresh=false){
   const label=document.createElement("label");label.className="drink-choice";
   const radio=document.createElement("input");radio.type="radio";radio.name="invitationDrink";radio.value=option.id;radio.checked=option.id===result.selected_beverage_option_id;
   radio.addEventListener("change",()=>saveDrinkChoice(option.id));
-  const text=document.createElement("span");text.textContent=option.name;label.append(radio,text);grid.appendChild(label);
+  const image=document.createElement("img");image.className="beverage-illustration";image.src=drinkIllustrationDataUri(option.name);image.alt="Illustration de "+option.name;image.loading="lazy";
+  const text=document.createElement("span");text.textContent=option.name;label.classList.add("beverage-visual-card");radio.setAttribute("aria-label","Choisir "+option.name);label.append(image,radio,text);grid.appendChild(label);
  });});
  $("invitationSave").hidden=true;
  $("invitationSave").disabled=true;
