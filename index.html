@@ -1690,7 +1690,7 @@ async function loadDrinkSummary(coupleId,targetId){
   track.appendChild(fill);row.append(label,track);host.appendChild(row);
  });
 }
-async function loadGuests(){const id=$("gCouple").value,z=$("guests");z.innerHTML="";if(!id){listMessage("guests","Choisis un couple pour voir ses invités.");listMessage("drinkSummary","Choisis un couple pour afficher le récapitulatif.");$("nGuests").textContent="0";return;}const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at").eq("couple_id",id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(id,data);$("nGuests").textContent=data.length;renderGuestEntryStats("guestEntryStats",data);renderWeddingDayControl("ownerWeddingDayControl",data,"owner");renderIncidentPanel("ownerIncidentPanel",[{id,name:couples.find(c=>c.id===id)?.couple_name||"Mariage"}]);renderGuests(z,await attachDrinkOptions(data,id),true);await loadDrinkSummary(id,"drinkSummary");}
+async function loadGuests(){const id=$("gCouple").value,z=$("guests");z.innerHTML="";if(!id){renderIncidentPanel("ownerIncidentPanel",[]);listMessage("guests","Choisis un couple pour voir ses invités.");listMessage("drinkSummary","Choisis un couple pour afficher le récapitulatif.");$("nGuests").textContent="0";return;}const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at").eq("couple_id",id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(id,data);$("nGuests").textContent=data.length;renderGuestEntryStats("guestEntryStats",data);renderWeddingDayControl("ownerWeddingDayControl",data,"owner");renderIncidentPanel("ownerIncidentPanel",[{id,name:couples.find(c=>c.id===id)?.couple_name||"Mariage"}]);renderGuests(z,await attachDrinkOptions(data,id),true);await loadDrinkSummary(id,"drinkSummary");}
 function sendGuestInvitationWhatsApp(g){
  const rawPhone=String(g.phone||"").trim();
  let phone=rawPhone.replace(/\D/g,"");
@@ -2085,7 +2085,8 @@ async function answerMeeting(participantId,response,status,actions){
 }
 async function loadMyEvents(){await renderMyMeetingInvitations("myEvents");}
 async function loadEmployee(){await loadEmployeeOwnEvents();await renderMyMeetingInvitations("employeeMeetings");const {data,error}=await sb.from("tasks").select("id,title,due_date,is_done,couple_id").eq("assigned_to",user.id).order("due_date");if(error){say("appMsg","Mode hors connexion : les tâches ne peuvent pas être actualisées. Les informations déjà mémorisées restent disponibles.","error");try{const saved=JSON.parse(localStorage.getItem("flems_employee_wedding_info_"+user.id)||"null");if(saved)renderEmployeeWeddingInfo(saved);}catch{}return;}const ids=[...new Set(data.map(t=>t.couple_id))];let names={};if(ids.length){const {data:c}=await sb.from("couples").select("id,couple_name").in("id",ids);(c||[]).forEach(x=>names[x.id]=x.couple_name);}
- renderIncidentPanel("employeeIncidentPanel",ids.map(id=>({id,name:names[id]||"Mariage"})));\n const {data:guestRows,error:guestError}=await sb.rpc("get_employee_assigned_guests");
+ renderIncidentPanel("employeeIncidentPanel",ids.map(id=>({id,name:names[id]||"Mariage"})));
+ const {data:guestRows,error:guestError}=await sb.rpc("get_employee_assigned_guests");
  if(!guestError&&Array.isArray(guestRows)){
   renderGuestEntryStats("employeeGuestEntryStats",guestRows.map(g=>({checked_in_at:g.checkedInAt||null,rsvp:g.rsvp})));
   renderWeddingDayControl("employeeWeddingDayControl",guestRows,"employee");
