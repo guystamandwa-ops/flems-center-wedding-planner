@@ -709,6 +709,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 }
 </style>
 
+<style id="flems-gallery-music-control">#photoViewerMusicToggle{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:4px 0 10px;padding:10px 18px;border:1px solid #b58a45;border-radius:999px;background:linear-gradient(135deg,#f8edda,#e7d0a5);color:#594126;font-weight:700}#photoViewerMusicPanel audio{width:100%}</style>
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -940,7 +941,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
   </section>
 </div>
 <footer>Flem's Wedding – L'élégance au cœur de chaque célébration.</footer>
-<div id="photoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Album photo" tabindex="-1"><button type="button" id="photoViewerClose" class="photo-viewer-close secondary" aria-label="Fermer la photo">Fermer ✕</button><div class="photo-viewer-inner"><img id="photoViewerImage" class="photo-viewer-image" alt="Photo des mariés"><p id="photoViewerCaption" class="photo-viewer-caption"></p><div id="photoViewerMusicPanel" class="public-music hidden"><h3 id="photoViewerMusicTitle">Musique des mariés</h3><p id="photoViewerMusicHint" class="music-hint">La musique douce accompagne votre galerie.</p><audio id="photoViewerMusic" controls loop preload="none"></audio></div><div class="photo-viewer-actions"><button type="button" id="photoViewerPrev" class="secondary">‹ Précédente</button><span id="photoViewerCount" class="photo-viewer-caption"></span><button type="button" id="photoViewerNext" class="secondary">Suivante ›</button></div></div></div>
+<div id="photoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Album photo" tabindex="-1"><button type="button" id="photoViewerClose" class="photo-viewer-close secondary" aria-label="Fermer la photo">Fermer ✕</button><div class="photo-viewer-inner"><img id="photoViewerImage" class="photo-viewer-image" alt="Photo des mariés"><p id="photoViewerCaption" class="photo-viewer-caption"></p><div id="photoViewerMusicPanel" class="public-music hidden"><h3 id="photoViewerMusicTitle">Musique des mariés</h3><p id="photoViewerMusicHint" class="music-hint">La musique douce accompagne votre galerie.</p><button type="button" id="photoViewerMusicToggle" class="secondary" aria-pressed="true">Couper la musique</button><audio id="photoViewerMusic" controls loop preload="none"></audio></div><div class="photo-viewer-actions"><button type="button" id="photoViewerPrev" class="secondary">‹ Précédente</button><span id="photoViewerCount" class="photo-viewer-caption"></span><button type="button" id="photoViewerNext" class="secondary">Suivante ›</button></div></div></div>
 <dialog id="editDialog" aria-labelledby="editTitle">
   <form id="editForm">
     <h2 id="editTitle">Modifier</h2>
@@ -961,7 +962,7 @@ const SUPABASE_URL="https://wbqymhkugvsyfbpblhed.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_7Rqg0CbTxWqiglYUPFMzcA_KAD4jnUr";
 const configured=SUPABASE_URL.startsWith("https://")&&SUPABASE_URL.endsWith(".supabase.co")&&SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
 let sb,user,role,couples=[],employees=[],employeeTasks=[],currentClientCouple=null,currentBudget=null,publicGuestbookToken=null,meetingResponseChannel=null;
-let photoViewerItems=[];let photoViewerIndex=0;let invitationGalleryMusicUrl=null;let invitationGalleryMusicTitle="Musique des mariés";
+let photoViewerItems=[];let photoViewerIndex=0;let invitationGalleryMusicUrl=null;let invitationGalleryMusicTitle="Musique des mariés";let invitationGalleryMusicEnabled=true;try{invitationGalleryMusicEnabled=localStorage.getItem("flemsGalleryMusicEnabled")!=="false";}catch{}
 const FLEMS_VAPID_PUBLIC_KEY="BJDbXJ2qeTLmCxRkzW7p-Ep8gxgOHc-mb-RqmyHpLWl9rgOmlAXPi5RmWReHpYq_DMWO0L_OemNo2tp0_83MxSY";
 let pendingEditorSave=null;
 let activeQrScanner=null;
@@ -1343,19 +1344,23 @@ async function speakWelcomeAnnouncement(){
 }
 async function enter(u){user=u;page("loading");let {data:p,error}=await sb.from("profiles").select("role,full_name").eq("id",u.id).single();if(error){try{p=JSON.parse(localStorage.getItem("flems_profile_"+u.id)||"null");}catch{}if(!p){page("auth");say("authMsg","Profil non accessible : "+error.message,"error");return;}}else{try{localStorage.setItem("flems_profile_"+u.id,JSON.stringify(p));}catch{}}role=p.role;if(role==="client"){const {data:hasAccess,error:accessError}=await sb.rpc("has_my_event_access");if(accessError){page("auth");say("authMsg","Vérification du mot de passe du mariage impossible : "+accessError.message,"error");return;}if(!hasAccess){const eventPassword=prompt("Saisis le mot de passe de ton mariage communiqué par Flem's Wedding :");if(!eventPassword){page("auth");return;}const {data:verified,error:verifyError}=await sb.rpc("verify_my_event_password",{p_password:eventPassword});if(verifyError||verified!==true){page("auth");say("authMsg",verifyError?.message||"Mot de passe du mariage incorrect. Réessaie ou contacte Flem's Wedding.","error");return;}}}$("welcome").textContent=role==="client"?"Bienvenue "+(p.full_name||u.email):"Bienvenue chez Flem's Wedding";$("roleText").textContent=role==="owner"?"Espace administrateur":role==="employee"?"Espace administrateur":"Espace client";page("app");if(role==="owner"){view("owner");await loadOwner();}else if(role==="employee"){view("employee");await loadEmployee();}else if(role==="client"){view("client");await loadClient();}else{page("auth");say("authMsg","Rôle du compte non reconnu.","error");return;}await syncPendingQrCheckins();await speakWelcomeAnnouncement();}
 async function logout(){const {error}=await sb.auth.signOut();if(error)say("appMsg",error.message,"error");}
+function syncInvitationMusicToggle(){const button=$("photoViewerMusicToggle"),audio=$("photoViewerMusic");if(!button||!audio)return;button.textContent=invitationGalleryMusicEnabled?"Couper la musique":"Activer la musique";button.setAttribute("aria-pressed",String(invitationGalleryMusicEnabled));audio.muted=!invitationGalleryMusicEnabled;}
+function toggleInvitationGalleryMusic(){invitationGalleryMusicEnabled=!invitationGalleryMusicEnabled;try{localStorage.setItem("flemsGalleryMusicEnabled",String(invitationGalleryMusicEnabled));}catch{}const audio=$("photoViewerMusic"),hint=$("photoViewerMusicHint");syncInvitationMusicToggle();if(!invitationGalleryMusicEnabled){if(audio)audio.pause();if(hint)hint.textContent="Musique coupée. Vous pouvez la réactiver à tout moment.";}else{if(hint)hint.textContent="Musique activée.";startInvitationGalleryMusic();}}
 function setInvitationGalleryMusic(url,title){
  invitationGalleryMusicUrl=url||null;invitationGalleryMusicTitle=title||"Musique des mariés";
  const audio=$("photoViewerMusic"),panel=$("photoViewerMusicPanel");
  if(!audio||!panel)return;
- if(invitationGalleryMusicUrl){if(audio.src!==invitationGalleryMusicUrl)audio.src=invitationGalleryMusicUrl;$("photoViewerMusicTitle").textContent=invitationGalleryMusicTitle;panel.classList.remove("hidden");audio.load();}
+ if(invitationGalleryMusicUrl){if(audio.src!==invitationGalleryMusicUrl)audio.src=invitationGalleryMusicUrl;$("photoViewerMusicTitle").textContent=invitationGalleryMusicTitle;panel.classList.remove("hidden");audio.load();syncInvitationMusicToggle();}
  else{audio.pause();audio.removeAttribute("src");audio.load();panel.classList.add("hidden");}
 }
 function startInvitationGalleryMusic(){
  const audio=$("photoViewerMusic"),hint=$("photoViewerMusicHint");
  if(!audio)return;
+ syncInvitationMusicToggle();
  if(!invitationGalleryMusicUrl){if(hint)hint.textContent="Aucune musique n’a été publiée pour ce mariage.";return;}
+ if(!invitationGalleryMusicEnabled){audio.pause();if(hint)hint.textContent="Musique coupée. Touchez « Activer la musique » pour l’écouter.";return;}
  if(hint)hint.textContent="La musique accompagne votre galerie. Si elle ne démarre pas, appuyez sur Lecture.";
- audio.loop=true;
+ audio.loop=true;audio.muted=false;
  if(audio.src!==invitationGalleryMusicUrl)audio.src=invitationGalleryMusicUrl;
  const attempt=audio.play();
  if(attempt&&typeof attempt.then==="function")attempt.then(()=>{if(hint)hint.textContent="♪ Musique des mariés en lecture";}).catch(()=>{if(hint)hint.textContent="Le navigateur bloque le démarrage automatique : appuyez sur Lecture.";});
@@ -1364,6 +1369,7 @@ function openPhotoViewer(items,index){photoViewerItems=(items||[]).filter(photo=
 function renderPhotoViewer(){const photo=photoViewerItems[photoViewerIndex];if(!photo)return;$("photoViewerImage").src=photo.public_url;$("photoViewerImage").alt=photo.caption||"Photo des mariés";$("photoViewerCaption").textContent=photo.caption||"Photo des mariés";$("photoViewerCount").textContent=(photoViewerIndex+1)+" / "+photoViewerItems.length;$("photoViewerPrev").disabled=photoViewerIndex===0;$("photoViewerNext").disabled=photoViewerIndex===photoViewerItems.length-1;}
 function closePhotoViewer(){$("photoViewer").classList.add("hidden");$("photoViewerImage").removeAttribute("src");$("photoViewerMusic").pause();document.body.style.overflow="";}
 function movePhotoViewer(step){const next=photoViewerIndex+step;if(next<0||next>=photoViewerItems.length)return;photoViewerIndex=next;renderPhotoViewer();}
+$("photoViewerMusicToggle").addEventListener("click",toggleInvitationGalleryMusic);
 async function openOwnerWedding(coupleId,editMode=false){
  const couple=couples.find(item=>item.id===coupleId);
  if(!couple){say("appMsg","Le dossier de ce mariage est introuvable.","error");return;}
