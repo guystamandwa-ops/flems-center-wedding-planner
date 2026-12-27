@@ -622,6 +622,42 @@ footer{color:#b9a784}
 @keyframes flemsCardIn{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){main>section,#owner section,#client section,#employee section{animation:none!important}}
 </style>
+<style id="flems-dashboard-champagne">
+body:has(#owner:not(.hidden)),body:has(#employee:not(.hidden)),body:has(#client:not(.hidden)){
+ --bg:#f8f4ee;--white:#fffdf9;--brown:#44343b;--gold:#a77d43;--border:#e5d8c8;--muted:#776a66;--theme-deep:#352333;--theme-soft:#f3e9de;
+ color-scheme:light;background:#f8f4ee;color:#44343b;font-family:Arial,sans-serif;
+}
+body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,body:has(#client:not(.hidden)) header{display:none}
+:is(#owner,#employee,#client){color:#44343b}
+:is(#owner,#employee,#client) section{background:#fffdf9!important;color:#44343b;border:1px solid #e5d8c8!important;box-shadow:0 3px 15px #59402a0a;border-radius:15px}
+:is(#owner,#employee,#client) h2,:is(#owner,#employee,#client) h3{color:#513746;font-family:Georgia,serif}
+:is(#owner,#employee,#client) label,:is(#owner,#employee,#client) .small{color:#75665e}
+:is(#owner,#employee,#client) input,:is(#owner,#employee,#client) select,:is(#owner,#employee,#client) textarea{background:#fffdf9;color:#44343b;border-color:#ddcdbb}
+:is(#owner,#employee,#client) .stat{background:#fffdf9!important;color:#705c50!important;border:1px solid #e5d8c8!important;border-radius:13px;box-shadow:0 3px 12px #59402a0a}
+:is(#owner,#employee,#client) .stat strong{color:#9b703b!important}
+:is(#owner,#employee,#client) button{background:#b48b51;color:#fffdf9;border-radius:9px;box-shadow:none}
+:is(#owner,#employee,#client) button.secondary,:is(#owner,#employee,#client) button.edit{background:#f0e5d8;color:#513746}
+:is(#owner,#employee,#client) button.danger{background:#9b3d32;color:white}
+#owner .owner-hero{background:transparent;border:0;box-shadow:none;padding:12px 0 18px;margin:0}
+#owner .owner-hero:after{display:none}
+#owner .owner-hero h2{color:#44303e;font-size:clamp(27px,4vw,38px)}
+#owner .owner-hero p,#owner .owner-hero .owner-eyebrow{color:#80684f}
+#owner .next-wedding{background:linear-gradient(115deg,#fffdf9,#f4e6da)!important}
+#owner .next-wedding h3,#owner .next-label{color:#795332}
+#owner .next-clock>div{background:#fffaf3;color:#795332;border-color:#ddc5a4;box-shadow:none}
+:is(#owner,#employee,#client) .guest-card,:is(#owner,#employee,#client) .drink-summary,:is(#owner,#employee,#client) .photo-card{background:#f8f1e8!important;color:#44343b!important;border-color:#e5d8c8!important}
+#flemsSideNav{display:flex;gap:7px;background:#382637;color:#f7e8d2;padding:16px;border-radius:16px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+#flemsSideNav .nav-brand{font:600 21px Georgia,serif;color:#e5c58e;display:flex;align-items:center;gap:10px}
+#flemsSideNav .nav-brand img{width:36px;height:36px;border-radius:50%}
+#flemsSideNav button{background:transparent;color:#f4e9dd;text-align:left;border:0;margin:0;padding:10px 12px;font:14px Arial,sans-serif;box-shadow:none}
+#flemsSideNav button:hover,#flemsSideNav button:focus{background:#62475a}
+#flemsSideNav .nav-brand{width:100%;margin-bottom:5px}
+@media(min-width:900px){
+ body:has(#owner:not(.hidden)) #flemsSideNav{position:fixed;left:0;top:0;bottom:0;width:235px;border-radius:0;flex-direction:column;align-items:stretch;flex-wrap:nowrap;padding:25px 15px;z-index:10;overflow:auto}
+ body:has(#owner:not(.hidden)) main{max-width:1350px;margin-left:235px;padding:14px 20px}
+ #flemsSideNav .nav-brand{margin-bottom:24px}
+}
+</style>
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -2363,5 +2399,27 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
   button.addEventListener("click",()=>{input.value=name;input.focus();});list.appendChild(button);
  });
 });
+</script>
+<script id="flems-dashboard-navigation">
+(function(){
+ const owner=document.getElementById('owner'); if(!owner)return;
+ const nav=document.createElement('nav');nav.id='flemsSideNav';nav.setAttribute('aria-label','Navigation administrateur');
+ const brand=document.createElement('div');brand.className='nav-brand';
+ const img=document.createElement('img');img.src='./icons/flems-icon-192.png';img.alt='';brand.append(img,document.createTextNode("Flem’s Wedding"));nav.append(brand);
+ const sections=Array.from(owner.querySelectorAll('section'));
+ const find=(word)=>sections.find(el=>{const h=el.querySelector('h2');return h&&h.textContent.includes(word)});
+ const entries=[
+ ['Tableau de bord',owner.querySelector('.owner-hero')],
+ ['Prochain mariage',document.getElementById('nextWeddingCard')],
+ ['Mes événements',document.getElementById('showOwnerEvents')],
+ ['Mes rendez-vous',document.getElementById('showMyMeetings')],
+ ['Couples',find('Nos couples')],['Invités',find('Liste des invités')],
+ ['Budget',find('Budget du mariage')],['Boissons',find('Boissons proposées')],
+ ['Accès clients et employés',document.getElementById('ownerAccessManagement')],
+ ['Tâches',document.getElementById('ownerTaskManagement')]
+ ];
+ entries.forEach(([label,target])=>{if(!target)return;const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>{if(target.tagName==='BUTTON')target.click();else target.scrollIntoView({behavior:'smooth',block:'start'});});nav.append(b)});
+ owner.prepend(nav);
+})();
 </script>
 </body></html>
