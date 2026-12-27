@@ -669,6 +669,46 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
  #flemsSideNav .nav-brand{margin-bottom:24px}
 }
 </style>
+
+<style id="flems-cinematic-welcome-v2">
+/* Accueil premium : révéler les photos et les commandes vocales, auparavant masquées */
+#invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){
+ display:block!important;width:min(100%,390px)!important;height:clamp(170px,29vh,260px)!important;
+ object-fit:cover!important;object-position:center!important;margin:0 auto 8px!important;
+ border:3px solid #d6b36b!important;border-radius:22px!important;
+ box-shadow:0 18px 48px #5b402b45,0 0 26px #d6b36b65!important;
+ animation:flemsCinematicPhoto 1.8s cubic-bezier(.2,.75,.25,1) both,flemsCinematicGlow 5s ease-in-out 1.8s infinite!important;
+}
+#invitationWelcomeScreen .welcome-floating-hearts{display:block!important;position:absolute!important;inset:10% 4% auto!important;pointer-events:none!important;z-index:0!important;opacity:.65!important}
+#invitationWelcomeScreen .invitation-welcome-logo-wrap,
+#invitationWelcomeScreen .invitation-welcome-kicker,
+#invitationWelcomeScreen #invitationWelcomeGuest,
+#invitationWelcomeScreen #invitationWelcomeDetails,
+#invitationWelcomeScreen #invitationWelcomeListen,
+#invitationWelcomeScreen #invitationWelcomeVoiceStatus{display:block!important;visibility:visible!important}
+#invitationWelcomeScreen .invitation-welcome-logo-wrap{width:58px!important;height:58px!important;margin:0 auto!important}
+#invitationWelcomeScreen .invitation-welcome-logo{width:48px!important;height:48px!important;object-fit:cover!important}
+#invitationWelcomeScreen .invitation-welcome-kicker{font-size:10px!important;letter-spacing:.24em!important;color:#9a743c!important;margin:0!important}
+#invitationWelcomeScreen #invitationWelcomeTitle{font-size:clamp(27px,6vw,42px)!important;margin:5px 0!important}
+#invitationWelcomeScreen #invitationWelcomeGuest{font-size:14px!important;color:#765b3d!important;margin:0!important}
+#invitationWelcomeScreen #invitationWelcomeDetails{font-size:12px!important;color:#92764f!important;margin:0!important}
+#invitationWelcomeScreen .invitation-welcome-actions{position:relative!important;z-index:4!important;gap:10px!important;margin-top:10px!important}
+#invitationWelcomeScreen #invitationWelcomeListen{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;padding:10px 18px!important;border:1px solid #b58a45!important;border-radius:999px!important;background:#fffaf0!important;color:#76532d!important;font-size:13px!important}
+#invitationWelcomeScreen #invitationWelcomeVoiceStatus{font-size:11px!important;color:#8d7048!important;margin:0!important;min-height:15px!important}
+#invitationWelcomeScreen .invitation-welcome-card{gap:8px!important;padding:clamp(14px,4vh,28px) 18px!important}
+@keyframes flemsCinematicPhoto{0%{opacity:0;transform:translateY(22px) scale(.92);filter:blur(9px) brightness(.8)}70%{opacity:1;filter:blur(0) brightness(1.08)}100%{transform:translateY(0) scale(1);filter:blur(0) brightness(1)}}
+@keyframes flemsCinematicGlow{0%,100%{box-shadow:0 18px 48px #5b402b45,0 0 18px #d6b36b35;transform:translateY(0)}50%{box-shadow:0 22px 54px #5b402b55,0 0 32px #d6b36b80;transform:translateY(-3px)}}
+@media(max-width:560px){
+ #invitationWelcomeScreen{padding:8px!important}
+ #invitationWelcomeScreen .invitation-welcome-card{max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;padding:12px 12px 16px!important}
+ #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){height:clamp(145px,25vh,215px)!important;width:min(100%,340px)!important}
+ #invitationWelcomeScreen #invitationWelcomeTitle{font-size:clamp(25px,7vw,34px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
