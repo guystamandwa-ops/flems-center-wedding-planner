@@ -822,6 +822,18 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 }
 </style>
 
+
+<style id="flems-invitation-audio-visibility">
+/* Accueil invité : rendre le message vocal et les informations réellement accessibles. */
+#invitationWelcomeScreen #invitationWelcomePhoto:not(.hidden){display:block!important;width:min(100%,430px)!important;height:clamp(150px,28vh,250px)!important;object-fit:cover!important;border:2px solid #c9a15d!important;border-radius:18px!important;box-shadow:0 12px 32px #694b3540!important;}
+#invitationWelcomeScreen #invitationWelcomeGuest,#invitationWelcomeScreen #invitationWelcomeDetails,#invitationWelcomeScreen #invitationWelcomeListen,#invitationWelcomeScreen #invitationWelcomeVoiceStatus{display:block!important;visibility:visible!important;}
+#invitationWelcomeScreen #invitationWelcomeGuest,#invitationWelcomeScreen #invitationWelcomeDetails{max-width:560px;margin:5px auto;text-align:center;color:#76532d!important;line-height:1.55;}
+#invitationWelcomeScreen #invitationWelcomeListen{width:min(100%,330px);min-height:44px;margin:5px auto 8px;border:1px solid #9c753f;background:linear-gradient(135deg,#49371f,#78572f);color:#fff8e9;border-radius:999px;font:600 14px Arial,sans-serif;}
+#invitationWelcomeScreen #invitationWelcomeVoiceStatus{min-height:18px;text-align:center;color:#76532d!important;font:12px Arial,sans-serif;}
+#invitationWelcomeScreen .invitation-welcome-card{max-width:650px!important;}
+@media(prefers-reduced-motion:reduce){#invitationWelcomeScreen #invitationWelcomePhoto:not(.hidden){animation:none!important}}
+</style>
+
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -2600,7 +2612,7 @@ async function loadPublicInvitation(token,silentRefresh=false){
   const label=document.createElement("label");label.className="drink-choice";
   const radio=document.createElement("input");radio.type="radio";radio.name="invitationDrink";radio.value=option.id;radio.checked=option.id===result.selected_beverage_option_id;
   radio.addEventListener("change",()=>saveDrinkChoice(option.id));
-  const image=document.createElement("img");image.className="beverage-illustration";image.src=drinkIllustrationDataUri(option.name);image.alt="Illustration de "+option.name;image.loading="lazy";
+  const image=document.createElement("img");image.className="beverage-illustration";image.src=drinkIllustrationDataUri(option.name);image.alt="Image de "+option.name;image.loading="lazy";image.onerror=()=>{image.onerror=null;const fallbackSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff9eb"/><stop offset="1" stop-color="#e8d3ad"/></linearGradient></defs><rect width="240" height="190" rx="22" fill="url(#g)"/><path d="M80 38h80l-9 88q-3 20-31 20t-31-20z" fill="#fff" fill-opacity=".72" stroke="#9b8059" stroke-width="5"/><path d="M87 82h66l-5 43q-3 13-28 13t-28-13z" fill="#d8a34a"/><path d="M120 146v23m-25 5h50" stroke="#9b8059" stroke-width="5" stroke-linecap="round"/><path d="M40 45q12-18 24 0M176 45q12-18 24 0" fill="none" stroke="#c49a58" stroke-width="3" stroke-linecap="round"/></svg>';image.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(fallbackSvg);};
   const text=document.createElement("span");text.textContent=option.name;label.classList.add("beverage-visual-card");radio.setAttribute("aria-label","Choisir "+option.name);label.append(image,radio,text);grid.appendChild(label);
  });});
  $("invitationSave").hidden=true;
