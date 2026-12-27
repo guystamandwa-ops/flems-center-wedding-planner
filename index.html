@@ -70,6 +70,8 @@
 
 
 
+.wedding-day-incidents{margin:14px 0;padding:15px;border:1px solid #9b7b43;border-radius:14px;background:linear-gradient(145deg,#17140f,#211d15);color:#f5ead8}.wedding-day-incidents h3,.wedding-day-incidents h4{color:#dfc17e;margin:0 0 10px}.incident-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.incident-form label{display:flex;flex-direction:column;gap:5px;color:#dfcfae;font-size:12px}.incident-form input,.incident-form select,.incident-form textarea{width:100%;min-width:0;padding:9px;border:1px solid #75603a;border-radius:8px;background:#100f0c;color:#fff5e3}.incident-form textarea{grid-column:1/-1;min-height:72px;resize:vertical}.incident-form button{align-self:end}.incident-card{padding:11px;margin-top:9px;border:1px solid #55452b;border-radius:10px;background:#11100d}.incident-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.incident-card strong{color:#fff4df}.incident-meta{font-size:12px;color:#c9b995;margin:5px 0}.incident-description{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.incident-card select{margin-top:8px;padding:7px;border-radius:7px;background:#1a1711;color:#f5ead8;border:1px solid #75603a}.incident-empty{font-size:13px;color:#c9b995;font-style:italic}.incident-submit{background:#b58a45;color:#fff;border:1px solid #e0c17b;border-radius:18px;padding:9px 14px}.incident-critical{color:#ff9b8d}.incident-high{color:#f2c36c}.incident-low{color:#a9cba7}
+.wedding-day-control{margin:14px 0;padding:16px;border:1px solid #9b7b43;border-radius:15px;background:linear-gradient(145deg,#17140f,#242016);color:#f5ead8;box-shadow:0 8px 24px #0005}.wedding-day-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.wedding-day-control h3{margin:0;color:#dfc17e;font-size:18px}.wedding-day-control .small{color:#c9b995}.wedding-day-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin:13px 0}.wedding-day-kpi{padding:11px;border:1px solid #6f592f;border-radius:10px;background:#0e0d0b;text-align:center}.wedding-day-kpi strong{display:block;color:#e4c77f;font:700 24px Arial}.wedding-day-kpi span{font:12px Arial;color:#d5c7aa}.wedding-day-progress{height:10px;border-radius:99px;background:#4a402d;overflow:hidden;margin:9px 0 14px}.wedding-day-progress span{display:block;height:100%;background:linear-gradient(90deg,#9b7136,#f1d58d);border-radius:99px}.wedding-day-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.wedding-day-list{padding:12px;border:1px solid #514329;border-radius:11px;background:#11100d;min-width:0}.wedding-day-list h4{margin:0 0 8px;color:#dfc17e}.wedding-day-entry{padding:8px 0;border-top:1px solid #443a28;font:13px Arial;overflow-wrap:anywhere}.wedding-day-entry:first-of-type{border-top:0}.wedding-day-entry strong{display:block;color:#fff5e3;margin-bottom:3px}.wedding-day-control button{margin:0}.wedding-day-refresh{background:#b58a45;color:#fff;border:1px solid #e0c17b;border-radius:20px;padding:8px 13px;font-size:12px}.wedding-day-empty{color:#c9b995;font:13px Arial;font-style:italic}@media(max-width:560px){.wedding-day-control{padding:12px}.wedding-day-head{align-items:flex-start}}
 /* Identité visuelle prestige : noir profond, or et champagne */
 :root{
  --bg:#090909;--brown:#f4ead8;--gold:#d6b36b;--theme-deep:#17130d;
@@ -687,7 +689,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <section><div class="row"><div><h2>Mes événements</h2><p class="small">Retrouve tous tes rendez-vous et ouvre chaque fiche pour consulter ou modifier ses informations.</p></div><button type="button" id="showOwnerEvents">Voir mes événements</button></div></section>
 <section id="ownerEventsPanel" class="hidden"><div class="row"><h2>Gérer tous mes événements</h2><button type="button" class="secondary" id="hideOwnerEvents">Fermer</button></div><div id="ownerEventsList"></div><section id="ownerWeddingFocus" class="hidden" style="margin-top:14px;background:#fbf7f0;border:1px solid var(--border);border-radius:14px;padding:15px"><div class="row"><div><div class="small">ÉVÉNEMENT SÉLECTIONNÉ</div><h3 id="ownerWeddingFocusName" style="margin:5px 0">Choisir un mariage</h3><p id="ownerWeddingFocusDate" class="small"></p></div><button type="button" class="secondary" id="ownerWeddingFocusClose">Fermer</button></div><div id="ownerWeddingFocusClock" class="next-clock" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0"></div><p id="ownerWeddingFocusNote" class="small"></p><div class="actions"><button type="button" class="secondary" id="ownerWeddingPrev">Événement précédent</button><button type="button" class="secondary" id="ownerWeddingNext">Événement suivant</button><button type="button" id="ownerWeddingOpenFile">Ouvrir le dossier complet</button><button type="button" class="edit" id="ownerWeddingEdit">Modifier cet événement</button></div></section></section>
 <section><h2>1. Nos couples</h2><label for="cName">Nom du couple</label><input id="cName" placeholder="Ex. Marie et Jean"><label for="cDate">Date du mariage</label><input id="cDate" type="date"><label for="cTime">Heure de début de la cérémonie</label><input id="cTime" type="time"><label for="cPhone">Téléphone</label><input id="cPhone" type="tel" placeholder="+243..."><label for="cEmail">E-mail</label><input id="cEmail" type="email"><label for="cVenue">Nom du lieu du mariage</label><input id="cVenue" placeholder="Ex. Salle des fêtes"><label for="cVenueAddress">Adresse complète du lieu</label><input id="cVenueAddress" placeholder="Adresse, commune, ville, pays"><label for="cWeddingTheme">Thème de la cérémonie</label><select id="cWeddingTheme"><option value="">Choisir un thème</option><option value="Soirée dansante">💃 Soirée dansante</option><option value="Soirée blanche">🤍 Soirée blanche</option><option value="Garden chic">🌿 Garden chic</option><option value="Black tie">🖤 Black tie</option><option value="Soirée tropicale">🌴 Soirée tropicale</option><option value="Soirée royale">👑 Soirée royale</option><option value="Ambiance bohème">🌾 Ambiance bohème</option><option value="Soirée glamour">✨ Soirée glamour</option></select><label for="cInitialPhotos">Photos des mariés (obligatoires pour préparer leur invitation)</label><input id="cInitialPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required><p class="small">Sélectionne les photos reçues du couple. Elles seront enregistrées immédiatement et présentées avec une animation élégante sur l’invitation des invités. JPG, PNG ou WEBP · 5 Mo maximum par photo.</p><div id="cInitialPhotosPreview" class="photo-grid"></div><button id="addCouple">Créer le dossier du couple et enregistrer les photos</button><div id="couples"></div></section>
-<div class="grid"><section><h2>2. Liste des invités</h2><label for="gCouple">Choisir un couple</label><select id="gCouple"></select><label for="gName">Nom de l'invité</label><input id="gName" placeholder="Nom et prénom"><label for="gPhone">Téléphone</label><input id="gPhone" type="tel"><label for="gRsvp">Réponse</label><select id="gRsvp"><option>En attente</option><option>Présent</option><option>Absent</option></select><label for="gTable">Numéro de table</label><input id="gTable" placeholder="Ex. Table 4"><button id="addGuest">Ajouter l'invité</button><div class="actions pdf-actions"><button type="button" class="secondary" id="exportGuestPdf">Télécharger la liste des invités en PDF</button><button type="button" id="exportDrinksPdf">Télécharger le récapitulatif des boissons en PDF</button></div><div id="guests"></div>
+<div class="grid"><section><h2>2. Liste des invités</h2><label for="gCouple">Choisir un couple</label><select id="gCouple"></select><label for="gName">Nom de l'invité</label><input id="gName" placeholder="Nom et prénom"><label for="gPhone">Téléphone</label><input id="gPhone" type="tel"><label for="gRsvp">Réponse</label><select id="gRsvp"><option>En attente</option><option>Présent</option><option>Absent</option></select><label for="gTable">Numéro de table</label><input id="gTable" placeholder="Ex. Table 4"><button id="addGuest">Ajouter l'invité</button><div class="actions pdf-actions"><button type="button" class="secondary" id="exportGuestPdf">Télécharger la liste des invités en PDF</button><button type="button" id="exportDrinksPdf">Télécharger le récapitulatif des boissons en PDF</button></div><div id="guestEntryStats" class="stats" aria-live="polite"></div><div id="ownerWeddingDayControl" class="wedding-day-control"></div><div id="ownerIncidentPanel" class="wedding-day-incidents"></div><div id="guests"></div>
 <section class="item"><h3>Contrôle des invitations par QR code</h3>
 <p class="small">Charge d’abord la liste des invités avec Internet. Elle sera conservée sur cet appareil pour rechercher les invitations déjà synchronisées, même hors connexion.</p>
 <button type="button" id="startOwnerQrScan">Ouvrir le scanner</button>
@@ -735,7 +737,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <section id="ownerTaskManagement"><h2>6. Tâches des employés</h2><label for="tCouple">Couple concerné</label><select id="tCouple"></select><label for="tTitle">Nom de la tâche</label><input id="tTitle" placeholder="Ex. Réserver la salle"><label for="tDate">Date limite</label><input id="tDate" type="date"><label id="taskEmployeeLabel" for="tEmployee">Attribuer à un employé (facultatif)</label><select id="tEmployee"><option value="">Aucun employé</option></select><button id="addTask">Ajouter la tâche</button><p class="small">Dès qu’un employé reçoit une tâche sur un mariage, il voit toutes les tâches et les informations de ce mariage. Tu peux lui attribuer des tâches sur plusieurs mariages.</p><div id="tasks"></div></section>
 <section id="ownerMyMeetingsSection"><h2>Mes rendez-vous</h2><p class="small">Tous les rendez-vous enregistrés pour tes mariages, avec accès à la modification et à la suppression.</p><div id="ownerMyMeetings"></div></section><section id="calendarAdminCreate"><h2>7. Calendrier et rappels</h2><label for="vCouple">Couple concerné / Employé concerné</label><select id="vCouple"><option value="">Choisir un couple ou un employé</option></select><label for="vTitle">Type d'événement</label><input id="vTitle" placeholder="Ex. Rendez-vous avec les mariés"><label for="vDate">Date</label><input id="vDate" type="date"><label for="vTime">Heure</label><input id="vTime" type="time"><label for="vPlace">Lieu</label><input id="vPlace"><label for="vReminder">Rappel souhaité</label><select id="vReminder"><option>La veille</option><option>Le jour même</option><option>Aucun</option></select><button type="button" id="addEvent">Ajouter au calendrier</button><div id="events"></div><p class="small">Les personnes invitées verront le rendez-vous dans leur compte et pourront confirmer ou refuser. Leurs réponses seront visibles ici.</p></section><section><h2>8. Programme du mariage</h2><p class="small">Ajoute les étapes de la journée : cérémonie, cocktail, réception, repas, ouverture de bal, etc. Le programme sera visible sur les invitations des invités.</p><label for="programCouple">Mariage concerné</label><select id="programCouple"></select><label for="programTitle">Activité</label><input id="programTitle" placeholder="Ex. Cérémonie religieuse"><label for="programTime">Heure</label><input id="programTime" type="time"><label for="programDescription">Détails (facultatif)</label><textarea id="programDescription" rows="2" placeholder="Quelques précisions pour les invités"></textarea><label for="programLocation">Lieu ou salle (facultatif)</label><input id="programLocation" placeholder="Ex. Cathédrale, salle de réception"><button type="button" id="addProgramItem">Ajouter au programme</button><div id="weddingProgram"></div></section>
 </div>
-<div id="client" class="hidden"><section><h2>Mon mariage</h2><div id="myCouple"></div><h3>Programme de la journée</h3><div id="myWeddingProgram"></div></section><div class="grid"><section><h2>Mes invités</h2><label for="myGuestName">Nom de l'invité</label><input id="myGuestName"><label for="myGuestPhone">Téléphone</label><input id="myGuestPhone"><label for="myGuestRsvp">Réponse</label><select id="myGuestRsvp"><option>En attente</option><option>Présent</option><option>Absent</option></select><label for="myGuestTable">Numéro de table</label><input id="myGuestTable" placeholder="Ex. Table 4"><button id="myAddGuest">Ajouter un invité</button><div class="actions pdf-actions"><button type="button" class="secondary" id="exportMyGuestPdf">Télécharger la liste des invités en PDF</button><button type="button" id="exportMyDrinksPdf">Télécharger le récapitulatif des boissons en PDF</button></div><div id="myGuests"></div>
+<div id="client" class="hidden"><section><h2>Mon mariage</h2><div id="myCouple"></div><h3>Programme de la journée</h3><div id="myWeddingProgram"></div></section><div class="grid"><section><h2>Mes invités</h2><label for="myGuestName">Nom de l'invité</label><input id="myGuestName"><label for="myGuestPhone">Téléphone</label><input id="myGuestPhone"><label for="myGuestRsvp">Réponse</label><select id="myGuestRsvp"><option>En attente</option><option>Présent</option><option>Absent</option></select><label for="myGuestTable">Numéro de table</label><input id="myGuestTable" placeholder="Ex. Table 4"><button id="myAddGuest">Ajouter un invité</button><div class="actions pdf-actions"><button type="button" class="secondary" id="exportMyGuestPdf">Télécharger la liste des invités en PDF</button><button type="button" id="exportMyDrinksPdf">Télécharger le récapitulatif des boissons en PDF</button></div><div id="myGuestEntryStats" class="stats" aria-live="polite"></div><div id="clientWeddingDayControl" class="wedding-day-control"></div><div id="clientIncidentPanel" class="wedding-day-incidents"></div><div id="myGuests"></div>
 <section class="item"><h3>Contrôle des invitations par QR code</h3>
 <p class="small">Charge d’abord la liste des invités avec Internet. Elle sera conservée sur cet appareil pour rechercher les invitations déjà synchronisées, même hors connexion.</p>
 <button type="button" id="startClientQrScan">Ouvrir le scanner</button>
@@ -770,7 +772,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <section><h2>Gestion de mes événements et clients</h2><div id="employeeOwnEvents"></div></section>
 <section><h2>Mes rendez-vous</h2><div id="employeeMeetings"></div></section><section><h2>Gestion des tâches</h2><div id="myTasks"></div></section>
 <section><h2>Dossiers des mariages qui me sont confiés</h2><div id="employeeWeddingInfo"></div></section>
-<section class="item"><h2>Contrôle des invitations par QR code</h2><p class="small">Charge les invités de tes mariages avec Internet avant le contrôle. Les invitations déjà synchronisées pourront ensuite être recherchées hors connexion.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
+<section class="item"><h2>Suivi des invités de mes mariages</h2><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><p class="small">Les chiffres regroupent uniquement les invités des mariages qui te sont confiés.</p><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div></section><section class="item"><h2>Contrôle des invitations par QR code</h2><p class="small">Charge les invités de tes mariages avec Internet avant le contrôle. Les invitations déjà synchronisées pourront ensuite être recherchées hors connexion.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
 </div>
 <div id="ceremonyThemeShowcase" class="ceremony-theme-showcase" hidden role="dialog" aria-modal="true" aria-labelledby="ceremonyShowcaseTitle"><button type="button" class="ceremony-showcase-close" id="closeCeremonyShowcase" aria-label="Fermer">×</button><div class="ceremony-showcase-card"><div class="ceremony-showcase-kicker">FLEM’S WEDDING · AMBIANCE DE LA CÉRÉMONIE</div><div id="ceremonyShowcaseScene" class="ceremony-showcase-scene"><span id="ceremonyShowcaseIcon" class="ceremony-showcase-icon"></span><span class="ceremony-showcase-spark">✦</span></div><h2 id="ceremonyShowcaseTitle"></h2><p id="ceremonyShowcaseDescription"></p><div class="ceremony-showcase-color"><span id="ceremonyShowcaseColorDot"></span><span id="ceremonyShowcaseColorName"></span></div></div></div>
 <div id="publicGuestbookView" class="hidden">
@@ -1688,7 +1690,7 @@ async function loadDrinkSummary(coupleId,targetId){
   track.appendChild(fill);row.append(label,track);host.appendChild(row);
  });
 }
-async function loadGuests(){const id=$("gCouple").value,z=$("guests");z.innerHTML="";if(!id){listMessage("guests","Choisis un couple pour voir ses invités.");listMessage("drinkSummary","Choisis un couple pour afficher le récapitulatif.");$("nGuests").textContent="0";return;}const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at").eq("couple_id",id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(id,data);$("nGuests").textContent=data.length;renderGuests(z,await attachDrinkOptions(data,id),true);await loadDrinkSummary(id,"drinkSummary");}
+async function loadGuests(){const id=$("gCouple").value,z=$("guests");z.innerHTML="";if(!id){renderIncidentPanel("ownerIncidentPanel",[]);listMessage("guests","Choisis un couple pour voir ses invités.");listMessage("drinkSummary","Choisis un couple pour afficher le récapitulatif.");$("nGuests").textContent="0";return;}const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at").eq("couple_id",id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(id,data);$("nGuests").textContent=data.length;renderGuestEntryStats("guestEntryStats",data);renderWeddingDayControl("ownerWeddingDayControl",data,"owner");renderIncidentPanel("ownerIncidentPanel",[{id,name:couples.find(c=>c.id===id)?.couple_name||"Mariage"}]);renderGuests(z,await attachDrinkOptions(data,id),true);await loadDrinkSummary(id,"drinkSummary");}
 function sendGuestInvitationWhatsApp(g){
  const rawPhone=String(g.phone||"").trim();
  let phone=rawPhone.replace(/\D/g,"");
@@ -1708,6 +1710,152 @@ function sendGuestInvitationWhatsApp(g){
 function clientModeForInvitation(){
  return role==="client"?currentClientCouple:couples.find(c=>c.id===$("gCouple").value);
 }
+function renderGuestEntryStats(targetId,guests){
+ const host=$(targetId);if(!host)return;host.innerHTML="";
+ const rows=Array.isArray(guests)?guests:[];
+ const total=rows.length,arrived=rows.filter(g=>!!g.checked_in_at).length;
+ const present=rows.filter(g=>g.rsvp==="Présent").length;
+ const pending=rows.filter(g=>!g.rsvp||g.rsvp==="En attente").length;
+ const values=[["Invités",total],["Arrivées",arrived],["Présents confirmés",present],["En attente",pending]];
+ values.forEach(([label,value])=>{
+  const card=document.createElement("div");card.className="stat";
+  const number=document.createElement("strong");number.textContent=String(value);
+  const caption=document.createElement("span");caption.className="small";caption.textContent=label;
+  card.append(number,caption);host.appendChild(card);
+ });
+}
+function renderWeddingDayControl(targetId,guests,mode="owner"){
+ const host=$(targetId);if(!host)return;
+ const rows=(Array.isArray(guests)?guests:[]).map(g=>({
+  name:g.full_name||g.name||"Invité",
+  rsvp:g.rsvp||"En attente",
+  table:g.table_number||g.tableNumber||"Non attribuée",
+  arrivedAt:g.checked_in_at||g.checkedInAt||null
+ }));
+ const arrived=rows.filter(g=>!!g.arrivedAt);
+ const pending=rows.filter(g=>!g.arrivedAt);
+ const pct=rows.length?Math.round(arrived.length/rows.length*100):0;
+ host.innerHTML="";
+ const head=document.createElement("div");head.className="wedding-day-head";
+ const title=document.createElement("h3");title.textContent="Centre de contrôle · Jour J";
+ const refresh=document.createElement("button");refresh.type="button";refresh.className="wedding-day-refresh";refresh.textContent="Actualiser les données";
+ refresh.addEventListener("click",async()=>{refresh.disabled=true;refresh.textContent="Actualisation…";try{if(mode==="client")await loadMyGuests();else if(mode==="employee")await loadEmployee();else await loadGuests();}finally{refresh.disabled=false;refresh.textContent="Actualiser les données";}});
+ head.append(title,refresh);host.appendChild(head);
+ const kpis=document.createElement("div");kpis.className="wedding-day-kpis";
+ [[rows.length,"Invités attendus"],[arrived.length,"Arrivées enregistrées"],[pending.length,"Encore attendus"]].forEach(([n,label])=>{const box=document.createElement("div");box.className="wedding-day-kpi";const strong=document.createElement("strong");strong.textContent=String(n);const span=document.createElement("span");span.textContent=label;box.append(strong,span);kpis.appendChild(box);});
+ host.appendChild(kpis);
+ const progress=document.createElement("div");progress.className="wedding-day-progress";progress.setAttribute("role","progressbar");progress.setAttribute("aria-valuemin","0");progress.setAttribute("aria-valuemax",String(rows.length));progress.setAttribute("aria-valuenow",String(arrived.length));progress.setAttribute("aria-label","Progression des arrivées");
+ const fill=document.createElement("span");fill.style.width=pct+"%";progress.appendChild(fill);host.appendChild(progress);
+ const pctLabel=document.createElement("p");pctLabel.className="small";pctLabel.textContent=pct+" % des invités attendus sont arrivés.";host.appendChild(pctLabel);
+ const lists=document.createElement("div");lists.className="wedding-day-lists";
+ const makeList=(heading,items,isArrival)=>{
+  const section=document.createElement("div");section.className="wedding-day-list";
+  const h=document.createElement("h4");h.textContent=heading;section.appendChild(h);
+  const shown=(isArrival?items.slice().sort((a,b)=>new Date(b.arrivedAt)-new Date(a.arrivedAt)):items).slice(0,6);
+  if(!shown.length){const empty=document.createElement("p");empty.className="wedding-day-empty";empty.textContent=isArrival?"Aucune arrivée enregistrée pour le moment.":"Tous les invités ont été pointés.";section.appendChild(empty);}
+  shown.forEach(g=>{const line=document.createElement("div");line.className="wedding-day-entry";const name=document.createElement("strong");name.textContent=g.name;const details=document.createElement("span");details.textContent=isArrival?("Arrivée : "+new Date(g.arrivedAt).toLocaleString("fr-FR")+" · Table : "+g.table):("Réponse : "+g.rsvp+" · Table : "+g.table);line.append(name,details);section.appendChild(line);});
+  if(items.length>6){const more=document.createElement("p");more.className="small";more.textContent="+"+(items.length-6)+" autre(s) invité(s)";section.appendChild(more);}
+  return section;
+ };
+ lists.append(makeList("Dernières arrivées",arrived,true),makeList("Invités encore attendus",pending,false));host.appendChild(lists);
+}
+async function renderIncidentPanel(targetId,eventOptions){
+ const host=$(targetId);if(!host)return;
+ const events=Array.isArray(eventOptions)?eventOptions:[];
+ host.innerHTML="";
+ const title=document.createElement("h3");title.textContent="Journal des incidents · Jour J";host.appendChild(title);
+ if(!events.length){const empty=document.createElement("p");empty.className="incident-empty";empty.textContent="Aucun mariage accessible pour enregistrer un incident.";host.appendChild(empty);return;}
+ const form=document.createElement("div");form.className="incident-form";
+ const addField=(labelText,element)=>{const wrap=document.createElement("label");wrap.textContent=labelText;wrap.appendChild(element);form.appendChild(wrap);return element;};
+ const coupleSelect=document.createElement("select");
+ events.forEach(ev=>{const opt=document.createElement("option");opt.value=ev.id;opt.textContent=ev.name||"Mariage";coupleSelect.appendChild(opt);});
+ if(events.length===1)coupleSelect.disabled=true;
+ addField("Mariage concerné",coupleSelect);
+ const category=document.createElement("select");
+ ["Prestataire en retard","Placement / table","Invité non retrouvé","Problème technique","Sécurité / urgence","Autre"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;category.appendChild(o);});
+ addField("Catégorie",category);
+ const severity=document.createElement("select");
+ [["low","Faible"],["medium","Moyenne"],["high","Élevée"],["critical","Urgente"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;severity.appendChild(o);});
+ addField("Urgence",severity);
+ const description=document.createElement("textarea");description.maxLength=2000;description.placeholder="Décris le problème et l’aide nécessaire…";description.required=true;
+ addField("Description",description);
+ const submit=document.createElement("button");submit.type="button";submit.className="incident-submit";submit.textContent="Enregistrer l’incident";form.appendChild(submit);host.appendChild(form);
+ const list=document.createElement("div");host.appendChild(list);
+ const statusLabels={open:"À traiter",in_progress:"En cours",resolved:"Résolu"};
+ const load=async()=>{
+  list.innerHTML="";
+  const {data,error}=await sb.from("wedding_day_incidents").select("id,couple_id,category,severity,description,status,created_at,resolved_at").in("couple_id",events.map(e=>e.id)).order("created_at",{ascending:false}).limit(60);
+  if(error){const p=document.createElement("p");p.className="incident-empty";p.textContent="Impossible de charger le journal : "+error.message;list.appendChild(p);return;}
+  if(!data?.length){const p=document.createElement("p");p.className="incident-empty";p.textContent="Aucun incident signalé. La journée se déroule sans incident enregistré.";list.appendChild(p);return;}
+  data.forEach(item=>{
+   const card=document.createElement("article");card.className="incident-card";
+   const head=document.createElement("div");head.className="incident-card-head";
+   const name=document.createElement("strong");name.textContent=item.category;
+   const urgency=document.createElement("span");urgency.className=item.severity==="critical"?"incident-critical":item.severity==="high"?"incident-high":"incident-low";urgency.textContent=({low:"Faible",medium:"Moyenne",high:"Élevée",critical:"Urgente"})[item.severity]||item.severity;
+   head.append(name,urgency);card.appendChild(head);
+   const ev=events.find(e=>e.id===item.couple_id);
+   const meta=document.createElement("p");meta.className="incident-meta";meta.textContent=(ev?.name||"Mariage")+" · "+new Date(item.created_at).toLocaleString("fr-FR")+" · "+(statusLabels[item.status]||item.status);card.appendChild(meta);
+   const desc=document.createElement("p");desc.className="incident-description";desc.textContent=item.description;card.appendChild(desc);
+   const select=document.createElement("select");
+   [["open","À traiter"],["in_progress","En cours"],["resolved","Résolu"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent="État : "+l;select.appendChild(o);});
+   select.value=item.status;select.addEventListener("change",async()=>{select.disabled=true;const {error:updateError}=await sb.from("wedding_day_incidents").update({status:select.value}).eq("id",item.id);select.disabled=false;if(updateError){say("appMsg","Impossible de modifier l’incident : "+updateError.message,"error");select.value=item.status;return;}await load();});
+   card.appendChild(select);list.appendChild(card);
+  });
+ };
+ submit.addEventListener("click",async()=>{
+  const text=description.value.trim();if(text.length<3){say("appMsg","Ajoute une description d’au moins 3 caractères.","error");return;}
+  submit.disabled=true;submit.textContent="Enregistrement…";
+  const {error}=await sb.from("wedding_day_incidents").insert({couple_id:coupleSelect.value,reported_by:user.id,category:category.value,severity:severity.value,description:text});
+  submit.disabled=false;submit.textContent="Enregistrer l’incident";
+  if(error){say("appMsg","Incident non enregistré : "+error.message,"error");return;}
+  description.value="";say("appMsg","Incident enregistré dans le journal du mariage.");await load();
+ });
+ await load();
+}
+async function downloadGuestPass(g,clientMode=false){
+ if(!window.QRCode){say("appMsg","Le générateur QR est indisponible. Recharge l’application avec Internet.","error");return;}
+ const couple=clientMode?currentClientCouple:couples.find(c=>c.id===$("gCouple").value);
+ const inviteUrl=location.origin+location.pathname+"?invitation="+encodeURIComponent(g.invitation_token);
+ const temp=document.createElement("div");
+ new QRCode(temp,{text:inviteUrl,width:320,height:320,colorDark:"#17130d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+ await new Promise(resolve=>setTimeout(resolve,120));
+ const qrCanvas=temp.querySelector("canvas");
+ const qrImage=temp.querySelector("img");
+ const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=720;
+ const ctx=canvas.getContext("2d");
+ if(!ctx){say("appMsg","Impossible de préparer le pass sur cet appareil.","error");return;}
+ const bg=ctx.createLinearGradient(0,0,1200,720);bg.addColorStop(0,"#090909");bg.addColorStop(.58,"#211b12");bg.addColorStop(1,"#090909");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1200,720);
+ ctx.strokeStyle="#c9a45d";ctx.lineWidth=5;ctx.strokeRect(24,24,1152,672);
+ ctx.strokeStyle="#c9a45d88";ctx.lineWidth=1;ctx.strokeRect(42,42,1116,660);
+ ctx.fillStyle="#d8bb7d";ctx.textAlign="left";ctx.font="600 30px Georgia";ctx.fillText("FLEM’S WEDDING",76,105);
+ ctx.font="20px Arial";ctx.fillStyle="#f3e7cf";ctx.fillText("PASS PERSONNEL · ACCÈS À LA CÉRÉMONIE",76,145);
+ ctx.fillStyle="#c9a45d";ctx.fillRect(76,175,570,2);
+ ctx.fillStyle="#f8f1e5";ctx.font="26px Arial";ctx.fillText(couple?.couple_name||"Cérémonie",76,235);
+ ctx.fillStyle="#d8bb7d";ctx.font="20px Arial";ctx.fillText("INVITÉ(E)",76,300);
+ ctx.fillStyle="#fffaf0";ctx.font="bold 43px Georgia";
+ const guestName=String(g.full_name||"Invité");
+ ctx.fillText(guestName.length>25?guestName.slice(0,24)+"…":guestName,76,355);
+ ctx.fillStyle="#e7dcc8";ctx.font="23px Arial";
+ ctx.fillText("Réponse : "+(g.rsvp||"En attente"),76,420);
+ ctx.fillText("Table : "+(g.table_number||"Non attribuée"),76,465);
+ const date=couple?.wedding_date?dateForPdf(couple.wedding_date):"Date à confirmer";
+ ctx.fillText("Date : "+date,76,510);
+ ctx.fillStyle="#d8bb7d";ctx.font="18px Arial";
+ ctx.fillText("N° INVITATION : "+String(g.invitation_token||"").slice(0,8).toUpperCase(),76,585);
+ ctx.fillStyle="#f3e7cf";ctx.font="16px Arial";
+ ctx.fillText("Présentez ce QR code à l’équipe d’accueil le jour J.",76,635);
+ ctx.fillStyle="#ffffff";ctx.fillRect(780,175,340,340);
+ try{
+  if(qrCanvas)ctx.drawImage(qrCanvas,800,195,300,300);
+  else if(qrImage?.complete&&qrImage.naturalWidth){ctx.drawImage(qrImage,800,195,300,300);}
+  else throw new Error("QR non prêt");
+ }catch(e){say("appMsg","Le QR code n’est pas encore prêt. Réessaie dans quelques secondes.","error");return;}
+ ctx.textAlign="center";ctx.fillStyle="#d8bb7d";ctx.font="bold 22px Arial";ctx.fillText("PRÉSENTEZ CE PASS À L’ENTRÉE",950,565);
+ const link=document.createElement("a");link.href=canvas.toDataURL("image/png");link.download="Pass-Flems-"+safeFilePart(guestName)+".png";
+ document.body.appendChild(link);link.click();link.remove();
+ say("appMsg","Le pass personnel de "+guestName+" a été préparé.");
+}
 function renderGuests(z,data,canManage,clientMode=false){
  z.innerHTML="";
  if(!data.length){const p=document.createElement("p");p.className="empty";p.textContent="Aucun invité enregistré.";z.appendChild(p);return;}
@@ -1721,8 +1869,9 @@ function renderGuests(z,data,canManage,clientMode=false){
    const inviteLink=document.createElement("a");inviteLink.href=inviteUrl;inviteLink.textContent="Ouvrir l’invitation";inviteLink.target="_blank";inviteLink.rel="noopener";
    const copy=actionButton("Copier le lien","secondary",async()=>{try{await navigator.clipboard.writeText(inviteUrl);say("appMsg","Lien d’invitation copié pour "+g.full_name+".");}catch{say("appMsg","Copie impossible sur cet appareil. Ouvre le lien puis copie-le depuis la barre d’adresse.","error");}});
    const whatsapp=actionButton("Envoyer par WhatsApp","",()=>sendGuestInvitationWhatsApp(g));
+   const pass=actionButton("Télécharger le pass","secondary",()=>downloadGuestPass(g,clientMode));
    const qr=document.createElement("div");qr.style.cssText="width:128px;min-height:128px;background:white;padding:8px;margin-top:8px";
-   inviteBox.append(inviteLabel,inviteLink,document.createElement("br"),copy,whatsapp,qr);d.appendChild(inviteBox);
+   inviteBox.append(inviteLabel,inviteLink,document.createElement("br"),copy,whatsapp,pass,qr);d.appendChild(inviteBox);
    if(window.QRCode)new QRCode(qr,{text:inviteUrl,width:112,height:112});
    else qr.textContent="QR code indisponible : connexion Internet requise pour charger le générateur.";
   }
@@ -1916,7 +2065,7 @@ async function deleteWeddingProgramItem(item){
 async function loadMyWeddingProgram(coupleId){await loadWeddingProgram(coupleId,"myWeddingProgram",false);}
 
 async function loadClient(){const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,venue,venue_address,wedding_theme,theme_color,guestbook_token");if(error){say("appMsg","Ton espace n'a pas pu être chargé : "+error.message,"error");return;}if(!data.length){$("myCouple").textContent="Aucun mariage n'est associé à ce compte. Contacte Flem's Wedding.";return;}currentClientCouple=data[0];$("myCouple").textContent=currentClientCouple.couple_name+" · Date : "+(currentClientCouple.wedding_date||"à définir")+" · Heure : "+(currentClientCouple.wedding_time?currentClientCouple.wedding_time.slice(0,5):"à définir")+" · Lieu : "+(currentClientCouple.venue||"à définir")+(currentClientCouple.venue_address?" · Adresse : "+currentClientCouple.venue_address:"");applyTheme(currentClientCouple.theme_color);renderCeremonyThemePicker("clientCeremonyThemePicker",currentClientCouple.id,currentClientCouple.wedding_theme,currentClientCouple.theme_color,"client");await Promise.all([loadMyWeddingProgram(currentClientCouple.id),loadMyGuests(),loadMyBudget(),loadMyEvents(),loadDrinkOptions(currentClientCouple.id,"myDrinkOptions",true),loadDesignPanel(currentClientCouple.id,"client")]);}
-async function loadMyGuests(){const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at").eq("couple_id",currentClientCouple.id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(currentClientCouple.id,data);renderGuests($("myGuests"),await attachDrinkOptions(data,currentClientCouple.id),true,true);await loadDrinkSummary(currentClientCouple.id,"myDrinkSummary");}
+async function loadMyGuests(){const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at").eq("couple_id",currentClientCouple.id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(currentClientCouple.id,data);renderGuestEntryStats("myGuestEntryStats",data);renderWeddingDayControl("clientWeddingDayControl",data,"client");renderIncidentPanel("clientIncidentPanel",[{id:currentClientCouple.id,name:currentClientCouple.couple_name||"Mon mariage"}]);renderGuests($("myGuests"),await attachDrinkOptions(data,currentClientCouple.id),true,true);await loadDrinkSummary(currentClientCouple.id,"myDrinkSummary");}
 async function addMyGuest(){const full_name=$("myGuestName").value.trim();if(!full_name){say("appMsg","Saisis le nom de l'invité.","error");return;}const {error}=await sb.from("guests").insert({couple_id:currentClientCouple.id,full_name,phone:$("myGuestPhone").value.trim()||null,rsvp:$("myGuestRsvp").value,table_number:$("myGuestTable").value.trim()||null});if(error){say("appMsg","Ajout impossible : "+error.message,"error");return;}$("myGuestName").value="";$("myGuestPhone").value="";$("myGuestTable").value="";await loadMyGuests();}
 async function loadMyBudget(){const z=$("myBudget");z.innerHTML="";const {data:b,error}=await sb.from("budgets").select("*").eq("couple_id",currentClientCouple.id).maybeSingle();if(error){z.textContent=error.message;return;}if(!b){z.textContent="Le budget n'a pas encore été communiqué.";return;}const {data:x,error:ee}=await sb.from("expenses").select("amount").eq("budget_id",b.id);if(ee){z.textContent=ee.message;return;}const total=x.reduce((s,a)=>s+Number(a.amount),0);z.textContent="Budget : "+cash(b.planned_amount,b.currency)+" · Dépenses : "+cash(total,b.currency)+" · Solde : "+cash(Number(b.planned_amount)-total,b.currency);}
 async function renderMyMeetingInvitations(hostId){
@@ -1936,11 +2085,14 @@ async function answerMeeting(participantId,response,status,actions){
 }
 async function loadMyEvents(){await renderMyMeetingInvitations("myEvents");}
 async function loadEmployee(){await loadEmployeeOwnEvents();await renderMyMeetingInvitations("employeeMeetings");const {data,error}=await sb.from("tasks").select("id,title,due_date,is_done,couple_id").eq("assigned_to",user.id).order("due_date");if(error){say("appMsg","Mode hors connexion : les tâches ne peuvent pas être actualisées. Les informations déjà mémorisées restent disponibles.","error");try{const saved=JSON.parse(localStorage.getItem("flems_employee_wedding_info_"+user.id)||"null");if(saved)renderEmployeeWeddingInfo(saved);}catch{}return;}const ids=[...new Set(data.map(t=>t.couple_id))];let names={};if(ids.length){const {data:c}=await sb.from("couples").select("id,couple_name").in("id",ids);(c||[]).forEach(x=>names[x.id]=x.couple_name);}
+ renderIncidentPanel("employeeIncidentPanel",ids.map(id=>({id,name:names[id]||"Mariage"})));
  const {data:guestRows,error:guestError}=await sb.rpc("get_employee_assigned_guests");
  if(!guestError&&Array.isArray(guestRows)){
+  renderGuestEntryStats("employeeGuestEntryStats",guestRows.map(g=>({checked_in_at:g.checkedInAt||null,rsvp:g.rsvp})));
+  renderWeddingDayControl("employeeWeddingDayControl",guestRows,"employee");
   const byCouple={};guestRows.forEach(g=>{if(!byCouple[g.coupleId])byCouple[g.coupleId]=[];byCouple[g.coupleId].push({token:g.token,name:g.name,rsvp:g.rsvp,tableNumber:g.tableNumber,checkedInAt:g.checkedInAt||null,coupleId:g.coupleId,coupleName:g.coupleName});});
   Object.entries(byCouple).forEach(([id,guests])=>{try{localStorage.setItem("flems_qr_guests_"+id,JSON.stringify({savedAt:new Date().toISOString(),guests}));}catch(e){console.warn("Cache invités employé indisponible",e);}});
- }else if(guestError){say("appMsg","Liste des invités non disponible pour le contrôle QR : "+guestError.message,"error");}
+ }else if(guestError){renderGuestEntryStats("employeeGuestEntryStats",[]);renderWeddingDayControl("employeeWeddingDayControl",[],"employee");say("appMsg","Liste des invités non disponible pour le contrôle QR : "+guestError.message,"error");}
  const {data:weddingInfo,error:infoError}=await sb.rpc("get_employee_assigned_wedding_info");
  let infoItems=Array.isArray(weddingInfo)?weddingInfo:null;
  if(infoError||!infoItems){try{infoItems=JSON.parse(localStorage.getItem("flems_employee_wedding_info_"+user.id)||"null");}catch{}}
