@@ -2556,23 +2556,16 @@ async function renderIncidentPanel(targetId,eventOptions){
  });
  await load();
 }
-async function downloadGuestPass(g,clientMode=false){
- if(!window.QRCode){say("appMsg","Le générateur QR est indisponible. Recharge l’application avec Internet.","error");return;}
+function downloadGuestPass(g,clientMode=false,qrHost=null){
  if(!g?.invitation_token){say("appMsg","Le code d’invitation de cet invité est introuvable. Actualise la liste des invités.","error");return;}
- const couple=clientMode?currentClientCouple:couples.find(c=>c.id===$("gCouple")?.value);
- const inviteUrl=location.origin+location.pathname+"?invitation="+encodeURIComponent(g.invitation_token);
+ const qrCanvas=qrHost?.querySelector("canvas");
+ const qrImage=qrHost?.querySelector("img");
+ let qrData=null;
  try{
-  const temp=document.createElement("div");
-  new QRCode(temp,{text:inviteUrl,width:320,height:320,colorDark:"#17130d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
-  let qrCanvas=null,qrImage=null;
-  for(let attempt=0;attempt<40;attempt++){
-   qrCanvas=temp.querySelector("canvas");qrImage=temp.querySelector("img");
-   if(qrCanvas||qrImage?.complete&&qrImage.naturalWidth>0)break;
-   await new Promise(resolve=>setTimeout(resolve,100));
-  }
-  if(!qrCanvas&&!qrImage?.naturalWidth)throw new Error("Le QR code n’a pas pu être généré.");
-  if(qrImage&&!qrImage.complete)await new Promise((resolve,reject)=>{qrImage.onload=resolve;qrImage.onerror=()=>reject(new Error("L’image QR ne s’est pas chargée."));});
-  if(qrImage&&!qrImage.naturalWidth&&qrImage.decode)await qrImage.decode();
+  if(qrCanvas)qrData=qrCanvas.toDataURL("image/png");
+  else if(qrImage?.src?.startsWith("data:"))qrData=qrImage.src;
+  if(!qrData)throw new Error("Le QR code de cette fiche n’est pas encore prêt. Actualise la liste des invités.");
+  const couple=clientMode?currentClientCouple:couples.find(c=>c.id===$("gCouple")?.value);
   const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=720;
   const ctx=canvas.getContext("2d");
   if(!ctx)throw new Error("Impossible de préparer le pass sur cet appareil.");
@@ -2594,17 +2587,19 @@ async function downloadGuestPass(g,clientMode=false){
   ctx.fillStyle="#d8bb7d";ctx.font="18px Arial";ctx.fillText("N° INVITATION : "+String(g.invitation_token).slice(0,8).toUpperCase(),76,585);
   ctx.fillStyle="#f3e7cf";ctx.font="16px Arial";ctx.fillText("Présentez ce QR code à l’équipe d’accueil le jour J.",76,635);
   ctx.fillStyle="#ffffff";ctx.fillRect(780,175,340,340);
-  ctx.drawImage(qrCanvas||qrImage,800,195,300,300);
-  ctx.textAlign="center";ctx.fillStyle="#d8bb7d";ctx.font="bold 22px Arial";ctx.fillText("PRÉSENTEZ CE PASS À L’ENTRÉE",950,565);
-  const dataUrl=canvas.toDataURL("image/png");
-  if(!dataUrl||!dataUrl.startsWith("data:image/png"))throw new Error("La création de l’image PNG a échoué.");
-  const link=document.createElement("a");link.href=dataUrl;link.download="Pass-Flems-"+safeFilePart(guestName)+".png";link.style.display="none";
-  document.body.appendChild(link);link.click();link.remove();
-  say("appMsg","Le pass personnel de "+guestName+" a été téléchargé.");
- }catch(error){
-  console.error("Téléchargement du pass invité :",error);
-  say("appMsg","Téléchargement impossible : "+(error?.message||"réessaie après avoir actualisé la liste des invités."),"error");
- }
+  const qrImg=new Image();qrImg.onload=()=>{
+   try{
+    ctx.drawImage(qrImg,800,195,300,300);
+    ctx.textAlign="center";ctx.fillStyle="#d8bb7d";ctx.font="bold 22px Arial";ctx.fillText("PRÉSENTEZ CE PASS À L’ENTRÉE",950,565);
+    const dataUrl=canvas.toDataURL("image/png");
+    const link=document.createElement("a");link.href=dataUrl;link.download="Pass-Flems-"+safeFilePart(guestName)+".png";link.style.display="none";
+    document.body.appendChild(link);link.click();link.remove();
+    say("appMsg","Pass personnel préparé pour "+guestName+". Si le téléchargement ne démarre pas, ouvre le QR de la fiche et enregistre l’image.");
+   }catch(error){console.error("Pass invité:",error);say("appMsg","Téléchargement impossible : "+(error?.message||"erreur de création du pass."),"error");}
+  };
+  qrImg.onerror=()=>say("appMsg","Impossible de lire le QR code de la fiche. Actualise la liste des invités.","error");
+  qrImg.src=qrData;
+ }catch(error){console.error("Téléchargement du pass invité :",error);say("appMsg","Téléchargement impossible : "+(error?.message||"vérifie le QR code de la fiche."),"error");}
 }
 function renderGuests(z,data,canManage,clientMode=false){
  z.innerHTML="";
@@ -2619,7 +2614,7 @@ function renderGuests(z,data,canManage,clientMode=false){
    const inviteLink=document.createElement("a");inviteLink.href=inviteUrl;inviteLink.textContent="Ouvrir l’invitation";inviteLink.target="_blank";inviteLink.rel="noopener";
    const copy=actionButton("Copier le lien","secondary",async()=>{try{await navigator.clipboard.writeText(inviteUrl);say("appMsg","Lien d’invitation copié pour "+g.full_name+".");}catch{say("appMsg","Copie impossible sur cet appareil. Ouvre le lien puis copie-le depuis la barre d’adresse.","error");}});
    const whatsapp=actionButton("Envoyer par WhatsApp","",()=>sendGuestInvitationWhatsApp(g));
-   const pass=actionButton("Télécharger le pass","secondary",()=>downloadGuestPass(g,clientMode));
+   const pass=actionButton("Télécharger le pass","secondary",()=>downloadGuestPass(g,clientMode,qr));
    const qr=document.createElement("div");qr.style.cssText="width:128px;min-height:128px;background:white;padding:8px;margin-top:8px";
    inviteBox.append(inviteLabel,inviteLink,document.createElement("br"),copy,whatsapp,pass,qr);d.appendChild(inviteBox);
    if(window.QRCode)new QRCode(qr,{text:inviteUrl,width:112,height:112});
