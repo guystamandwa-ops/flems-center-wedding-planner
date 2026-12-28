@@ -3444,6 +3444,7 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
  }
  function dashboard(){
    root.classList.remove('fw-events-view','fw-dossier-view');
+   nav.style.display='none';
    Array.from(root.querySelectorAll('.hidden[data-fw-view-hidden]')).forEach(el=>{el.classList.remove('hidden');delete el.dataset.fwViewHidden;});
    Array.from(root.querySelectorAll('[data-fw-view-hidden="1"]')).forEach(el=>{el.classList.remove('hidden');delete el.dataset.fwViewHidden;});
    // Restore the normal administrator view without altering existing hidden states.
@@ -3455,6 +3456,7 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
  function showEvents(){
    root.classList.remove('fw-dossier-view');
    root.classList.add('fw-events-view');
+   nav.style.display='none';
    const targets=[eventPanel].filter(Boolean);
    // Preserve each element's original visibility before temporarily hiding it.
    function walk(parent){
