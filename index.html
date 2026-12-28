@@ -2558,13 +2558,24 @@ async function loadEmployeeGuests(){
  const filtered=enriched.filter(g=>(g.full_name+" "+(g.phone||"")+" "+(g.table_number||"")).toLocaleLowerCase("fr").includes(q));
  renderGuests(host,filtered,true,"employee");
 }
+async function findDuplicateGuest(coupleId,fullName){
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim();
+ const target=normalize(fullName);
+ const {data,error}=await sb.from("guests").select("id,full_name").eq("couple_id",coupleId);
+ if(error)return {guest:null,error};
+ const guest=(data||[]).find(item=>normalize(item.full_name)===target);
+ return {guest:guest||null,error:null};
+}
 async function addEmployeeGuest(){
  const couple_id=$("employeeGuestCouple").value,full_name=$("employeeGuestName").value.trim();
  if(!employeeAccessibleCouples.some(c=>c.id===couple_id)){say("employeeGuestMessage","Choisis un mariage auquel tu as accès.","error");return;}
  if(!full_name){say("employeeGuestMessage","Saisis le nom de l’invité.","error");return;}
+ const duplicate=await findDuplicateGuest(couple_id,full_name);
+ if(duplicate.error){say("employeeGuestMessage","Vérification impossible : "+duplicate.error.message+". Réessaie avant d’ajouter la personne.","error");return;}
+ if(duplicate.guest){say("employeeGuestMessage","Ce nom existe déjà dans la liste de ce mariage (« "+duplicate.guest.full_name+" »). N’ajoute pas une deuxième fiche : vérifie l’identité et ouvre la fiche existante.","error");return;}
  const {error}=await sb.from("guests").insert({couple_id,full_name,phone:$("employeeGuestPhone").value.trim()||null,rsvp:$("employeeGuestRsvp").value,table_number:$("employeeGuestTable").value.trim()||null});
  if(error){say("employeeGuestMessage","Ajout impossible : "+error.message,"error");return;}
- ["employeeGuestName","employeeGuestPhone","employeeGuestTable"].forEach(id=>$(id).value="");say("employeeGuestMessage","Invité enregistré dans ce mariage.");await loadEmployeeGuests();await loadEmployeeOwnEvents();
+ ["employeeGuestName","employeeGuestPhone","employeeGuestTable"].forEach(id=>$(id).value="");say("employeeGuestMessage","Invité ajouté après vérification dans ce mariage.");await loadEmployeeGuests();await loadEmployeeOwnEvents();
 }
 function sendGuestInvitationWhatsApp(g,context=false){
  const rawPhone=String(g.phone||"").trim();
@@ -2815,7 +2826,7 @@ function editGuest(g,clientMode=false){openEditor("Modifier un invité",[
   {key:"rsvp",label:"Réponse",value:g.rsvp||"En attente",options:[{value:"En attente",label:"En attente"},{value:"Présent",label:"Présent"},{value:"Absent",label:"Absent"}]}
 ],async v=>{const {error}=await sb.from("guests").update({full_name:v.full_name.trim(),phone:v.phone.trim()||null,rsvp:v.rsvp}).eq("id",g.id);if(error){say("appMsg","Modification de l'invité impossible : "+error.message,"error");return false;}say("appMsg","Invité modifié.");if(clientMode==="employee")await loadEmployeeGuests();else if(clientMode)await loadMyGuests();else await loadGuests();return true;});}
 async function deleteGuest(g,clientMode=false){if(!confirm("Supprimer l'invité « "+g.full_name+" » ?"))return;const {error}=await sb.from("guests").delete().eq("id",g.id);if(error){say("appMsg","Suppression de l'invité impossible : "+error.message,"error");return;}say("appMsg","Invité supprimé.");if(clientMode==="employee")await loadEmployeeGuests();else if(clientMode)await loadMyGuests();else await loadGuests();}
-async function addGuest(){const couple_id=$("gCouple").value,full_name=$("gName").value.trim();if(!couple_id||!full_name){say("appMsg","Choisis un couple et saisis le nom de l'invité.","error");return;}const {error}=await sb.from("guests").insert({couple_id,full_name,phone:$("gPhone").value.trim()||null,rsvp:$("gRsvp").value,table_number:$("gTable").value.trim()||null});if(error){say("appMsg","Ajout invité impossible : "+error.message,"error");return;}$("gName").value="";$("gPhone").value="";$("gTable").value="";say("appMsg","Invité enregistré.");await loadGuests();}
+async function addGuest(){const couple_id=$("gCouple").value,full_name=$("gName").value.trim();if(!couple_id||!full_name){say("appMsg","Choisis un couple et saisis le nom de l'invité.","error");return;}const duplicate=await findDuplicateGuest(couple_id,full_name);if(duplicate.error){say("appMsg","Vérification des doublons impossible : "+duplicate.error.message+". Réessaie avant l'ajout.","error");return;}if(duplicate.guest){say("appMsg","Ce nom existe déjà dans la liste de ce mariage (« "+duplicate.guest.full_name+" »). Vérifie l’identité et utilise la fiche existante au lieu de créer un doublon.","error");return;}const {error}=await sb.from("guests").insert({couple_id,full_name,phone:$("gPhone").value.trim()||null,rsvp:$("gRsvp").value,table_number:$("gTable").value.trim()||null});if(error){say("appMsg","Ajout invité impossible : "+error.message,"error");return;}$("gName").value="";$("gPhone").value="";$("gTable").value="";say("appMsg","Invité ajouté après vérification.");await loadGuests();}
 function beveragePhotoSource(name){
  const value=String(name||"").toLowerCase();
  if(/coca|cola|pepsi/.test(value))return "https://images.unsplash.com/photo-1606411324897-1cfa6b9336e7?auto=format&fit=crop&w=900&q=82";
