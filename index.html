@@ -452,6 +452,24 @@ footer{color:#bcae95}
 #owner .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#owner .stat{border:1px solid #dfcba8;border-radius:15px;padding:17px 8px;background:linear-gradient(150deg,#fffdf9,#f5ead7);box-shadow:0 3px 10px #49382d0d;font:13px Arial,sans-serif;color:#70563b}#owner .stat strong{font:600 29px Georgia,serif;color:#8a622d;margin-bottom:5px}#owner section{border-radius:16px}#owner #showMyMeetings,#owner #showOwnerEvents{border-radius:24px;padding:12px 19px;background:#805d32;color:#fff9ed}
 @media(max-width:560px){#owner .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#owner .row #showMyMeetings,#owner .row #showOwnerEvents{width:100%}}
 .beverage-admin-image{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:12px;border:1px solid var(--border);background:#f4ead9}.beverage-card{align-items:center}@media(max-width:560px){.beverage-admin-image{width:68px;height:68px;flex-basis:68px}}</style>
+<style id="flems-owner-couple-cards">
+#owner .owner-couple-card{padding:15px;margin:12px 0;border:1px solid #e4d4bf!important;border-radius:16px!important;background:linear-gradient(145deg,#fffdf9,#fbf5ec)!important;box-shadow:0 8px 22px #4b34200c!important}
+#owner .owner-couple-card-top{display:flex;align-items:center;gap:13px}
+#owner .owner-couple-cover{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;overflow:hidden;border-radius:13px;background:linear-gradient(135deg,#342431,#987344);color:#f4dcae;font-family:Georgia,serif;font-size:30px}
+#owner .owner-couple-cover img{width:100%;height:100%;object-fit:cover}
+#owner .owner-couple-identity{min-width:0}
+#owner .owner-couple-eyebrow{font-size:9px;letter-spacing:1.2px;color:#a77d43;font-weight:700}
+#owner .owner-couple-identity h3{margin:4px 0;font-family:Georgia,serif;color:#49343c;font-size:19px}
+#owner .owner-couple-date{margin:0;color:#8a683d}
+#owner .owner-couple-details{margin:12px 0;color:#75665e}
+#owner .owner-couple-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#owner .owner-couple-metric{padding:9px 6px;text-align:center;border:1px solid #eadfce;border-radius:10px;background:#fffaf3}
+#owner .owner-couple-metric strong{display:block;color:#986d38;font-size:19px}
+#owner .owner-couple-metric span{font-size:10px;color:#776a66}
+#owner .owner-couple-actions{display:flex;flex-wrap:wrap;gap:7px}
+#owner .owner-couple-actions button{flex:1 1 130px;min-height:38px}
+@media(max-width:480px){#owner .owner-couple-cover{width:64px;height:64px;flex-basis:64px}#owner .owner-couple-identity h3{font-size:17px}}
+</style>
 <style id="flems-owner-command-nav">
 #owner .owner-command-nav{margin:12px 0 20px;padding:18px;background:linear-gradient(135deg,#30202b,#513b3b 62%,#80613c);border:1px solid #b38b52;border-radius:18px;color:#fffaf1;box-shadow:0 12px 30px #35233320}
 #owner .owner-command-heading>span{font-size:10px;letter-spacing:2px;color:#e6c98f;font-weight:700}
@@ -2055,7 +2073,59 @@ function updateNextWedding(){
  tick();if(d.getTime()>Date.now())nextWeddingTimer=setInterval(tick,1000);
 }
 
-function renderCouples(){const z=$("couples");z.innerHTML="";if(!couples.length)listMessage("couples","Aucun couple enregistré.");couples.forEach(c=>{const d=document.createElement("div");d.className="item";d.id="couple-card-"+c.id;const b=document.createElement("strong");b.textContent=c.couple_name;d.appendChild(b);const p=document.createElement("p");p.className="small";p.textContent=[c.wedding_date?"Mariage : "+c.wedding_date:"",c.wedding_time?"Cérémonie : "+c.wedding_time.slice(0,5):"Heure à définir",c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:""].filter(Boolean).join(" · ");d.appendChild(p);const actions=document.createElement("div");actions.className="actions";const guestButton=actionButton("Mes invités","",()=>toggleEventGuests({couple_id:c.id},d,guestButton));guestButton.dataset.showLabel="Mes invités";actions.appendChild(guestButton);actions.appendChild(actionButton("Modifier","edit",()=>editCouple(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteCouple(c)));d.appendChild(actions);z.appendChild(d);});$("nCouples").textContent=couples.length;}
+function renderCouples(){
+ const host=$("couples");host.replaceChildren();
+ if(!couples.length){listMessage("couples","Aucun couple enregistré.");$("nCouples").textContent="0";return;}
+ const cards=new Map();
+ couples.forEach(c=>{
+  const card=document.createElement("article");card.className="item owner-couple-card";card.id="couple-card-"+c.id;
+  const top=document.createElement("div");top.className="owner-couple-card-top";
+  const photo=document.createElement("div");photo.className="owner-couple-cover";photo.textContent="F";photo.setAttribute("aria-label","Photo du couple non disponible");
+  const identity=document.createElement("div");identity.className="owner-couple-identity";
+  const eyebrow=document.createElement("div");eyebrow.className="owner-couple-eyebrow";eyebrow.textContent="FLEM’S WEDDING · DOSSIER DU COUPLE";
+  const title=document.createElement("h3");title.textContent=c.couple_name||"Couple";
+  const date=document.createElement("p");date.className="small owner-couple-date";
+  if(c.wedding_date){
+   const wedding=new Date(String(c.wedding_date).slice(0,10)+"T12:00:00+01:00");
+   const today=new Date();today.setHours(0,0,0,0);const target=new Date(wedding);target.setHours(0,0,0,0);
+   const days=Math.ceil((target-today)/86400000);
+   date.textContent=(days>0?"Dans "+days+" jour(s)":days===0?"C’est le grand jour !":"Célébration passée")+" · "+new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Kinshasa"}).format(wedding);
+  }else date.textContent="Date de célébration à définir";
+  identity.append(eyebrow,title,date);top.append(photo,identity);card.appendChild(top);
+  const details=document.createElement("p");details.className="small owner-couple-details";
+  details.textContent=[c.wedding_time?"Cérémonie à "+String(c.wedding_time).slice(0,5):"",c.venue||"",c.wedding_theme||"",c.phone||""].filter(Boolean).join(" · ")||"Complète les informations de cette célébration.";
+  card.appendChild(details);
+  const metrics=document.createElement("div");metrics.className="owner-couple-metrics";
+  const guestMetric=document.createElement("div");guestMetric.className="owner-couple-metric";guestMetric.innerHTML="<strong>—</strong><span>Invités</span>";
+  const arrivedMetric=document.createElement("div");arrivedMetric.className="owner-couple-metric";arrivedMetric.innerHTML="<strong>—</strong><span>Arrivées</span>";
+  const photoMetric=document.createElement("div");photoMetric.className="owner-couple-metric";photoMetric.innerHTML="<strong>—</strong><span>Photos</span>";
+  metrics.append(guestMetric,arrivedMetric,photoMetric);card.appendChild(metrics);
+  const actions=document.createElement("div");actions.className="actions owner-couple-actions";
+  actions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openOwnerWedding(c.id)));
+  const guestButton=actionButton("Mes invités","secondary",()=>toggleEventGuests({couple_id:c.id},card,guestButton));guestButton.dataset.showLabel="Mes invités";actions.appendChild(guestButton);
+  actions.appendChild(actionButton("Modifier","edit",()=>editCouple(c)));
+  actions.appendChild(actionButton("Supprimer","danger",()=>deleteCouple(c)));
+  card.appendChild(actions);host.appendChild(card);cards.set(c.id,{photo,guestMetric,arrivedMetric,photoMetric});
+ });
+ $("nCouples").textContent=couples.length;
+ Promise.all([
+  sb.from("guests").select("couple_id,checked_in_at").in("couple_id",couples.map(c=>c.id)),
+  sb.from("guestbook_photos").select("couple_id,public_url").in("couple_id",couples.map(c=>c.id))
+ ]).then(([guestResult,photoResult])=>{
+  if(guestResult.error)console.warn("Statistiques des invités indisponibles :",guestResult.error.message);
+  if(photoResult.error)console.warn("Photos des couples indisponibles :",photoResult.error.message);
+  const guestCounts=new Map(),photoCounts=new Map(),covers=new Map();
+  (guestResult.data||[]).forEach(g=>{const v=guestCounts.get(g.couple_id)||{total:0,arrived:0};v.total++;if(g.checked_in_at)v.arrived++;guestCounts.set(g.couple_id,v);});
+  (photoResult.data||[]).forEach(p=>{photoCounts.set(p.couple_id,(photoCounts.get(p.couple_id)||0)+1);if(p.public_url&&!covers.has(p.couple_id))covers.set(p.couple_id,p.public_url);});
+  cards.forEach((parts,id)=>{
+   const guests=guestCounts.get(id)||{total:0,arrived:0};
+   parts.guestMetric.querySelector("strong").textContent=guests.total;
+   parts.arrivedMetric.querySelector("strong").textContent=guests.arrived;
+   parts.photoMetric.querySelector("strong").textContent=photoCounts.get(id)||0;
+   const url=covers.get(id);if(url){const img=document.createElement("img");img.src=url;img.alt="Photo du couple";img.loading="lazy";img.onerror=()=>{img.remove();};parts.photo.replaceChildren(img);parts.photo.setAttribute("aria-label","Photo du couple");}
+  });
+ }).catch(error=>console.warn("Chargement des aperçus des dossiers impossible :",error));
+}
 function editCouple(c){openEditor("Modifier le couple",[
   {key:"couple_name",label:"Nom du couple",value:c.couple_name,required:true},
   {key:"wedding_date",label:"Date du mariage",type:"date",value:c.wedding_date||""},
