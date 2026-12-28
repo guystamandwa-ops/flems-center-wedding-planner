@@ -1862,8 +1862,9 @@ async function openOwnerWedding(coupleId,editMode=false){
   loadDrinkOptions(coupleId,"drinkOptions",false),
   loadDesignPanel(coupleId,"owner")
  ]);
- say("appMsg",(editMode?"Mode modification complet ouvert pour ":"Dossier complet ouvert pour ")+couple.couple_name+". Toutes les rubriques du mariage sont accessibles ci-dessous. Utilise « Modifier » dans chaque fiche pour changer les informations, et les formulaires pour ajouter des éléments.");
- $("couples")?.closest("section")?.scrollIntoView({behavior:"smooth",block:"start"});
+ showOwnerWeddingWorkspace(couple);
+ say("appMsg",(editMode?"Mode modification complet ouvert pour ":"Dossier complet ouvert pour ")+couple.couple_name+".");
+ $("ownerWeddingWorkspace")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function fillCoupleMenus(){["gCouple","bCouple","drinkCouple","tCouple","designCouple","accessClientCouple","programCouple"].forEach(id=>{const s=$(id),old=s.value;s.innerHTML="";opt(s,"","Choisir un couple");couples.forEach(c=>opt(s,c.id,c.couple_name));if(couples.some(c=>c.id===old))s.value=old;});}
@@ -3473,5 +3474,71 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
  document.getElementById('ownerWeddingOpenFile')?.addEventListener('click',()=>setTimeout(showDossier,900));
  document.getElementById('ownerWeddingEdit')?.addEventListener('click',()=>setTimeout(showDossier,900));
  document.getElementById('nextWeddingOpen')?.addEventListener('click',()=>setTimeout(showDossier,900));
+})();
+
+/* Flem's Wedding — vues dédiées Mes événements / dossier complet */
+(function(){
+ const sectionIds=["ownerGuestsSection","ownerBudgetSection","ownerDrinksSection","ownerDesignSection","ownerAccessManagement","ownerClientRequestsSection","ownerTaskManagement","ownerProtocolMissionPanel","ownerProgramSection"];
+ let placeholders={};
+ function ensureWorkspace(){
+  let ws=document.getElementById("ownerWeddingWorkspace");
+  if(ws)return ws;
+  ws=document.createElement("section");ws.id="ownerWeddingWorkspace";ws.className="hidden";
+  ws.innerHTML='<div class="fw-workspace-top"><div><div class="fw-eyebrow">FLEM’S WEDDING · DOSSIER PRIVÉ</div><h2 id="fwWorkspaceTitle">Dossier du mariage</h2><p id="fwWorkspaceMeta" class="small"></p></div><div class="fw-workspace-actions"><button type="button" class="secondary" id="fwBackEvents">← Retour à mes événements</button><button type="button" id="fwBackDashboard">Tableau administrateur</button></div></div><div class="fw-workspace-sections" id="fwWorkspaceSections"></div>';
+  const panel=document.getElementById("ownerEventsPanel");
+  panel?.after(ws);
+  ws.querySelector("#fwBackEvents").addEventListener("click",showEventsView);
+  ws.querySelector("#fwBackDashboard").addEventListener("click",showDashboardView);
+  return ws;
+ }
+ function moveSectionsIntoWorkspace(){
+  const target=ensureWorkspace().querySelector("#fwWorkspaceSections");
+  sectionIds.forEach(id=>{
+   const el=document.getElementById(id);if(!el)return;
+   if(!placeholders[id]){const marker=document.createComment("Flem's Wedding original position: "+id);el.before(marker);placeholders[id]=marker;}
+   target.appendChild(el);
+  });
+ }
+ function restoreSections(){
+  sectionIds.forEach(id=>{
+   const marker=placeholders[id],el=document.getElementById(id);
+   if(marker&&el){marker.before(el);marker.remove();delete placeholders[id];}
+  });
+ }
+ window.showOwnerWeddingWorkspace=function(couple){
+  const owner=document.getElementById("owner"),panel=document.getElementById("ownerEventsPanel"),ws=ensureWorkspace();
+  moveSectionsIntoWorkspace();
+  owner.classList.remove("fw-events-view");owner.classList.add("fw-dossier-view");
+  panel.classList.add("hidden");ws.classList.remove("hidden");
+  document.getElementById("fwWorkspaceTitle").textContent=couple.couple_name||"Dossier du mariage";
+  const meta=[couple.wedding_date||couple.event_date,couple.venue_name||couple.venue,couple.wedding_theme||couple.theme].filter(Boolean);
+  document.getElementById("fwWorkspaceMeta").textContent=meta.join(" · ")||"Espace de gestion de ce mariage";
+ };
+ window.showEventsView=function(){
+  const owner=document.getElementById("owner");
+  restoreSections();
+  owner.classList.remove("fw-dossier-view");owner.classList.add("fw-events-view");
+  document.getElementById("ownerWeddingWorkspace")?.classList.add("hidden");
+  document.getElementById("ownerEventsPanel")?.classList.remove("hidden");
+  document.getElementById("ownerEventsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+ };
+ window.showDashboardView=function(){
+  const owner=document.getElementById("owner");
+  restoreSections();
+  owner.classList.remove("fw-events-view","fw-dossier-view");
+  document.getElementById("ownerEventsPanel")?.classList.add("hidden");
+  document.getElementById("ownerWeddingWorkspace")?.classList.add("hidden");
+  owner.scrollIntoView({behavior:"smooth",block:"start"});
+ };
+ document.addEventListener("DOMContentLoaded",function(){
+  const owner=document.getElementById("owner");
+  document.getElementById("showOwnerEvents")?.addEventListener("click",function(){showEventsView();});
+  document.getElementById("hideOwnerEvents")?.addEventListener("click",function(){showDashboardView();});
+  if(owner){
+   const style=document.createElement("style");
+   style.textContent='#owner.fw-events-view> :not(#ownerEventsPanel):not(#ownerWeddingWorkspace){display:none!important}#owner.fw-dossier-view> :not(#ownerWeddingWorkspace){display:none!important}#owner #ownerEventsPanel #ownerWeddingFocus{background:linear-gradient(145deg,#211a12,#100e0c)!important;border:1px solid #c6a15b!important;color:#f4ead8}#owner #ownerWeddingWorkspace{margin:18px 0;padding:clamp(14px,3vw,26px);border:1px solid #9b7945;border-radius:20px;background:linear-gradient(145deg,#17130f,#211a12);box-shadow:0 15px 42px #0007;color:#f4ead8}#owner .fw-workspace-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #705a39;margin-bottom:18px}#owner .fw-eyebrow{font-size:10px;letter-spacing:2px;color:#d5b879;font-weight:700}#owner #fwWorkspaceTitle{font-family:Georgia,serif;color:#f5dfb3;margin:7px 0}#owner .fw-workspace-actions{display:flex;gap:8px;flex-wrap:wrap}#owner #fwWorkspaceSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#owner #fwWorkspaceSections>section{min-width:0;margin:0;border:1px solid #705a39;background:#211b15}#owner #fwWorkspaceSections>#ownerGuestsSection,#owner #fwWorkspaceSections>#ownerDesignSection,#owner #fwWorkspaceSections>#ownerAccessManagement,#owner #fwWorkspaceSections>#ownerClientRequestsSection,#owner #fwWorkspaceSections>#ownerProtocolMissionPanel,#owner #fwWorkspaceSections>#ownerProgramSection{grid-column:1/-1}@media(max-width:720px){#owner #fwWorkspaceSections{grid-template-columns:1fr}#owner #fwWorkspaceSections>section{grid-column:1!important}#owner .fw-workspace-actions button{flex:1 1 100%}}';
+   document.head.appendChild(style);
+  }
+ });
 })();
 </script></body></html>
