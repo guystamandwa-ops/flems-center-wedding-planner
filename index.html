@@ -1203,7 +1203,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <section id="employeeWeddingDossierSection" class="hidden"><div class="row"><h2 id="employeeDossierTitle">Dossier complet</h2><button type="button" class="secondary" id="employeeDossierBack">← Retour à mes événements</button></div><div id="employeeWeddingDossier"></div></section>
 <section id="employeeMeetingsSection"><h2>Mes rendez-vous</h2><div id="employeeMeetings"></div></section><section id="employeeTasksSection"><h2>Gestion des tâches</h2><div id="myTasks"></div></section><section id="employeeProtocolMissionsSection" class="item employee-protocol-missions"><h2>Mes missions du protocole</h2><p class="small">Voici les responsabilités qui te sont confiées pour le jour J.</p><div id="employeeProtocolMissions"><p class="small">Chargement…</p></div></section><section id="employeeClientRequestsSection" class="item"><h2>Demandes des mariés</h2><p class="small">Consulte les demandes des clients de tes dossiers et réponds-leur.</p><div id="employeeClientRequests"></div></section>
 <section id="employeeAssignedSection"><h2>Dossiers des mariages qui me sont confiés</h2><div id="employeeWeddingInfo"></div></section>
-<section id="employeeGuestControlSection" class="item"><h2>Suivi des invités de mes mariages</h2><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><p class="small">Les chiffres regroupent uniquement les invités des mariages qui te sont confiés.</p><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div></section><section class="item"><h2>Contrôle des invitations · Équipe du protocole</h2><p class="small">Si tu es affecté à ce mariage par une mission du protocole, charge les invités avec Internet puis scanne leur QR code personnel. Tu ne peux contrôler que les mariages qui te sont confiés.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
+<section id="employeeGuestControlSection" class="item"><h2>Suivi des invités de mes mariages</h2><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><p class="small">Les chiffres regroupent uniquement les invités des mariages qui te sont confiés.</p><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div></section><section id="employeeGuestManagementSection" class="item"><h2>Accueil & gestion des invités</h2><p class="small">Même présentation que l’administration : ajoute, recherche, modifie et suis les invités des événements qui te sont confiés ou que tu as créés.</p><label for="employeeGuestCouple">Choisir un mariage</label><select id="employeeGuestCouple"><option value="">Chargement des événements…</option></select><div class="grid"><div><label for="employeeGuestName">Nom de l’invité</label><input id="employeeGuestName" placeholder="Nom et prénom"></div><div><label for="employeeGuestPhone">Téléphone</label><input id="employeeGuestPhone" type="tel" placeholder="+243…"></div><div><label for="employeeGuestRsvp">Réponse</label><select id="employeeGuestRsvp"><option>En attente</option><option>Présent</option><option>Absent</option></select></div><div><label for="employeeGuestTable">Numéro de table</label><input id="employeeGuestTable" placeholder="Ex. Table 4"></div></div><div class="actions"><button type="button" id="employeeAddGuest">Ajouter l’invité</button><button type="button" class="secondary" id="employeeExportGuestPdf">Télécharger la liste PDF</button><button type="button" class="secondary" id="employeeExportDrinksPdf">Récapitulatif boissons PDF</button><button type="button" class="secondary" id="employeeRefreshGuests">Actualiser</button></div><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div><label for="employeeGuestSearch">Rechercher un invité</label><input id="employeeGuestSearch" type="search" placeholder="Nom, téléphone ou table…"><div id="employeeGuests"></div><div id="employeeGuestMessage" class="message" aria-live="polite"></div></section><section class="item"><h2>Contrôle des invitations · Équipe du protocole</h2><p class="small">Si tu es affecté à ce mariage par une mission du protocole, charge les invités avec Internet puis scanne leur QR code personnel. Tu ne peux contrôler que les mariages qui te sont confiés.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
 </div>
 <div id="ceremonyThemeShowcase" class="ceremony-theme-showcase" hidden role="dialog" aria-modal="true" aria-labelledby="ceremonyShowcaseTitle"><button type="button" class="ceremony-showcase-close" id="closeCeremonyShowcase" aria-label="Fermer">×</button><div class="ceremony-showcase-card"><div class="ceremony-showcase-kicker">FLEM’S WEDDING · AMBIANCE DE LA CÉRÉMONIE</div><div id="ceremonyShowcaseScene" class="ceremony-showcase-scene"><span id="ceremonyShowcaseIcon" class="ceremony-showcase-icon"></span><span class="ceremony-showcase-spark">✦</span></div><h2 id="ceremonyShowcaseTitle"></h2><p id="ceremonyShowcaseDescription"></p><div class="ceremony-showcase-color"><span id="ceremonyShowcaseColorDot"></span><span id="ceremonyShowcaseColorName"></span></div></div></div>
 <div id="publicGuestbookView" class="hidden">
@@ -1424,6 +1424,7 @@ async function syncPendingQrCheckins(){
  savePendingQrCheckins(remaining);
 }
 let qrScanProcessing=false;
+let employeeAccessibleCouples=[];
 function appendQrCouplePhoto(targetId,match){if(!match?.couplePhotoUrl)return;const host=$(targetId);const img=document.createElement("img");img.src=match.couplePhotoUrl;img.alt="Photo des mariés";img.loading="lazy";img.style.cssText="display:block;width:100%;max-width:220px;max-height:180px;object-fit:cover;border-radius:10px;margin:10px auto";host.appendChild(img);}
 async function startQrScanner(videoId,resultId){
  if(!window.QrScanner){say(resultId,"Le scanner QR n’a pas pu se charger. Recharge l’application avec Internet.","error");return;}
@@ -1679,9 +1680,9 @@ function buildReportPdf({filename,title,couple,metaLines=[],sections=[]}){
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 async function getPdfExportData(clientMode=false){
- const coupleId=clientMode?currentClientCouple?.id:$("gCouple").value;
+ const coupleId=clientMode==="employee"?$("employeeGuestCouple")?.value:clientMode?currentClientCouple?.id:$("gCouple").value;
  if(!coupleId)throw new Error("Choisis d'abord un couple dans la liste des invités.");
- const couple=clientMode?currentClientCouple:couples.find(item=>item.id===coupleId);
+ const couple=clientMode==="employee"?employeeAccessibleCouples.find(item=>item.id===coupleId):clientMode?currentClientCouple:couples.find(item=>item.id===coupleId);
  if(!couple)throw new Error("Le couple sélectionné est introuvable. Actualise la page et réessaie.");
  const [{data:guests,error:guestError},{data:options,error:optionsError}]=await Promise.all([
   sb.from("guests").select("full_name,phone,rsvp,beverage_option_id").eq("couple_id",coupleId).order("created_at"),
@@ -1703,7 +1704,7 @@ async function exportGuestListPdf(clientMode=false){
    metaLines:["Nombre total d'invités : "+guests.length,"La colonne Boisson choisie indique le choix enregistré pour chaque invité."],
    sections:[{heading:"Liste des invités",columns:[{title:"Nom de l'invité",width:190},{title:"Téléphone",width:110},{title:"Réponse",width:85},{title:"Boisson choisie",width:130}],rows,emptyText:"Aucun invité n'est encore enregistré pour ce mariage."}]
   });
-  say("appMsg","La liste des invités a été téléchargée en PDF.");
+  say(clientMode==="employee"?"employeeGuestMessage":"appMsg","La liste des invités a été téléchargée en PDF.");
  }catch(error){say("appMsg",error.message||"Le téléchargement du PDF a échoué.","error");}
 }
 async function exportDrinkSummaryPdf(clientMode=false){
@@ -1723,7 +1724,7 @@ async function exportDrinkSummaryPdf(clientMode=false){
     {heading:"Détail des choix par invité",columns:[{title:"Nom de l'invité",width:205},{title:"Réponse",width:105},{title:"Boisson choisie",width:205}],rows:detailRows,emptyText:"Aucun invité n'est encore enregistré pour ce mariage."}
    ]
   });
-  say("appMsg","Le récapitulatif des boissons a été téléchargé en PDF.");
+  say(clientMode==="employee"?"employeeGuestMessage":"appMsg","Le récapitulatif des boissons a été téléchargé en PDF.");
  }catch(error){say("appMsg",error.message||"Le téléchargement du PDF a échoué.","error");}
 }
 function listMessage(target,text){$(target).innerHTML="";const p=document.createElement("p");p.className="empty";p.textContent=text;$(target).appendChild(p);}
@@ -2148,6 +2149,7 @@ async function loadEmployeeOwnEvents(){
  if(assignedIds.length){const result=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme,created_at").in("id",assignedIds);assigned=result.data||[];}
  const byId=new Map();[...own,...assigned].forEach(c=>byId.set(c.id,c));
  const data=[...byId.values()].sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ employeeAccessibleCouples=data;populateEmployeeGuestCouples();
  host.innerHTML="";
  const eventCount=$("employeeEventCount");
  if(hostError){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger tes événements : "+hostError.message;return;}
@@ -2458,6 +2460,33 @@ async function loadDrinkSummary(coupleId,targetId){
  });
 }
 async function loadGuests(){const id=$("gCouple").value,z=$("guests");z.innerHTML="";if(!id){renderIncidentPanel("ownerIncidentPanel",[]);listMessage("guests","Choisis un couple pour voir ses invités.");listMessage("drinkSummary","Choisis un couple pour afficher le récapitulatif.");$("nGuests").textContent="0";return;}const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at,checked_in_method,checked_in_by,checked_in_by_name").eq("couple_id",id).order("created_at");if(error){say("appMsg","Invités : "+error.message,"error");return;}cacheGuestsForOffline(id,data);$("nGuests").textContent=data.length;renderGuestEntryStats("guestEntryStats",data);renderWeddingDayControl("ownerWeddingDayControl",data,"owner");renderIncidentPanel("ownerIncidentPanel",[{id,name:couples.find(c=>c.id===id)?.couple_name||"Mariage"}]);renderGuests(z,await attachDrinkOptions(data,id),true);await loadDrinkSummary(id,"drinkSummary");}
+
+function populateEmployeeGuestCouples(){
+ const select=$("employeeGuestCouple");if(!select)return;const previous=select.value;select.innerHTML="";opt(select,"","Choisir un mariage");employeeAccessibleCouples.forEach(c=>opt(select,c.id,c.couple_name||"Mariage"));if(employeeAccessibleCouples.some(c=>c.id===previous))select.value=previous;else if(employeeAccessibleCouples.length===1)select.value=employeeAccessibleCouples[0].id;
+ if(select.value)loadEmployeeGuests();
+}
+async function loadEmployeeGuests(){
+ const id=$("employeeGuestCouple")?.value,host=$("employeeGuests");if(!host)return;
+ if(!id){host.innerHTML='<p class="empty">Choisis un mariage pour afficher ses invités.</p>';return;}
+ if(!employeeAccessibleCouples.some(c=>c.id===id)){say("employeeGuestMessage","Accès refusé : ce mariage ne fait pas partie de tes dossiers.","error");return;}
+ host.textContent="Chargement des invités…";
+ const {data,error}=await sb.from("guests").select("id,full_name,phone,rsvp,beverage_option_id,invitation_token,table_number,checked_in_at,checked_in_method,checked_in_by,checked_in_by_name").eq("couple_id",id).order("created_at");
+ if(error){say("employeeGuestMessage","Impossible de charger les invités : "+error.message,"error");return;}
+ cacheGuestsForOffline(id,data||[]);renderGuestEntryStats("employeeGuestEntryStats",data||[]);
+ renderWeddingDayControl("employeeWeddingDayControl",data||[],"employee");
+ renderIncidentPanel("employeeIncidentPanel",[{id,name:employeeAccessibleCouples.find(c=>c.id===id)?.couple_name||"Mariage"}]);
+ const enriched=await attachDrinkOptions(data||[],id);const q=($("employeeGuestSearch")?.value||"").trim().toLocaleLowerCase("fr");
+ const filtered=enriched.filter(g=>(g.full_name+" "+(g.phone||"")+" "+(g.table_number||"")).toLocaleLowerCase("fr").includes(q));
+ renderGuests(host,filtered,true,"employee");
+}
+async function addEmployeeGuest(){
+ const couple_id=$("employeeGuestCouple").value,full_name=$("employeeGuestName").value.trim();
+ if(!employeeAccessibleCouples.some(c=>c.id===couple_id)){say("employeeGuestMessage","Choisis un mariage auquel tu as accès.","error");return;}
+ if(!full_name){say("employeeGuestMessage","Saisis le nom de l’invité.","error");return;}
+ const {error}=await sb.from("guests").insert({couple_id,full_name,phone:$("employeeGuestPhone").value.trim()||null,rsvp:$("employeeGuestRsvp").value,table_number:$("employeeGuestTable").value.trim()||null});
+ if(error){say("employeeGuestMessage","Ajout impossible : "+error.message,"error");return;}
+ ["employeeGuestName","employeeGuestPhone","employeeGuestTable"].forEach(id=>$(id).value="");say("employeeGuestMessage","Invité enregistré dans ce mariage.");await loadEmployeeGuests();await loadEmployeeOwnEvents();
+}
 function sendGuestInvitationWhatsApp(g){
  const rawPhone=String(g.phone||"").trim();
  let phone=rawPhone.replace(/\D/g,"");
@@ -2685,7 +2714,7 @@ function renderGuests(z,data,canManage,clientMode=false){
      const result=Array.isArray(data)?data[0]:data;
      if(error||!result?.ok){say("appMsg","Enregistrement du choix impossible : "+(error?.message||result?.message||"Vérifie la connexion à Supabase."),"error");}
      else{say("appMsg","Choix de boisson enregistré pour "+g.full_name+".");}
-     if(clientMode)await loadMyGuests();else await loadGuests();
+     if(clientMode==="employee")await loadEmployeeGuests();else if(clientMode)await loadMyGuests();else await loadGuests();
     });
     const text=document.createElement("span");text.textContent=option.name;label.append(checkbox,text);optionsHost.appendChild(label);
    });
@@ -2705,8 +2734,8 @@ function editGuest(g,clientMode=false){openEditor("Modifier un invité",[
   {key:"full_name",label:"Nom de l'invité",value:g.full_name,required:true},
   {key:"phone",label:"Téléphone",type:"tel",value:g.phone||""},
   {key:"rsvp",label:"Réponse",value:g.rsvp||"En attente",options:[{value:"En attente",label:"En attente"},{value:"Présent",label:"Présent"},{value:"Absent",label:"Absent"}]}
-],async v=>{const {error}=await sb.from("guests").update({full_name:v.full_name.trim(),phone:v.phone.trim()||null,rsvp:v.rsvp}).eq("id",g.id);if(error){say("appMsg","Modification de l'invité impossible : "+error.message,"error");return false;}say("appMsg","Invité modifié.");if(clientMode)await loadMyGuests();else await loadGuests();return true;});}
-async function deleteGuest(g,clientMode=false){if(!confirm("Supprimer l'invité « "+g.full_name+" » ?"))return;const {error}=await sb.from("guests").delete().eq("id",g.id);if(error){say("appMsg","Suppression de l'invité impossible : "+error.message,"error");return;}say("appMsg","Invité supprimé.");if(clientMode)await loadMyGuests();else await loadGuests();}
+],async v=>{const {error}=await sb.from("guests").update({full_name:v.full_name.trim(),phone:v.phone.trim()||null,rsvp:v.rsvp}).eq("id",g.id);if(error){say("appMsg","Modification de l'invité impossible : "+error.message,"error");return false;}say("appMsg","Invité modifié.");if(clientMode==="employee")await loadEmployeeGuests();else if(clientMode)await loadMyGuests();else await loadGuests();return true;});}
+async function deleteGuest(g,clientMode=false){if(!confirm("Supprimer l'invité « "+g.full_name+" » ?"))return;const {error}=await sb.from("guests").delete().eq("id",g.id);if(error){say("appMsg","Suppression de l'invité impossible : "+error.message,"error");return;}say("appMsg","Invité supprimé.");if(clientMode==="employee")await loadEmployeeGuests();else if(clientMode)await loadMyGuests();else await loadGuests();}
 async function addGuest(){const couple_id=$("gCouple").value,full_name=$("gName").value.trim();if(!couple_id||!full_name){say("appMsg","Choisis un couple et saisis le nom de l'invité.","error");return;}const {error}=await sb.from("guests").insert({couple_id,full_name,phone:$("gPhone").value.trim()||null,rsvp:$("gRsvp").value,table_number:$("gTable").value.trim()||null});if(error){say("appMsg","Ajout invité impossible : "+error.message,"error");return;}$("gName").value="";$("gPhone").value="";$("gTable").value="";say("appMsg","Invité enregistré.");await loadGuests();}
 function beveragePhotoSource(name){
  const value=String(name||"").toLowerCase();
@@ -3326,7 +3355,7 @@ $("stopOwnerQrScan")?.addEventListener("click",stopQrScanner);
 $("startClientQrScan")?.addEventListener("click",()=>startQrScanner("clientQrVideo","clientQrResult"));
 $("stopClientQrScan")?.addEventListener("click",stopQrScanner);
 $("startEmployeeQrScan")?.addEventListener("click",()=>startQrScanner("employeeQrVideo","employeeQrResult"));
-$("stopEmployeeQrScan")?.addEventListener("click",stopQrScanner);$("showMyMeetings")?.addEventListener("click",()=>{$("ownerMyMeetingsSection")?.scrollIntoView({behavior:"smooth",block:"start"});});$("refreshMeetingEmployees")?.addEventListener("click",async()=>{await loadEmployeeAccounts();say("appMsg",employees.length?employees.length+" employé(s) disponible(s) pour les rendez-vous.":"Aucun employé n’a été trouvé.","error");});$("showOwnerEvents")?.addEventListener("click",()=>{const panel=$("ownerEventsPanel");panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});});$("hideOwnerEvents")?.addEventListener("click",()=>{$("ownerEventsPanel").classList.add("hidden");$("showOwnerEvents").scrollIntoView({behavior:"smooth",block:"center"});});$("ownerWeddingFocusClose")?.addEventListener("click",()=>{$("ownerWeddingFocus").classList.add("hidden");if(ownerWeddingFocusTimer)clearInterval(ownerWeddingFocusTimer);ownerWeddingFocusTimer=null;});$("addCouple").addEventListener("click",addCouple);$("gCouple").addEventListener("change",loadGuests);$("drinkCouple").addEventListener("change",()=>loadDrinkOptions($("drinkCouple").value,"drinkOptions",false));$("addGuest").addEventListener("click",addGuest);$("bCouple").addEventListener("change",loadBudget);$("saveBudget").addEventListener("click",saveBudget);$("addExpense").addEventListener("click",addExpense);$("addTask").addEventListener("click",addTask);$("addEvent").addEventListener("click",addEvent);$("addProgramItem")?.addEventListener("click",addWeddingProgramItem);$("programCouple")?.addEventListener("change",()=>loadWeddingProgram($("programCouple").value,"weddingProgram",true));$("myAddGuest").addEventListener("click",addMyGuest);$("addDrink").addEventListener("click",()=>addDrinkOption(false));$("myAddDrink").addEventListener("click",()=>addDrinkOption(true));$("exportGuestPdf").addEventListener("click",()=>exportGuestListPdf(false));$("exportDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(false));$("exportMyGuestPdf").addEventListener("click",()=>exportGuestListPdf(true));$("exportMyDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(true));
+$("stopEmployeeQrScan")?.addEventListener("click",stopQrScanner);$("showMyMeetings")?.addEventListener("click",()=>{$("ownerMyMeetingsSection")?.scrollIntoView({behavior:"smooth",block:"start"});});$("refreshMeetingEmployees")?.addEventListener("click",async()=>{await loadEmployeeAccounts();say("appMsg",employees.length?employees.length+" employé(s) disponible(s) pour les rendez-vous.":"Aucun employé n’a été trouvé.","error");});$("showOwnerEvents")?.addEventListener("click",()=>{const panel=$("ownerEventsPanel");panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});});$("hideOwnerEvents")?.addEventListener("click",()=>{$("ownerEventsPanel").classList.add("hidden");$("showOwnerEvents").scrollIntoView({behavior:"smooth",block:"center"});});$("ownerWeddingFocusClose")?.addEventListener("click",()=>{$("ownerWeddingFocus").classList.add("hidden");if(ownerWeddingFocusTimer)clearInterval(ownerWeddingFocusTimer);ownerWeddingFocusTimer=null;});$("addCouple").addEventListener("click",addCouple);$("gCouple").addEventListener("change",loadGuests);$("drinkCouple").addEventListener("change",()=>loadDrinkOptions($("drinkCouple").value,"drinkOptions",false));$("addGuest").addEventListener("click",addGuest);$("employeeGuestCouple")?.addEventListener("change",loadEmployeeGuests);$("employeeAddGuest")?.addEventListener("click",addEmployeeGuest);$("employeeRefreshGuests")?.addEventListener("click",loadEmployeeGuests);$("employeeGuestSearch")?.addEventListener("input",loadEmployeeGuests);$("employeeExportGuestPdf")?.addEventListener("click",()=>exportGuestListPdf("employee"));$("employeeExportDrinksPdf")?.addEventListener("click",()=>exportDrinkSummaryPdf("employee"));$("bCouple").addEventListener("change",loadBudget);$("saveBudget").addEventListener("click",saveBudget);$("addExpense").addEventListener("click",addExpense);$("addTask").addEventListener("click",addTask);$("addEvent").addEventListener("click",addEvent);$("addProgramItem")?.addEventListener("click",addWeddingProgramItem);$("programCouple")?.addEventListener("change",()=>loadWeddingProgram($("programCouple").value,"weddingProgram",true));$("myAddGuest").addEventListener("click",addMyGuest);$("addDrink").addEventListener("click",()=>addDrinkOption(false));$("myAddDrink").addEventListener("click",()=>addDrinkOption(true));$("exportGuestPdf").addEventListener("click",()=>exportGuestListPdf(false));$("exportDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(false));$("exportMyGuestPdf").addEventListener("click",()=>exportGuestListPdf(true));$("exportMyDrinksPdf").addEventListener("click",()=>exportDrinkSummaryPdf(true));
 window.addEventListener("online",syncPendingQrCheckins);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&activePublicInvitationToken&&navigator.onLine&&$("publicInvitationView")&&!$("publicInvitationView").classList.contains("hidden"))loadPublicInvitation(activePublicInvitationToken,true);});
 document.getElementById("submitClientRequest")?.addEventListener("click",submitClientRequest);
