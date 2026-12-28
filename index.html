@@ -1403,8 +1403,19 @@ function renderDoorQrForCouple(couple,hostId,downloadId,messageId){
   const canvas=qr.querySelector("canvas"),img=qr.querySelector("img");
   const dataUrl=canvas?canvas.toDataURL("image/png"):(img?.src?.startsWith("data:")?img.src:null);
   if(!dataUrl){say(messageId,"Le QR code n’est pas encore prêt. Réessaie.","error");return;}
-  const a=document.createElement("a");a.href=dataUrl;a.download="QR-Accueil-Flems-"+safeFilePart(couple.couple_name||"Mariage")+".png";document.body.appendChild(a);a.click();a.remove();
-  say(messageId,"QR code téléchargé. Tu peux maintenant l’imprimer et l’installer à l’entrée.","ok");
+  const fileName="QR-Accueil-Flems-"+safeFilePart(couple.couple_name||"Mariage")+".png";
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(isIOS){
+   const opened=window.open(dataUrl,"_blank");
+   if(opened){
+    say(messageId,"Le QR code est ouvert dans un nouvel onglet. Sur l’image, maintiens ton doigt appuyé puis choisis « Enregistrer dans Photos » ou « Enregistrer l’image ».","ok");
+   }else{
+    say(messageId,"Safari a bloqué l’ouverture du QR code. Autorise les fenêtres surgissantes pour ce site, puis réessaie.","error");
+   }
+   return;
+  }
+  const a=document.createElement("a");a.href=dataUrl;a.download=fileName;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
+  say(messageId,"Téléchargement du QR code lancé. Vérifie le dossier Téléchargements.","ok");
  };
  say(messageId,"QR code propre à ce mariage prêt à être téléchargé et imprimé.","ok");
 }
