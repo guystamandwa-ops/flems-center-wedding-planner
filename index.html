@@ -1406,16 +1406,24 @@ function renderDoorQrForCouple(couple,hostId,downloadId,messageId){
   const fileName="QR-Accueil-Flems-"+safeFilePart(couple.couple_name||"Mariage")+".png";
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   if(isIOS){
+   try{
+    const raw=atob(dataUrl.split(",")[1]),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    const file=new File([bytes],"QR-Accueil-Flems-"+safeFilePart(couple.couple_name||"Mariage")+".png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+     navigator.share({files:[file],title:"QR code d’accueil Flem’s Wedding",text:"Enregistre cette image dans Photos pour l’imprimer."})
+      .then(()=>say(messageId,"Partage ouvert. Dans les options de partage de l’iPhone, choisis « Enregistrer l’image » ou « Enregistrer dans Photos ».","ok"))
+      .catch(error=>{if(error?.name!=="AbortError")say(messageId,"Le partage n’a pas abouti. Réessaie ou utilise l’option d’enregistrement de l’image.","error");});
+     return;
+    }
+   }catch(error){}
    const opened=window.open(dataUrl,"_blank");
-   if(opened){
-    say(messageId,"Le QR code est ouvert dans un nouvel onglet. Sur l’image, maintiens ton doigt appuyé puis choisis « Enregistrer dans Photos » ou « Enregistrer l’image ».","ok");
-   }else{
-    say(messageId,"Safari a bloqué l’ouverture du QR code. Autorise les fenêtres surgissantes pour ce site, puis réessaie.","error");
-   }
+   if(opened)say(messageId,"Image ouverte. Maintiens ton doigt dessus puis choisis « Enregistrer dans Photos ».","ok");
+   else say(messageId,"Safari a bloqué l’ouverture. Autorise les fenêtres surgissantes puis réessaie.","error");
    return;
   }
   const a=document.createElement("a");a.href=dataUrl;a.download=fileName;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
-  say(messageId,"Téléchargement du QR code lancé. Vérifie le dossier Téléchargements.","ok");
+  say(messageId,"Téléchargement du QR code PNG lancé.","ok");
  };
  say(messageId,"QR code propre à ce mariage prêt à être téléchargé et imprimé.","ok");
 }
