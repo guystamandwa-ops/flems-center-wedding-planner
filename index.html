@@ -470,6 +470,22 @@ footer{color:#bcae95}
 #owner .owner-couple-actions button{flex:1 1 130px;min-height:38px}
 @media(max-width:480px){#owner .owner-couple-cover{width:64px;height:64px;flex-basis:64px}#owner .owner-couple-identity h3{font-size:17px}}
 </style>
+<style id="flems-employee-wedding-cards">
+#employee .employee-wedding-card{margin:12px 0;padding:16px;border:1px solid #d9c49f;border-radius:16px;background:linear-gradient(145deg,#fffdf8,#f6eee1);box-shadow:0 7px 22px #35233312;color:#49343c}
+#employee .employee-wedding-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#employee .employee-wedding-kicker{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#a77d43}
+#employee .employee-wedding-identity h3{margin:5px 0 3px;color:#30202b;font:600 21px Georgia,serif}
+#employee .employee-wedding-identity p{margin:0;color:#766a61}
+#employee .employee-wedding-countdown{flex:0 0 auto;padding:8px 10px;border-radius:10px;background:#30202b;color:#f5dfb5;font-size:11px;font-weight:700;text-align:center}
+#employee .employee-wedding-details{margin:13px 0;color:#65574e;font-size:13px;line-height:1.6}
+#employee .employee-wedding-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+#employee .employee-wedding-metric{padding:10px 6px;text-align:center;background:#fff;border:1px solid #eadcc6;border-radius:10px}
+#employee .employee-wedding-metric strong{display:block;color:#9b713b;font-size:19px}
+#employee .employee-wedding-metric span{display:block;color:#6f6258;font-size:10px;line-height:1.3}
+#employee .employee-wedding-status{margin:7px 0;color:#80746a}
+#employee .employee-wedding-actions button{flex:1 1 125px}
+@media(max-width:480px){#employee .employee-wedding-card{padding:12px}#employee .employee-wedding-card-top{flex-direction:column}#employee .employee-wedding-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <style id="flems-employee-command-nav">
 #employee .owner-hero{margin:0 0 14px;padding:24px 20px;background:linear-gradient(120deg,#17120f,#30202b 62%,#80613c);border:1px solid #b38b52;border-radius:18px;color:#fffaf1;box-shadow:0 12px 30px #35233320}
 #employee .owner-hero h2{margin:8px 0;color:#f8e8c4;font:600 clamp(23px,4vw,32px) Georgia,serif}
@@ -2049,8 +2065,48 @@ async function loadEmployeeOwnEvents(){
  if(error){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger tes événements : "+error.message;return;}
  if(eventCount)eventCount.textContent=(data||[]).length;
  if(!data?.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé d’événement.");return;}
- data.forEach(c=>{const card=document.createElement("div");card.className="item";const details=document.createElement("details");const heading=document.createElement("summary");heading.textContent=c.couple_name+" · "+(c.wedding_date||"Date à définir");details.appendChild(heading);const info=document.createElement("p");info.className="small";info.textContent=[c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:"",c.wedding_time?"Cérémonie : "+c.wedding_time.slice(0,5):"Heure à définir"].filter(Boolean).join(" · ");details.appendChild(info);const actions=document.createElement("div");actions.className="actions";const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests({couple_id:c.id},details,guestButton));actions.appendChild(guestButton);actions.appendChild(actionButton("Modifier","edit",()=>editEmployeeEvent(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteEmployeeEvent(c)));details.appendChild(actions);card.appendChild(details);host.appendChild(card);});
+ const records=await Promise.all(data.map(async c=>{
+  const [guestResult,taskResult]=await Promise.all([
+   sb.from("guests").select("id,rsvp,checked_in_at,table_number").eq("couple_id",c.id),
+   sb.from("tasks").select("id,is_done").eq("couple_id",c.id)
+  ]);
+  return {couple:c,guests:guestResult.error?[]:(guestResult.data||[]),tasks:taskResult.error?[]:(taskResult.data||[]),guestError:guestResult.error,taskError:taskResult.error};
+ }));
+ records.forEach(({couple:c,guests,tasks,guestError,taskError})=>{
+  const card=document.createElement("article");card.className="item employee-wedding-card";
+  const top=document.createElement("div");top.className="employee-wedding-card-top";
+  const identity=document.createElement("div");identity.className="employee-wedding-identity";
+  const kicker=document.createElement("span");kicker.className="employee-wedding-kicker";kicker.textContent="DOSSIER DE CÉLÉBRATION";
+  const title=document.createElement("h3");title.textContent=c.couple_name||"Mariage";
+  const date=document.createElement("p");date.className="small";date.textContent=c.wedding_date?new Date(c.wedding_date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"Date à définir";
+  identity.append(kicker,title,date);top.appendChild(identity);
+  const countdown=document.createElement("div");countdown.className="employee-wedding-countdown";
+  if(c.wedding_date){const days=Math.ceil((new Date(c.wedding_date+"T00:00:00").getTime()-new Date(new Date().toDateString()).getTime())/86400000);countdown.textContent=days>0?days+" jour"+(days>1?"s":"")+" restants":days===0?"Aujourd’hui":"Célébration passée";}
+  else countdown.textContent="Date à définir";
+  top.appendChild(countdown);card.appendChild(top);
+  const info=document.createElement("p");info.className="employee-wedding-details";
+  info.textContent=[c.wedding_time?"Cérémonie : "+c.wedding_time.slice(0,5):"",c.venue||"",c.venue_address||"",c.wedding_theme?"Thème : "+c.wedding_theme:"",c.phone?"Tél. : "+c.phone:"",c.email||""].filter(Boolean).join(" · ")||"Les informations de cette célébration pourront être complétées.";
+  card.appendChild(info);
+  const metrics=document.createElement("div");metrics.className="employee-wedding-metrics";
+  const metric=(value,label)=>{const box=document.createElement("div");box.className="employee-wedding-metric";const strong=document.createElement("strong");strong.textContent=String(value);const small=document.createElement("span");small.textContent=label;box.append(strong,small);metrics.appendChild(box);};
+  const arrived=guests.filter(g=>g.checked_in_at).length;
+  metric(guestError?"—":guests.length,"Invités");
+  metric(guestError?"—":guests.filter(g=>String(g.rsvp||"").toLowerCase()==="présent").length,"Présences confirmées");
+  metric(guestError?"—":arrived,"Arrivées");
+  metric(taskError?"—":tasks.filter(t=>!t.is_done).length,"Tâches à faire");
+  card.appendChild(metrics);
+  const status=document.createElement("p");status.className="small employee-wedding-status";
+  status.textContent=[guestError?"Statistiques invités indisponibles":null,taskError?"Statistiques tâches indisponibles":null].filter(Boolean).join(" · ")||"Dossier personnel · visible uniquement depuis ton compte.";
+  card.appendChild(status);
+  const actions=document.createElement("div");actions.className="actions employee-wedding-actions";
+  const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests({couple_id:c.id},card,guestButton));
+  actions.appendChild(guestButton);
+  actions.appendChild(actionButton("Modifier le dossier","edit",()=>editEmployeeEvent(c)));
+  actions.appendChild(actionButton("Supprimer","danger",()=>deleteEmployeeEvent(c)));
+  card.appendChild(actions);host.appendChild(card);
+ });
 }
+
 function watchMeetingResponses(){
  if(role!=="owner"||meetingResponseChannel)return;
  meetingResponseChannel=sb.channel("flems-meeting-responses").on("postgres_changes",{event:"UPDATE",schema:"public",table:"calendar_event_participants"},payload=>{
