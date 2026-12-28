@@ -834,6 +834,43 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 @media(prefers-reduced-motion:reduce){#invitationWelcomeScreen #invitationWelcomePhoto:not(.hidden){animation:none!important}}
 </style>
 
+
+<style id="flems-public-photo-transitions-v3">
+/* Transitions visibles directement sur les photos de l'invitation, pas seulement dans le zoom. */
+#publicInvitationView .invitation-cover-photo:not(.hidden){
+ animation:flemsPublicPhotoReveal 1.15s cubic-bezier(.2,.75,.25,1) both,
+           flemsPublicPhotoGlow 6s ease-in-out 1.15s infinite;
+}
+#publicInvitationView .public-gallery img,
+#publicInvitationView .public-gallery video{
+ opacity:0;
+ animation:flemsPublicPhotoReveal .95s cubic-bezier(.2,.75,.25,1) both;
+}
+#publicInvitationView .public-gallery img:nth-child(2),
+#publicInvitationView .public-gallery video:nth-child(2){animation-delay:.12s}
+#publicInvitationView .public-gallery img:nth-child(3),
+#publicInvitationView .public-gallery video:nth-child(3){animation-delay:.24s}
+#publicInvitationView .public-gallery img:nth-child(4),
+#publicInvitationView .public-gallery video:nth-child(4){animation-delay:.36s}
+#publicInvitationView .public-gallery img:nth-child(5),
+#publicInvitationView .public-gallery video:nth-child(5){animation-delay:.48s}
+#publicInvitationView .public-gallery img:nth-child(n+6),
+#publicInvitationView .public-gallery video:nth-child(n+6){animation-delay:.6s}
+@keyframes flemsPublicPhotoReveal{
+ from{opacity:0;transform:translateY(24px) scale(.965);filter:blur(8px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes flemsPublicPhotoGlow{
+ 0%,100%{box-shadow:0 14px 35px #0008,0 0 0 #d6b36b00}
+ 50%{box-shadow:0 18px 42px #000a,0 0 24px #d6b36b55}
+}
+@media(prefers-reduced-motion:reduce){
+ #publicInvitationView .invitation-cover-photo:not(.hidden),
+ #publicInvitationView .public-gallery img,
+ #publicInvitationView .public-gallery video{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
