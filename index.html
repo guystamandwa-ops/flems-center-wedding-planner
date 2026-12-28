@@ -1370,12 +1370,15 @@ async function loadPublicGuestCheckin(doorToken){
    }else{
     result.className="door-checkin-result success";
     result.replaceChildren();
+    heading.textContent=found.couple_name||"Votre événement";
     const welcome=document.createElement("p");welcome.className="door-checkin-found";welcome.textContent="Bienvenue, "+found.guest_name+" ! "+(found.already_checked_in?"Votre arrivée était déjà enregistrée.":"Votre arrivée est enregistrée.");
     const label=document.createElement("p");label.textContent="VOTRE TABLE";
     const table=document.createElement("div");table.className="door-checkin-table";table.textContent=found.table_assigned?found.table_number:"À confirmer";
+    const seat=found.seat_number?document.createElement("p"):null;
+    if(seat){seat.className="door-checkin-instruction";seat.textContent="SIÈGE "+found.seat_number;}
     const instruction=document.createElement("p");instruction.className="door-checkin-instruction";
-    instruction.textContent=found.table_assigned?"Veuillez annoncer « "+found.table_number+" » au protocole. Notre équipe vous accompagnera jusqu’à votre place.":"Votre place n’a pas encore été attribuée. Présentez-vous au protocole, qui vous aidera.";
-    result.append(welcome,label,table,instruction);
+    instruction.textContent=found.table_assigned?"Veuillez annoncer « "+found.table_number+(found.seat_number?" – siège "+found.seat_number:"")+" » au protocole. Notre équipe vous accompagnera jusqu’à votre place.":"Votre place n’a pas encore été attribuée. Présentez-vous au protocole, qui vous aidera.";
+    result.append(welcome,label,table);if(seat)result.append(seat);result.append(instruction);
    }
   }catch(e){result.textContent="La recherche n’a pas abouti. Vérifiez votre connexion puis réessayez.";result.className="door-checkin-result error";}
   finally{submit.disabled=false;submit.textContent="Trouver ma table";}
