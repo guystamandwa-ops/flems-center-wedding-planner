@@ -1177,6 +1177,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
     <a href="#employeeAssignedSection"><span>♧</span><strong>Mariages confiés</strong><small>Consulter les dossiers partagés</small></a>
     <a href="#employeeGuestControlSection"><span>▣</span><strong>Accueil & invités</strong><small>Suivi des arrivées et contrôle QR</small></a>
     <a href="#ownerAccessManagement"><span>♙</span><strong>Accès clients</strong><small>Créer et gérer les espaces privés</small></a>
+    <a href="#employeeClientRequestsSection"><span>✉</span><strong>Demandes des mariés</strong><small>Lire et traiter les demandes clients</small></a>
   </div>
 </nav>
 <section><div class="stats"><div class="stat"><strong id="employeeEventCount">0</strong>Mes événements</div><div class="stat"><strong id="employeeTaskCount">0</strong>Tâches à suivre</div><div class="stat"><strong>Flem’s</strong>Gestion professionnelle</div></div><h2>Tableau de bord · Espace administrateur</h2><p class="small">Bienvenue dans votre espace de gestion. Retrouvez ici vos événements, vos clients et vos outils d’organisation. Vos dossiers restent privés et accessibles uniquement depuis votre compte.</p><h2 id="employeeCreateEventPanel">Créer un événement</h2>
@@ -3290,6 +3291,7 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
  ['Couples',find('Nos couples')],['Invités',find('Liste des invités')],
  ['Budget',find('Budget du mariage')],['Boissons',find('Boissons proposées')],
  ['Accès clients et employés',document.getElementById('ownerAccessManagement')],
+ ['Demandes des mariés',document.getElementById('ownerClientRequestsSection')],
  ['Tâches',document.getElementById('ownerTaskManagement')]
  ];
  entries.forEach(([label,target])=>{if(!target)return;const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>{if(target.tagName==='BUTTON')target.click();else target.scrollIntoView({behavior:'smooth',block:'start'});});nav.append(b)});
