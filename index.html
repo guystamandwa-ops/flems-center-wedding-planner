@@ -1352,10 +1352,8 @@ async function startQrScanner(videoId,resultId){
 
 async function loadPublicGuestCheckin(coupleId){
  const heading=$("doorCheckinCouple"),form=$("doorCheckinForm"),result=$("doorCheckinResult"),submit=$("doorCheckinSubmit");
- heading.textContent="Chargement de votre événement…";result.textContent="";
- const {data,error}=await sb.from("couples").select("couple_name").eq("id",coupleId).maybeSingle();
- if(error||!data){heading.textContent="Événement indisponible";form.hidden=true;result.textContent="Ce QR code d’accueil n’est pas valide. Adressez-vous au protocole.";result.className="door-checkin-result error";return;}
- heading.textContent=data.couple_name||"Votre événement";
+ heading.textContent="Votre événement";
+ result.textContent="";
  form.onsubmit=async event=>{
   event.preventDefault();
   const first=$("doorCheckinFirstName").value.trim(),last=$("doorCheckinLastName").value.trim();
