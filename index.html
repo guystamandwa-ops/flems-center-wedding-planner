@@ -1236,7 +1236,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <p id="doorCheckinCouple" class="door-checkin-couple">Votre événement</p>
 <p class="small">Saisissez votre prénom et votre nom exactement comme ils figurent sur votre invitation. Nous vous indiquerons votre table.</p>
 <div class="door-checkin-camera-tools">
-<p class="small">Vous pouvez aussi scanner le QR code d’accueil avec la caméra intégrée à Flem’s Wedding.</p>
+<p class="small">Votre téléphone ne lit pas le QR code avec sa caméra habituelle ? Ouvrez d’abord le lien d’accueil reçu par WhatsApp/SMS ou demandez-le au protocole. Une fois sur cette page, vous pouvez utiliser la caméra intégrée à Flem’s Wedding. Si vous avez déjà ouvert cette page depuis le lien, inutile de rescanner : saisissez directement votre prénom et votre nom.</p>
 <button type="button" id="startDoorQrCamera">Scanner le QR code d’accueil</button>
 <button type="button" id="stopDoorQrCamera" class="secondary" style="display:none">Fermer la caméra</button>
 <video id="doorQrCameraVideo" playsinline style="display:none;width:100%;max-width:360px;margin:14px auto 0;border-radius:14px"></video>
@@ -1536,7 +1536,7 @@ async function loadPublicGuestCheckin(doorToken){
     result.append(errorText);
     if(!lookupError){
      const assistance=document.createElement("div");assistance.className="door-checkin-assistance";
-     const helpButton=document.createElement("button");helpButton.type="button";helpButton.textContent="Demander l’assistance d’un protocole";
+     const helpButton=document.createElement("button");helpButton.type="button";helpButton.textContent="Afficher ma demande d’assistance au protocole";
      const helpCard=document.createElement("div");helpCard.className="door-checkin-assistance-card";helpCard.hidden=true;
      const title=document.createElement("strong");title.textContent="Assistance demandée";
      const details=document.createElement("p");details.textContent="Invité recherché : "+fullName;
