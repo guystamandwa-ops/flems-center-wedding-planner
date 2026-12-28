@@ -1234,6 +1234,13 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <h1>Bienvenue à la célébration</h1>
 <p id="doorCheckinCouple" class="door-checkin-couple">Votre événement</p>
 <p class="small">Saisissez votre prénom et votre nom exactement comme ils figurent sur votre invitation. Nous vous indiquerons votre table.</p>
+<div class="door-checkin-camera-tools">
+<p class="small">Vous pouvez aussi scanner le QR code d’accueil avec la caméra intégrée à Flem’s Wedding.</p>
+<button type="button" id="startDoorQrCamera">Scanner le QR code d’accueil</button>
+<button type="button" id="stopDoorQrCamera" class="secondary" style="display:none">Fermer la caméra</button>
+<video id="doorQrCameraVideo" playsinline style="display:none;width:100%;max-width:360px;margin:14px auto 0;border-radius:14px"></video>
+<p id="doorQrCameraMessage" class="door-checkin-result" aria-live="polite"></p>
+</div>
 <form id="doorCheckinForm" class="door-checkin-form">
 <label for="doorCheckinFirstName">Votre prénom</label>
 <input id="doorCheckinFirstName" name="given-name" autocomplete="given-name" maxlength="60" required placeholder="Ex. Marie">
@@ -1465,8 +1472,50 @@ async function startQrScanner(videoId,resultId){
  try{await scanner.start();}catch(e){stopQrScanner();say(resultId,"Impossible d’ouvrir la caméra. Autorise l’accès à la caméra et vérifie que le site est en HTTPS. "+(e.message||""),"error");}
 }
 
+async function startDoorQrCamera(){
+ const video=$("doorQrCameraVideo"),message=$("doorQrCameraMessage"),start=$("startDoorQrCamera"),stop=$("stopDoorQrCamera");
+ if(!window.QrScanner){message.textContent="Le scanner ne s’est pas chargé. Recharge la page avec Internet.";message.className="door-checkin-result error";return;}
+ if(activeQrScanner){activeQrScanner.stop();activeQrScanner.destroy();activeQrScanner=null;}
+ video.style.display="block";start.disabled=true;stop.style.display="inline-block";
+ message.textContent="Caméra active. Place le QR code d’accueil devant l’objectif.";
+ message.className="door-checkin-result";
+ const scanner=new QrScanner(video,result=>{
+  const raw=typeof result==="string"?result:result.data;
+  let scannedDoorToken=null;
+  try{const url=new URL(raw);scannedDoorToken=url.searchParams.get("door");}catch{}
+  if(!scannedDoorToken){message.textContent="Ce n’est pas le QR code d’accueil. Scanne le grand QR code installé à l’entrée.";message.className="door-checkin-result error";return;}
+  const currentDoorToken=new URLSearchParams(location.search).get("door");
+  if(scannedDoorToken!==currentDoorToken){message.textContent="Ce QR code appartient à un autre événement. Utilise le QR code d’accueil de ce mariage.";message.className="door-checkin-result error";return;}
+  message.textContent="QR code d’accueil reconnu. Tu peux maintenant saisir ton prénom et ton nom.";
+  message.className="door-checkin-result success";
+  scanner.stop();scanner.destroy();if(activeQrScanner===scanner)activeQrScanner=null;
+  video.style.display="none";start.disabled=false;stop.style.display="none";
+  $("doorCheckinFirstName").focus();
+ },{preferredCamera:"environment",returnDetailedScanResult:true,highlightScanRegion:false,highlightCodeOutline:true,calculateScanRegion:v=>{
+  const width=v.videoWidth||0,height=v.videoHeight||0;
+  if(!width||!height)return{x:0,y:0,width:0,height:0,downScaledWidth:0,downScaledHeight:0};
+  const scale=Math.min(1,1200/Math.max(width,height));
+  return{x:0,y:0,width,height,downScaledWidth:Math.max(1,Math.round(width*scale)),downScaledHeight:Math.max(1,Math.round(height*scale))};
+ }});
+ activeQrScanner=scanner;
+ try{await scanner.start();}catch(e){
+  scanner.destroy();if(activeQrScanner===scanner)activeQrScanner=null;
+  video.style.display="none";start.disabled=false;stop.style.display="none";
+  message.textContent="Impossible d’ouvrir la caméra. Autorise l’accès à la caméra dans ton navigateur, puis réessaie. "+(e.message||"");
+  message.className="door-checkin-result error";
+ }
+}
+function stopDoorQrCamera(){
+ if(activeQrScanner){activeQrScanner.stop();activeQrScanner.destroy();activeQrScanner=null;}
+ const video=$("doorQrCameraVideo");if(video)video.style.display="none";
+ const start=$("startDoorQrCamera"),stop=$("stopDoorQrCamera");
+ if(start)start.disabled=false;if(stop)stop.style.display="none";
+ const message=$("doorQrCameraMessage");if(message){message.textContent="Caméra fermée.";message.className="door-checkin-result";}
+}
 async function loadPublicGuestCheckin(doorToken){
  const heading=$("doorCheckinCouple"),form=$("doorCheckinForm"),result=$("doorCheckinResult"),submit=$("doorCheckinSubmit");
+ $("startDoorQrCamera")?.addEventListener("click",startDoorQrCamera);
+ $("stopDoorQrCamera")?.addEventListener("click",stopDoorQrCamera);
  heading.textContent="Votre événement";
  result.textContent="";
  form.onsubmit=async event=>{
