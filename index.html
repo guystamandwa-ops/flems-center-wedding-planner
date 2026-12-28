@@ -2151,7 +2151,7 @@ function watchMeetingResponses(){
 function renderProtocolMissionPanel(){
  const host=$("protocolMissionList"),coupleSelect=$("protocolMissionCouple"),employeeSelect=$("protocolMissionEmployee");
  if(!host||!coupleSelect||!employeeSelect)return;
- coupleSelect.innerHTML="";employees.length?null:null;
+ coupleSelect.innerHTML="";
  couples.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.couple_name||"Mariage";coupleSelect.appendChild(o);});
  employeeSelect.innerHTML="";
  employees.forEach(e=>{const o=document.createElement("option");o.value=e.id;o.textContent=e.full_name||"Membre de l’équipe";employeeSelect.appendChild(o);});
