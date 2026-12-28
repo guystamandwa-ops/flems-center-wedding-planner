@@ -1588,7 +1588,8 @@ function renderDoorQrForCouple(couple,hostId,downloadId,messageId){
  const qr=document.createElement("div");qr.className="door-qr-code";host.appendChild(qr);
  if(!window.QRCode){qr.textContent="Générateur QR indisponible. Recharge avec Internet.";return;}
  new QRCode(qr,{text:url,width:260,height:260,colorDark:"#17130d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
- const link=document.createElement("p");link.className="small door-qr-url";link.textContent=url;host.appendChild(link);
+ const openLink=document.createElement("a");openLink.href=url;openLink.target="_blank";openLink.rel="noopener noreferrer";openLink.className="button";openLink.textContent="Ouvrir la page d’accueil des invités";openLink.style.display="inline-block";openLink.style.margin="12px 0";openLink.style.textDecoration="none";host.appendChild(openLink);
+ const link=document.createElement("p");link.className="small door-qr-url";link.textContent="Lien de la page invités : "+url;host.appendChild(link);
  download.disabled=false;
  download.onclick=()=>{
   const canvas=qr.querySelector("canvas"),img=qr.querySelector("img");
