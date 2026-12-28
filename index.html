@@ -2651,7 +2651,7 @@ function downloadGuestPass(g,clientMode=false,qrHost=null){
   const qrCanvas=qrHost?.querySelector("canvas"),qrImage=qrHost?.querySelector("img");
   const qrSource=qrCanvas||(qrImage?.complete&&qrImage.naturalWidth>0?qrImage:null);
   if(!qrSource)throw new Error("Le QR code de cette fiche n’est pas encore prêt. Actualise la liste des invités.");
-  const couple=clientMode?currentClientCouple:couples.find(c=>c.id===$("gCouple")?.value);
+  const couple=clientMode==="employee"?employeeAccessibleCouples.find(c=>c.id===$("employeeGuestCouple")?.value):clientMode?currentClientCouple:couples.find(c=>c.id===$("gCouple")?.value);
   const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=720;
   const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Impossible de préparer le pass sur cet appareil.");
   const bg=ctx.createLinearGradient(0,0,1200,720);bg.addColorStop(0,"#090909");bg.addColorStop(.58,"#211b12");bg.addColorStop(1,"#090909");
