@@ -1369,7 +1369,7 @@ async function loadPublicGuestCheckin(coupleId){
    }else{
     result.className="door-checkin-result success";
     result.replaceChildren();
-    const welcome=document.createElement("p");welcome.className="door-checkin-found";welcome.textContent="Bienvenue, "+found.guest_name+" !";
+    const welcome=document.createElement("p");welcome.className="door-checkin-found";welcome.textContent="Bienvenue, "+found.guest_name+" ! "+(found.already_checked_in?"Votre arrivée était déjà enregistrée.":"Votre arrivée est enregistrée.");
     const label=document.createElement("p");label.textContent="VOTRE TABLE";
     const table=document.createElement("div");table.className="door-checkin-table";table.textContent=found.table_assigned?found.table_number:"À confirmer";
     const instruction=document.createElement("p");instruction.className="door-checkin-instruction";
