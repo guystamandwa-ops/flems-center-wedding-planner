@@ -3390,4 +3390,118 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
  owner.prepend(nav);
 })();
 </script>
-</body></html>
+
+<style id="flems-workspace-views-v1">
+#owner.fw-events-view>.fw-workspace-nav{display:none!important}
+#owner.fw-dossier-view>.owner-hero,
+#owner.fw-dossier-view>.owner-command-nav,
+#owner.fw-dossier-view>.stats,
+#owner.fw-dossier-view>#nextWeddingCard{display:none!important}
+#owner .fw-workspace-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 18px;padding:14px;border:1px solid #c6a15b;border-radius:15px;background:linear-gradient(120deg,#17130f,#2b2115);color:#f4ead8}
+#owner .fw-workspace-nav strong{font-family:Georgia,serif;color:#f3d99f}
+#owner .fw-work-nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+#owner .fw-workspace-nav button{border:1px solid #c6a15b;background:#8a6938;color:#fff8e8;border-radius:22px;padding:9px 14px}
+#owner.fw-events-view>.fw-workspace-nav{display:none}
+#owner.fw-events-view #ownerEventsPanel{display:block!important}
+#owner.fw-events-view #ownerEventsPanel> .row:first-child{align-items:center}
+#owner.fw-dossier-view .fw-workspace-nav{display:flex}
+#owner.fw-dossier-view section{scroll-margin-top:14px}
+</style>
+<script id="flems-workspace-views-v1">
+(function(){
+ const root=document.getElementById('owner');
+ if(!root || root.dataset.workspaceViews==='ready') return;
+ root.dataset.workspaceViews='ready';
+ const eventPanel=document.getElementById('ownerEventsPanel');
+ const nav=document.createElement('div');
+ nav.className='fw-workspace-nav';
+ nav.innerHTML='<div><div class="small">FLEM’S WEDDING · DOSSIER PRIVÉ</div><strong id="fwWorkspaceTitle">Dossier du mariage</strong></div><div class="fw-work-nav-actions"><button type="button" id="fwBackEvents">← Retour à mes événements</button><button type="button" id="fwBackDashboard">Tableau administrateur</button></div>';
+ root.insertBefore(nav,root.firstChild);
+ const eventBack=document.createElement('div');
+ eventBack.className='fw-workspace-nav';
+ eventBack.innerHTML='<div><div class="small">FLEM’S WEDDING · ADMINISTRATION</div><strong>Mes événements</strong></div><div class="fw-work-nav-actions"><button type="button" id="fwEventsDashboard">← Retour au tableau administrateur</button></div>';
+ if(eventPanel) eventPanel.insertBefore(eventBack,eventPanel.firstChild);
+ const dossierIds=['ownerCouplesSection','ownerGuestsSection','ownerBudgetSection','ownerDrinksSection','ownerDesignSection','ownerAccessManagement','ownerClientRequestsSection','ownerTaskManagement','ownerProtocolMissionPanel','ownerProgramSection'];
+ function displayOnly(targets,mode){
+   const keep=new Set([nav,eventBack,...targets]);
+   function walk(parent){
+     Array.from(parent.children).forEach(child=>{
+       if(keep.has(child)){ if(child===nav||child===eventBack) return; }
+       const containsTarget=targets.some(t=>child===t||child.contains(t));
+       const containsNav=child===nav||child.contains(nav);
+       const containsEventNav=child===eventBack||child.contains(eventBack);
+       if(containsTarget||containsNav||containsEventNav){
+         child.classList.remove('hidden');
+         if(!targets.includes(child)) walk(child);
+       }else{
+         child.classList.add('hidden');
+       }
+     });
+   }
+   root.classList.remove('fw-events-view','fw-dossier-view');
+   root.classList.add(mode);
+   walk(root);
+ }
+ function dashboard(){
+   root.classList.remove('fw-events-view','fw-dossier-view');
+   Array.from(root.querySelectorAll('.hidden[data-fw-view-hidden]')).forEach(el=>{el.classList.remove('hidden');delete el.dataset.fwViewHidden;});
+   Array.from(root.querySelectorAll('[data-fw-view-hidden="1"]')).forEach(el=>{el.classList.remove('hidden');delete el.dataset.fwViewHidden;});
+   // Restore the normal administrator view without altering existing hidden states.
+   const all=[...root.querySelectorAll('*')];
+   all.forEach(el=>{if(el.dataset.fwWorkspaceWasHidden==='0'){el.classList.remove('hidden');delete el.dataset.fwWorkspaceWasHidden;}});
+   if(eventPanel) eventPanel.classList.add('hidden');
+   root.querySelectorAll('.fw-workspace-nav').forEach(el=>el.style.display='');
+ }
+ function showEvents(){
+   root.classList.remove('fw-dossier-view');
+   root.classList.add('fw-events-view');
+   const targets=[eventPanel].filter(Boolean);
+   // Preserve each element's original visibility before temporarily hiding it.
+   function walk(parent){
+     Array.from(parent.children).forEach(child=>{
+       if(child===eventPanel || child===eventBack) return;
+       if(child.contains(eventPanel) || child.contains(eventBack)){walk(child);return;}
+       if(!child.classList.contains('hidden')) child.dataset.fwWorkspaceWasHidden='0';
+       child.classList.add('hidden');
+     });
+   }
+   walk(root);
+   if(eventPanel) eventPanel.classList.remove('hidden');
+   eventBack.style.display='flex';
+   eventPanel?.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function showDossier(){
+   const targets=dossierIds.map(id=>document.getElementById(id)).filter(Boolean);
+   const title=document.getElementById('fwWorkspaceTitle');
+   const selected=document.getElementById('gCouple')?.selectedOptions?.[0]?.textContent || 'Dossier du mariage';
+   if(title) title.textContent=selected;
+   root.classList.remove('fw-events-view');
+   root.classList.add('fw-dossier-view');
+   const navKeep=nav, eventKeep=eventBack;
+   function walk(parent){
+     Array.from(parent.children).forEach(child=>{
+       const contains=targets.some(t=>child===t||child.contains(t));
+       if(child===navKeep){child.style.display='flex';return;}
+       if(child===eventKeep){child.style.display='none';return;}
+       if(contains){child.classList.remove('hidden');walk(child);}
+       else{
+         if(!child.classList.contains('hidden')) child.dataset.fwWorkspaceWasHidden='0';
+         child.classList.add('hidden');
+       }
+     });
+   }
+   walk(root);
+   nav.style.display='flex';
+   nav.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ document.getElementById('fwBackEvents')?.addEventListener('click',showEvents);
+ document.getElementById('fwBackDashboard')?.addEventListener('click',dashboard);
+ document.getElementById('fwEventsDashboard')?.addEventListener('click',dashboard);
+ document.getElementById('showOwnerEvents')?.addEventListener('click',()=>setTimeout(showEvents,0));
+ document.getElementById('hideOwnerEvents')?.addEventListener('click',dashboard);
+ document.getElementById('ownerWeddingOpenFile')?.addEventListener('click',()=>setTimeout(showDossier,900));
+ document.getElementById('ownerWeddingEdit')?.addEventListener('click',()=>setTimeout(showDossier,900));
+ document.getElementById('nextWeddingOpen')?.addEventListener('click',()=>setTimeout(showDossier,900));
+ // Keep the existing dashboard as the initial view.
+})();
+</script></body></html>
