@@ -2134,7 +2134,7 @@ async function loadEmployeeOwnEvents(){
  const host=$("employeeOwnEvents");if(!host)return;
  const ownResult=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme,created_at").eq("created_by",user.id).order("created_at",{ascending:false});
  const assignedResult=await sb.from("tasks").select("couple_id").eq("assigned_to",user.id);
- const hostError=ownResult.error||assignedResult.error;
+ const hostError=ownResult.error;
  const own=ownResult.data||[];
  const assignedIds=[...new Set((assignedResult.data||[]).map(t=>t.couple_id).filter(Boolean))];
  let assigned=[];
@@ -2143,8 +2143,9 @@ async function loadEmployeeOwnEvents(){
  const data=[...byId.values()].sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
  host.innerHTML="";
  const eventCount=$("employeeEventCount");
- if(hostError){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger certains événements ou affectations : "+hostError.message;return;}
+ if(hostError){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger tes événements : "+hostError.message;return;}
  if(eventCount)eventCount.textContent=data.length;
+ if(assignedResult.error){const warning=document.createElement("p");warning.className="small";warning.textContent="Les événements qui te sont confiés n’ont pas pu être vérifiés : "+assignedResult.error.message;host.appendChild(warning);}
  if(!data.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé ou reçu d’événement.");return;}
  const records=await Promise.all(data.map(async c=>{
   const [guestResult,taskResult]=await Promise.all([
