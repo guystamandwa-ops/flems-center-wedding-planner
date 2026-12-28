@@ -1031,6 +1031,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 .door-checkin-result{margin-top:20px;padding:14px;border-radius:14px;color:#f7eddb;line-height:1.5}
 .door-checkin-result.error{background:#5a211d;border:1px solid #b65d50}
 .door-checkin-result.success{background:#211b10;border:1px solid #c6a15d}
+.door-checkin-assistance{margin-top:14px;padding:16px;border:1px solid #c6a15d;border-radius:14px;background:#211b10;text-align:center;color:#f8edda}.door-checkin-assistance button{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(100deg,#b18a4d,#f0d79f);color:#17110a;font-weight:800}.door-checkin-assistance-card{margin-top:12px;padding:14px;border:1px dashed #d8bb7d;border-radius:12px;color:#f8edda;line-height:1.55}.door-checkin-assistance-card strong{color:#f4d38f}
 .door-checkin-found{font-family:Georgia,serif;font-size:1.35rem;color:#f5dfad;font-weight:700}
 .door-checkin-result.success>p:nth-child(2){letter-spacing:.18em;font-size:.8rem;color:#d8bb7d}
 .door-checkin-table{font-family:Georgia,serif;font-size:clamp(3rem,14vw,5.5rem);line-height:1.1;font-weight:700;color:#f4d38f;text-shadow:0 0 24px #d2a34d66;margin:8px 0}
@@ -1528,8 +1529,22 @@ async function loadPublicGuestCheckin(doorToken){
    const {data:lookup,error:lookupError}=await sb.rpc("find_guest_table_by_door_token",{p_door_token:doorToken,p_guest_name:fullName});
    const found=Array.isArray(lookup)?lookup[0]:lookup;
    if(lookupError||!found?.ok){
-    result.textContent=lookupError?.message||found?.message||"Impossible de retrouver votre invitation. Adressez-vous au protocole.";
+    result.replaceChildren();
     result.className="door-checkin-result error";
+    const errorText=document.createElement("p");
+    errorText.textContent=lookupError?"La recherche n’a pas pu être effectuée. Vérifiez votre connexion puis réessayez.":(found?.message||"Ce nom ne figure pas sur la liste des invités de cet événement.");
+    result.append(errorText);
+    if(!lookupError){
+     const assistance=document.createElement("div");assistance.className="door-checkin-assistance";
+     const helpButton=document.createElement("button");helpButton.type="button";helpButton.textContent="Demander l’assistance d’un protocole";
+     const helpCard=document.createElement("div");helpCard.className="door-checkin-assistance-card";helpCard.hidden=true;
+     const title=document.createElement("strong");title.textContent="Assistance demandée";
+     const details=document.createElement("p");details.textContent="Invité recherché : "+fullName;
+     const instruction=document.createElement("p");instruction.textContent="Présentez cet écran à un membre du protocole. Il vérifiera votre identité auprès de l’équipe. Votre arrivée et votre place ne seront confirmées qu’après vérification.";
+     helpCard.append(title,details,instruction);
+     helpButton.addEventListener("click",()=>{helpCard.hidden=false;helpButton.textContent="Écran d’assistance prêt à présenter";});
+     assistance.append(helpButton,helpCard);result.append(assistance);
+    }
    }else{
     result.className="door-checkin-result success";
     result.replaceChildren();
