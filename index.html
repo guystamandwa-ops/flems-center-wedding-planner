@@ -1043,7 +1043,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 .door-qr-url{overflow-wrap:anywhere;color:#5f513d}
 @media(max-width:480px){.door-checkin-card{padding:24px 18px}.door-qr-code{min-width:220px;min-height:220px}}
 </style>
-</head>
+<style id="employee-dossier-complete">#employee .employee-dossier-block{margin:12px 0;padding:15px;border:1px solid #b58a45;border-radius:13px;background:#fffdf9}#employee .employee-dossier-block h3{margin:0 0 12px;color:#765638}#employee .employee-dossier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}#employee .employee-dossier-field{display:flex;flex-direction:column;gap:5px;padding:10px;border-radius:9px;background:#f7f0e5;overflow-wrap:anywhere}#employee .employee-dossier-field strong{font-size:12px;color:#806f60}#employee .employee-dossier-row{padding:10px 0;border-bottom:1px solid #e5d8c7;overflow-wrap:anywhere}#employee .employee-dossier-row:last-child{border-bottom:0}@media(max-width:560px){#employee .employee-dossier-grid{grid-template-columns:1fr}}</style></head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
 <header><img class="brand-mark" src="./icons/flems-icon-192.png" alt="Icône Flem's Wedding"><h1>FLEM'S WEDDING</h1><p><strong>WEDDING PLANNER</strong></p><p><em>L'élégance au cœur de chaque célébration.</em></p><p>Bienvenue chez Flem's Wedding, créons ensemble des souvenirs inoubliables.</p></header>
@@ -1193,6 +1193,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <button type="button" id="employeeCreateEvent">Créer mon événement</button><div id="employeeCreateEventMessage" class="message" aria-live="polite"></div>
 </section>
 <section id="employeeOwnEventsSection"><h2>Gestion de mes événements et clients</h2><div id="employeeOwnEvents"></div></section>
+<section id="employeeWeddingDossierSection" class="hidden"><div class="row"><h2 id="employeeDossierTitle">Dossier complet</h2><button type="button" class="secondary" id="employeeDossierBack">← Retour à mes événements</button></div><div id="employeeWeddingDossier"></div></section>
 <section id="employeeMeetingsSection"><h2>Mes rendez-vous</h2><div id="employeeMeetings"></div></section><section id="employeeTasksSection"><h2>Gestion des tâches</h2><div id="myTasks"></div></section><section id="employeeProtocolMissionsSection" class="item employee-protocol-missions"><h2>Mes missions du protocole</h2><p class="small">Voici les responsabilités qui te sont confiées pour le jour J.</p><div id="employeeProtocolMissions"><p class="small">Chargement…</p></div></section><section id="employeeClientRequestsSection" class="item"><h2>Demandes des mariés</h2><p class="small">Consulte les demandes des clients de tes dossiers et réponds-leur.</p><div id="employeeClientRequests"></div></section>
 <section id="employeeAssignedSection"><h2>Dossiers des mariages qui me sont confiés</h2><div id="employeeWeddingInfo"></div></section>
 <section id="employeeGuestControlSection" class="item"><h2>Suivi des invités de mes mariages</h2><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><p class="small">Les chiffres regroupent uniquement les invités des mariages qui te sont confiés.</p><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div></section><section class="item"><h2>Contrôle des invitations · Équipe du protocole</h2><p class="small">Si tu es affecté à ce mariage par une mission du protocole, charge les invités avec Internet puis scanne leur QR code personnel. Tu ne peux contrôler que les mariages qui te sont confiés.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
@@ -2089,14 +2090,62 @@ async function addEmployeeClientFollowup(c){
  await loadEmployee();
  await loadEmployeeOwnEvents();
 }
+async function openEmployeeWeddingDossier(coupleId){
+ const host=$("employeeWeddingDossier"),section=$("employeeWeddingDossierSection"),list=$("employeeOwnEventsSection");
+ if(!host||!section)return;
+ host.innerHTML="<p class=small>Chargement du dossier complet…</p>";
+ section.classList.remove("hidden");list?.classList.add("hidden");section.scrollIntoView({behavior:"smooth",block:"start"});
+ const {data:c,error}=await sb.from("couples").select("*").eq("id",coupleId).maybeSingle();
+ if(error||!c){host.textContent="Ce dossier n’est pas accessible depuis ton compte ou n’existe plus.";return;}
+ $("employeeDossierTitle").textContent="Dossier complet · "+(c.couple_name||"Événement");
+ const labelMap={couple_name:"Couple / client",wedding_date:"Date",wedding_time:"Heure",phone:"Téléphone",email:"E-mail",venue:"Salle / lieu",venue_address:"Adresse",wedding_theme:"Thème",theme_color:"Couleur du thème",budget:"Budget",created_at:"Créé le"};
+ const ignored=new Set(["id","created_by","user_id","client_id","password","token","access_token","secret","updated_at"]);
+ const details=document.createElement("section");details.className="employee-dossier-block";
+ const heading=document.createElement("h3");heading.textContent="Informations de l’événement";details.appendChild(heading);
+ const grid=document.createElement("div");grid.className="employee-dossier-grid";
+ Object.entries(c).forEach(([key,value])=>{
+  if(ignored.has(key)||value===null||value===""||typeof value==="object")return;
+  const item=document.createElement("div");item.className="employee-dossier-field";
+  const name=document.createElement("strong");name.textContent=labelMap[key]||key.replace(/_/g," ").replace(/^./,x=>x.toUpperCase());
+  const val=document.createElement("span");val.textContent=String(value);
+  item.append(name,val);grid.appendChild(item);
+ });
+ details.appendChild(grid);host.innerHTML="";host.appendChild(details);
+ const [guestResult,taskResult]=await Promise.all([
+  sb.from("guests").select("*").eq("couple_id",coupleId).order("created_at",{ascending:true}),
+  sb.from("tasks").select("*").eq("couple_id",coupleId).order("created_at",{ascending:false})
+ ]);
+ const renderRows=(title,rows,fields,err)=>{
+  const panel=document.createElement("section");panel.className="employee-dossier-block";
+  const h=document.createElement("h3");h.textContent=title;panel.appendChild(h);
+  if(err){const p=document.createElement("p");p.className="small";p.textContent="Ces informations ne sont pas accessibles avec les autorisations actuelles.";panel.appendChild(p);}
+  else if(!rows?.length){const p=document.createElement("p");p.className="small";p.textContent="Aucune information enregistrée.";panel.appendChild(p);}
+  else rows.forEach(row=>{
+   const line=document.createElement("div");line.className="employee-dossier-row";
+   const bits=fields.map(([key,label])=>row[key]!==undefined&&row[key]!==null&&row[key]!==""?label+": "+String(row[key]):"").filter(Boolean);
+   line.textContent=bits.join(" · ")||"Enregistrement disponible";panel.appendChild(line);
+  });
+  host.appendChild(panel);
+ };
+ renderRows("Invités et accueil",guestResult.data,[["full_name","Nom"],["first_name","Prénom"],["last_name","Nom"],["phone","Téléphone"],["rsvp","Réponse"],["table_number","Table"],["checked_in_at","Arrivée"]],guestResult.error);
+ renderRows("Tâches et suivis",taskResult.data,[["title","Tâche"],["description","Détail"],["due_date","Échéance"],["is_done","Terminée"],["assigned_to","Attribuée à"]],taskResult.error);
+}
 async function loadEmployeeOwnEvents(){
  const host=$("employeeOwnEvents");if(!host)return;
- const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme").eq("created_by",user.id).order("created_at",{ascending:false});
+ const ownResult=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme,created_at").eq("created_by",user.id).order("created_at",{ascending:false});
+ const assignedResult=await sb.from("tasks").select("couple_id").eq("assigned_to",user.id);
+ const hostError=ownResult.error||assignedResult.error;
+ const own=ownResult.data||[];
+ const assignedIds=[...new Set((assignedResult.data||[]).map(t=>t.couple_id).filter(Boolean))];
+ let assigned=[];
+ if(assignedIds.length){const result=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme,created_at").in("id",assignedIds);assigned=result.data||[];}
+ const byId=new Map();[...own,...assigned].forEach(c=>byId.set(c.id,c));
+ const data=[...byId.values()].sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
  host.innerHTML="";
  const eventCount=$("employeeEventCount");
- if(error){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger tes événements : "+error.message;return;}
- if(eventCount)eventCount.textContent=(data||[]).length;
- if(!data?.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé d’événement.");return;}
+ if(hostError){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger certains événements ou affectations : "+hostError.message;return;}
+ if(eventCount)eventCount.textContent=data.length;
+ if(!data.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé ou reçu d’événement.");return;}
  const records=await Promise.all(data.map(async c=>{
   const [guestResult,taskResult]=await Promise.all([
    sb.from("guests").select("id,rsvp,checked_in_at,checked_in_method,checked_in_by,checked_in_by_name,table_number").eq("couple_id",c.id),
@@ -2135,6 +2184,7 @@ async function loadEmployeeOwnEvents(){
   const actions=document.createElement("div");actions.className="actions employee-wedding-actions";
   if(c.phone)actions.appendChild(actionButton("Contacter sur WhatsApp","",()=>contactEmployeeClient(c)));
   actions.appendChild(actionButton("Ajouter un suivi","edit",()=>addEmployeeClientFollowup(c)));
+  actions.appendChild(actionButton("Ouvrir le dossier complet","",()=>openEmployeeWeddingDossier(c.id)));
   const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests({couple_id:c.id},card,guestButton));
   actions.appendChild(guestButton);
   actions.appendChild(actionButton("Modifier le dossier","edit",()=>editEmployeeEvent(c)));
@@ -2142,6 +2192,8 @@ async function loadEmployeeOwnEvents(){
   card.appendChild(actions);host.appendChild(card);
  });
 }
+
+document.getElementById("employeeDossierBack")?.addEventListener("click",()=>{document.getElementById("employeeWeddingDossierSection")?.classList.add("hidden");document.getElementById("employeeOwnEventsSection")?.classList.remove("hidden");document.getElementById("employeeOwnEventsSection")?.scrollIntoView({behavior:"smooth",block:"start"});});
 
 function watchMeetingResponses(){
  if(role!=="owner"||meetingResponseChannel)return;
