@@ -2557,48 +2557,33 @@ async function renderIncidentPanel(targetId,eventOptions){
  await load();
 }
 function downloadGuestPass(g,clientMode=false,qrHost=null){
- if(!g?.invitation_token){say("appMsg","Le code d’invitation de cet invité est introuvable. Actualise la liste des invités.","error");return;}
- const qrCanvas=qrHost?.querySelector("canvas");
- const qrImage=qrHost?.querySelector("img");
- let qrData=null;
  try{
-  if(qrCanvas)qrData=qrCanvas.toDataURL("image/png");
-  else if(qrImage?.src?.startsWith("data:"))qrData=qrImage.src;
-  if(!qrData)throw new Error("Le QR code de cette fiche n’est pas encore prêt. Actualise la liste des invités.");
+  if(!g?.invitation_token)throw new Error("Le code d’invitation de cet invité est introuvable.");
+  const qrCanvas=qrHost?.querySelector("canvas"),qrImage=qrHost?.querySelector("img");
+  const qrSource=qrCanvas||(qrImage?.complete&&qrImage.naturalWidth>0?qrImage:null);
+  if(!qrSource)throw new Error("Le QR code de cette fiche n’est pas encore prêt. Actualise la liste des invités.");
   const couple=clientMode?currentClientCouple:couples.find(c=>c.id===$("gCouple")?.value);
   const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=720;
-  const ctx=canvas.getContext("2d");
-  if(!ctx)throw new Error("Impossible de préparer le pass sur cet appareil.");
+  const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Impossible de préparer le pass sur cet appareil.");
   const bg=ctx.createLinearGradient(0,0,1200,720);bg.addColorStop(0,"#090909");bg.addColorStop(.58,"#211b12");bg.addColorStop(1,"#090909");
-  ctx.fillStyle=bg;ctx.fillRect(0,0,1200,720);
-  ctx.strokeStyle="#c9a45d";ctx.lineWidth=5;ctx.strokeRect(24,24,1152,672);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1200,720);ctx.strokeStyle="#c9a45d";ctx.lineWidth=5;ctx.strokeRect(24,24,1152,672);
   ctx.strokeStyle="#c9a45d88";ctx.lineWidth=1;ctx.strokeRect(42,42,1116,660);
   ctx.fillStyle="#d8bb7d";ctx.textAlign="left";ctx.font="600 30px Georgia";ctx.fillText("FLEM’S WEDDING",76,105);
   ctx.font="20px Arial";ctx.fillStyle="#f3e7cf";ctx.fillText("PASS PERSONNEL · ACCÈS À LA CÉRÉMONIE",76,145);
-  ctx.fillStyle="#c9a45d";ctx.fillRect(76,175,570,2);
-  ctx.fillStyle="#f8f1e5";ctx.font="26px Arial";ctx.fillText(couple?.couple_name||"Cérémonie",76,235);
+  ctx.fillStyle="#c9a45d";ctx.fillRect(76,175,570,2);ctx.fillStyle="#f8f1e5";ctx.font="26px Arial";ctx.fillText(couple?.couple_name||"Cérémonie",76,235);
   ctx.fillStyle="#d8bb7d";ctx.font="20px Arial";ctx.fillText("INVITÉ(E)",76,300);
-  const guestName=String(g.full_name||"Invité");
-  ctx.fillStyle="#fffaf0";ctx.font="bold 43px Georgia";ctx.fillText(guestName.length>25?guestName.slice(0,24)+"…":guestName,76,355);
+  const guestName=String(g.full_name||"Invité");ctx.fillStyle="#fffaf0";ctx.font="bold 43px Georgia";ctx.fillText(guestName.length>25?guestName.slice(0,24)+"…":guestName,76,355);
   ctx.fillStyle="#e7dcc8";ctx.font="23px Arial";ctx.fillText("Réponse : "+(g.rsvp||"En attente"),76,420);
   ctx.fillText("Table : "+(g.table_number||"Non attribuée"),76,465);
-  const date=couple?.wedding_date?dateForPdf(couple.wedding_date):"Date à confirmer";
-  ctx.fillText("Date : "+date,76,510);
+  ctx.fillText("Date : "+(couple?.wedding_date?dateForPdf(couple.wedding_date):"Date à confirmer"),76,510);
   ctx.fillStyle="#d8bb7d";ctx.font="18px Arial";ctx.fillText("N° INVITATION : "+String(g.invitation_token).slice(0,8).toUpperCase(),76,585);
   ctx.fillStyle="#f3e7cf";ctx.font="16px Arial";ctx.fillText("Présentez ce QR code à l’équipe d’accueil le jour J.",76,635);
-  ctx.fillStyle="#ffffff";ctx.fillRect(780,175,340,340);
-  const qrImg=new Image();qrImg.onload=()=>{
-   try{
-    ctx.drawImage(qrImg,800,195,300,300);
-    ctx.textAlign="center";ctx.fillStyle="#d8bb7d";ctx.font="bold 22px Arial";ctx.fillText("PRÉSENTEZ CE PASS À L’ENTRÉE",950,565);
-    const dataUrl=canvas.toDataURL("image/png");
-    const link=document.createElement("a");link.href=dataUrl;link.download="Pass-Flems-"+safeFilePart(guestName)+".png";link.style.display="none";
-    document.body.appendChild(link);link.click();link.remove();
-    say("appMsg","Pass personnel préparé pour "+guestName+". Si le téléchargement ne démarre pas, ouvre le QR de la fiche et enregistre l’image.");
-   }catch(error){console.error("Pass invité:",error);say("appMsg","Téléchargement impossible : "+(error?.message||"erreur de création du pass."),"error");}
-  };
-  qrImg.onerror=()=>say("appMsg","Impossible de lire le QR code de la fiche. Actualise la liste des invités.","error");
-  qrImg.src=qrData;
+  ctx.fillStyle="#fff";ctx.fillRect(780,175,340,340);ctx.drawImage(qrSource,800,195,300,300);
+  ctx.textAlign="center";ctx.fillStyle="#d8bb7d";ctx.font="bold 22px Arial";ctx.fillText("PRÉSENTEZ CE PASS À L’ENTRÉE",950,565);
+  const dataUrl=canvas.toDataURL("image/png");if(!dataUrl.startsWith("data:image/png"))throw new Error("La création du fichier PNG a échoué.");
+  const link=document.createElement("a");link.href=dataUrl;link.download="Pass-Flems-"+safeFilePart(guestName)+".png";link.style.display="none";
+  document.body.appendChild(link);link.click();link.remove();
+  say("appMsg","Téléchargement du pass lancé pour "+guestName+".");
  }catch(error){console.error("Téléchargement du pass invité :",error);say("appMsg","Téléchargement impossible : "+(error?.message||"vérifie le QR code de la fiche."),"error");}
 }
 function renderGuests(z,data,canManage,clientMode=false){
