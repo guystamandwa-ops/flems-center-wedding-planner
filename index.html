@@ -941,6 +941,35 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 }
 </style>
 
+<style id="flems-door-self-checkin-v1">
+#publicGuestCheckin{min-height:100vh;padding:24px 14px;background:radial-gradient(circle at top,#3a2a16 0,#100e0b 48%,#050505 100%);color:#f8f0df;display:flex;align-items:center;justify-content:center}
+#publicGuestCheckin.hidden{display:none}
+.door-checkin-card{width:min(100%,560px);margin:20px auto;padding:30px 24px;border:1px solid #b99654;border-radius:24px;background:linear-gradient(145deg,#17140f,#090909);box-shadow:0 20px 70px #0009;text-align:center}
+.door-checkin-card .public-brand-mark{width:68px;height:68px;object-fit:contain}
+.door-checkin-kicker{color:#d8bb7d;letter-spacing:.16em;font-size:.75rem;font-weight:700}
+.door-checkin-card h1{font-family:Georgia,serif;color:#f4dfb1;font-size:clamp(1.8rem,6vw,2.6rem);margin:12px 0}
+.door-checkin-couple{font-family:Georgia,serif;color:#d8bb7d;font-size:1.25rem}
+.door-checkin-card .small{color:#d9cfbd;line-height:1.6}
+.door-checkin-form{text-align:left;margin-top:24px}
+.door-checkin-form label{display:block;color:#ead9b7;margin:14px 0 7px}
+.door-checkin-form input{width:100%;box-sizing:border-box;padding:15px;border-radius:12px;border:1px solid #8b7044;background:#fffaf1;color:#211a10;font-size:1rem}
+.door-checkin-form button{width:100%;margin-top:22px;background:linear-gradient(100deg,#b18a4d,#f0d79f);color:#17110a;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:1rem}
+.door-checkin-form button:disabled{opacity:.65}
+.door-checkin-result{margin-top:20px;padding:14px;border-radius:14px;color:#f7eddb;line-height:1.5}
+.door-checkin-result.error{background:#5a211d;border:1px solid #b65d50}
+.door-checkin-result.success{background:#211b10;border:1px solid #c6a15d}
+.door-checkin-found{font-family:Georgia,serif;font-size:1.35rem;color:#f5dfad;font-weight:700}
+.door-checkin-result.success>p:nth-child(2){letter-spacing:.18em;font-size:.8rem;color:#d8bb7d}
+.door-checkin-table{font-family:Georgia,serif;font-size:clamp(3rem,14vw,5.5rem);line-height:1.1;font-weight:700;color:#f4d38f;text-shadow:0 0 24px #d2a34d66;margin:8px 0}
+.door-checkin-instruction{font-size:1rem}
+.door-checkin-foot{font-size:.8rem;color:#c8bda9;margin-top:24px}
+.door-qr-admin{border:1px solid #c6a15d;background:linear-gradient(145deg,#17140f,#fffaf1)}
+.door-qr-preview{background:#fffaf1;color:#241b10;border:1px dashed #c6a15d;border-radius:14px;padding:16px;text-align:center;margin:12px 0}
+.door-qr-code{display:inline-flex;background:white;padding:12px;border-radius:10px;min-width:260px;min-height:260px;align-items:center;justify-content:center}
+.door-qr-title{font-weight:800;color:#765526}
+.door-qr-url{overflow-wrap:anywhere;color:#5f513d}
+@media(max-width:480px){.door-checkin-card{padding:24px 18px}.door-qr-code{min-width:220px;min-height:220px}}
+</style>
 </head>
 <body>
 <div id="flemsLaunchScreen" aria-label="Bienvenue chez Flem's Wedding" role="status"><div class="flems-launch-inner"><div class="flems-launch-emblem"><img src="./icons/flems-icon-192.png" alt="Flem's Wedding"></div><div class="flems-launch-kicker">FLEM'S WEDDING PRÉSENTE</div><div class="flems-launch-title">Wedding Planner</div><div class="flems-launch-subtitle">L’élégance au cœur de chaque célébration.</div><div class="flems-launch-rule"></div><p class="flems-launch-voice-status" id="flemsLaunchVoiceStatus" aria-live="polite">Bienvenue chez Flem's Wedding.</p><button type="button" class="flems-launch-voice-button" id="flemsLaunchVoiceButton">▶ Écouter le message d’accueil</button></div></div>
@@ -971,6 +1000,14 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <section id="ownerEventsPanel" class="hidden"><div class="row"><h2>Gérer tous mes événements</h2><button type="button" class="secondary" id="hideOwnerEvents">Fermer</button></div><div id="ownerEventsList"></div><section id="ownerWeddingFocus" class="hidden" style="margin-top:14px;background:#fbf7f0;border:1px solid var(--border);border-radius:14px;padding:15px"><div class="row"><div><div class="small">ÉVÉNEMENT SÉLECTIONNÉ</div><h3 id="ownerWeddingFocusName" style="margin:5px 0">Choisir un mariage</h3><p id="ownerWeddingFocusDate" class="small"></p></div><button type="button" class="secondary" id="ownerWeddingFocusClose">Fermer</button></div><div id="ownerWeddingFocusClock" class="next-clock" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0"></div><p id="ownerWeddingFocusNote" class="small"></p><div class="actions"><button type="button" class="secondary" id="ownerWeddingPrev">Événement précédent</button><button type="button" class="secondary" id="ownerWeddingNext">Événement suivant</button><button type="button" id="ownerWeddingOpenFile">Ouvrir le dossier complet</button><button type="button" class="edit" id="ownerWeddingEdit">Modifier cet événement</button></div></section></section>
 <section><h2>1. Nos couples</h2><label for="cName">Nom du couple</label><input id="cName" placeholder="Ex. Marie et Jean"><label for="cDate">Date du mariage</label><input id="cDate" type="date"><label for="cTime">Heure de début de la cérémonie</label><input id="cTime" type="time"><label for="cPhone">Téléphone</label><input id="cPhone" type="tel" placeholder="+243..."><label for="cEmail">E-mail</label><input id="cEmail" type="email"><label for="cVenue">Nom du lieu du mariage</label><input id="cVenue" placeholder="Ex. Salle des fêtes"><label for="cVenueAddress">Adresse complète du lieu</label><input id="cVenueAddress" placeholder="Adresse, commune, ville, pays"><label for="cWeddingTheme">Thème de la cérémonie</label><select id="cWeddingTheme"><option value="">Choisir un thème</option><option value="Soirée dansante">💃 Soirée dansante</option><option value="Soirée blanche">🤍 Soirée blanche</option><option value="Garden chic">🌿 Garden chic</option><option value="Black tie">🖤 Black tie</option><option value="Soirée tropicale">🌴 Soirée tropicale</option><option value="Soirée royale">👑 Soirée royale</option><option value="Ambiance bohème">🌾 Ambiance bohème</option><option value="Soirée glamour">✨ Soirée glamour</option></select><label for="cInitialPhotos">Photos des mariés (obligatoires pour préparer leur invitation)</label><input id="cInitialPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required><p class="small">Sélectionne les photos reçues du couple. Elles seront enregistrées immédiatement et présentées avec une animation élégante sur l’invitation des invités. JPG, PNG ou WEBP · 5 Mo maximum par photo.</p><div id="cInitialPhotosPreview" class="photo-grid"></div><button id="addCouple">Créer le dossier du couple et enregistrer les photos</button><div id="couples"></div></section>
 <div class="grid"><section><h2>2. Liste des invités</h2><label for="gCouple">Choisir un couple</label><select id="gCouple"></select><label for="gName">Nom de l'invité</label><input id="gName" placeholder="Nom et prénom"><label for="gPhone">Téléphone</label><input id="gPhone" type="tel"><label for="gRsvp">Réponse</label><select id="gRsvp"><option>En attente</option><option>Présent</option><option>Absent</option></select><label for="gTable">Numéro de table</label><input id="gTable" placeholder="Ex. Table 4"><button id="addGuest">Ajouter l'invité</button><div class="actions pdf-actions"><button type="button" class="secondary" id="exportGuestPdf">Télécharger la liste des invités en PDF</button><button type="button" id="exportDrinksPdf">Télécharger le récapitulatif des boissons en PDF</button></div><div id="guestEntryStats" class="stats" aria-live="polite"></div><div id="ownerWeddingDayControl" class="wedding-day-control"></div><div id="ownerIncidentPanel" class="wedding-day-incidents"></div><div id="guests"></div>
+<section class="item door-qr-admin">
+<h3>QR code d’accueil à installer à la porte</h3>
+<p class="small">Choisis le mariage, génère son QR code commun et imprime-le pour le placer à l’entrée. Chaque invité pourra le scanner avec l’appareil photo de son téléphone, saisir son prénom et son nom, puis découvrir sa table.</p>
+<div id="doorQrAdminPreview" class="door-qr-preview"><p class="small">Choisis un mariage pour préparer le QR code de la porte.</p></div>
+<button type="button" id="doorQrAdminGenerate">Générer le QR code de la porte</button>
+<button type="button" class="secondary" id="doorQrAdminDownload" disabled>Télécharger le QR code à imprimer</button>
+<div id="doorQrAdminMessage" class="message" aria-live="polite"></div>
+</section>
 <section class="item"><h3>Contrôle des invitations par QR code</h3>
 <p class="small">Charge d’abord la liste des invités avec Internet. Elle sera conservée sur cet appareil pour rechercher les invitations déjà synchronisées, même hors connexion.</p>
 <button type="button" id="startOwnerQrScan">Ouvrir le scanner</button>
@@ -1076,6 +1113,24 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
     </section>
     <section><h2>Messages de félicitations</h2><div id="publicGuestbookMessages"></div></section>
   </div>
+</div>
+<div id="publicGuestCheckin" class="hidden">
+<section class="door-checkin-card">
+<img class="public-brand-mark" src="./icons/flems-icon-192.png" alt="Flem's Wedding">
+<p class="door-checkin-kicker">FLEM’S WEDDING · ACCUEIL DES INVITÉS</p>
+<h1>Bienvenue à la célébration</h1>
+<p id="doorCheckinCouple" class="door-checkin-couple">Votre événement</p>
+<p class="small">Saisissez votre prénom et votre nom exactement comme ils figurent sur votre invitation. Nous vous indiquerons votre table.</p>
+<form id="doorCheckinForm" class="door-checkin-form">
+<label for="doorCheckinFirstName">Votre prénom</label>
+<input id="doorCheckinFirstName" name="given-name" autocomplete="given-name" maxlength="60" required placeholder="Ex. Marie">
+<label for="doorCheckinLastName">Votre nom</label>
+<input id="doorCheckinLastName" name="family-name" autocomplete="family-name" maxlength="60" required placeholder="Ex. Kabeya">
+<button type="submit" id="doorCheckinSubmit">Trouver ma table</button>
+</form>
+<div id="doorCheckinResult" class="door-checkin-result" aria-live="polite"></div>
+<p class="door-checkin-foot">Besoin d’aide ? Notre équipe du protocole est à votre disposition à l’entrée.</p>
+</section>
 </div>
 <div id="publicInvitationView" class="hidden">
 <div class="invitation-romance-decor" aria-hidden="true"><div class="invitation-side-flowers invitation-side-flowers-left">🌸<br>🌿<br>🌷<br>🌿<br>🌺</div><div class="invitation-side-flowers invitation-side-flowers-right">🌺<br>🌿<br>🌷<br>🌿<br>🌸</div><div class="invitation-floating-hearts"><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span></div></div><div id="invitationWelcomeScreen" class="invitation-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="invitationWelcomeTitle">
@@ -1295,7 +1350,65 @@ async function startQrScanner(videoId,resultId){
  try{await scanner.start();}catch(e){stopQrScanner();say(resultId,"Impossible d’ouvrir la caméra. Autorise l’accès à la caméra et vérifie que le site est en HTTPS. "+(e.message||""),"error");}
 }
 
-function page(id){["auth","employeeRegistration","loading","app","publicGuestbookView","publicInvitationView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
+async function loadPublicGuestCheckin(coupleId){
+ const heading=$("doorCheckinCouple"),form=$("doorCheckinForm"),result=$("doorCheckinResult"),submit=$("doorCheckinSubmit");
+ heading.textContent="Chargement de votre événement…";result.textContent="";
+ const {data,error}=await sb.from("couples").select("couple_name").eq("id",coupleId).maybeSingle();
+ if(error||!data){heading.textContent="Événement indisponible";form.hidden=true;result.textContent="Ce QR code d’accueil n’est pas valide. Adressez-vous au protocole.";result.className="door-checkin-result error";return;}
+ heading.textContent=data.couple_name||"Votre événement";
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const first=$("doorCheckinFirstName").value.trim(),last=$("doorCheckinLastName").value.trim();
+  const fullName=[first,last].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+  if(first.length<2||last.length<2){result.textContent="Veuillez saisir votre prénom et votre nom.";result.className="door-checkin-result error";return;}
+  submit.disabled=true;submit.textContent="Recherche…";result.textContent="Recherche de votre invitation…";result.className="door-checkin-result";
+  try{
+   const {data:lookup,error:lookupError}=await sb.rpc("find_guest_table_for_door",{p_couple_id:coupleId,p_guest_name:fullName});
+   const found=Array.isArray(lookup)?lookup[0]:lookup;
+   if(lookupError||!found?.ok){
+    result.textContent=lookupError?.message||found?.message||"Impossible de retrouver votre invitation. Adressez-vous au protocole.";
+    result.className="door-checkin-result error";
+   }else{
+    result.className="door-checkin-result success";
+    result.replaceChildren();
+    const welcome=document.createElement("p");welcome.className="door-checkin-found";welcome.textContent="Bienvenue, "+found.guest_name+" !";
+    const label=document.createElement("p");label.textContent="VOTRE TABLE";
+    const table=document.createElement("div");table.className="door-checkin-table";table.textContent=found.table_assigned?found.table_number:"À confirmer";
+    const instruction=document.createElement("p");instruction.className="door-checkin-instruction";
+    instruction.textContent=found.table_assigned?"Veuillez annoncer « "+found.table_number+" » au protocole. Notre équipe vous accompagnera jusqu’à votre place.":"Votre place n’a pas encore été attribuée. Présentez-vous au protocole, qui vous aidera.";
+    result.append(welcome,label,table,instruction);
+   }
+  }catch(e){result.textContent="La recherche n’a pas abouti. Vérifiez votre connexion puis réessayez.";result.className="door-checkin-result error";}
+  finally{submit.disabled=false;submit.textContent="Trouver ma table";}
+ };
+}
+function renderDoorQrAdmin(){
+ const host=$("doorQrAdminPreview"),download=$("doorQrAdminDownload"),button=$("doorQrAdminGenerate");
+ if(!host||!button)return;
+ const coupleId=$("gCouple")?.value;
+ host.replaceChildren();download.disabled=true;
+ if(!coupleId){const p=document.createElement("p");p.className="small";p.textContent="Choisis d’abord un mariage dans la liste des invités.";host.appendChild(p);return;}
+ const url=location.origin+location.pathname+"?door="+encodeURIComponent(coupleId);
+ const title=document.createElement("p");title.className="door-qr-title";title.textContent="QR CODE D’ACCUEIL · "+nameOf(coupleId);host.appendChild(title);
+ const qr=document.createElement("div");qr.className="door-qr-code";host.appendChild(qr);
+ if(!window.QRCode){qr.textContent="Générateur QR indisponible. Recharge avec Internet.";return;}
+ new QRCode(qr,{text:url,width:260,height:260,colorDark:"#17130d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+ const link=document.createElement("p");link.className="small door-qr-url";link.textContent=url;host.appendChild(link);
+ download.disabled=false;
+ download.onclick=()=>{
+  const canvas=qr.querySelector("canvas"),img=qr.querySelector("img");
+  let dataUrl=null;
+  if(canvas)dataUrl=canvas.toDataURL("image/png");
+  else if(img?.src?.startsWith("data:"))dataUrl=img.src;
+  if(!dataUrl){say("doorQrAdminMessage","Le QR code n’est pas encore prêt. Réessaie.","error");return;}
+  const a=document.createElement("a");a.href=dataUrl;a.download="QR-Accueil-Flems-"+safeFilePart(nameOf(coupleId))+".png";document.body.appendChild(a);a.click();a.remove();
+  say("doorQrAdminMessage","QR code prêt à être imprimé et installé à l’entrée.");
+ };
+ button.textContent="Actualiser le QR code";
+ say("doorQrAdminMessage","QR code prêt. Télécharge-le puis imprime-le pour la porte.");
+}
+
+function page(id){["auth","employeeRegistration","loading","app","publicGuestbookView","publicInvitationView","publicGuestCheckin"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 function view(id){["owner","client","employee"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 function opt(s,v,t){const o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o);}
 function nameOf(id){return couples.find(c=>c.id===id)?.couple_name||"Mariage";}
@@ -1518,6 +1631,8 @@ async function start(){
  const params=new URLSearchParams(location.search);
  const employeeInviteToken=params.get("employee_invite");
  if(employeeInviteToken){page("employeeRegistration");$("employeeRegisterName").focus();return;}
+ const doorCoupleId=params.get("door");
+ if(doorCoupleId){page("publicGuestCheckin");await loadPublicGuestCheckin(doorCoupleId);return;}
  const invitationToken=params.get("invitation");
  if(invitationToken){page("publicInvitationView");await loadPublicInvitation(invitationToken);return;}
  const publicToken=params.get("livre");
@@ -2780,6 +2895,8 @@ if($("clientPhotoUpload"))$("clientPhotoUpload").addEventListener("change",()=>u
 
 $("login").addEventListener("click",login);$("forgot").addEventListener("click",forgot);$("savePass").addEventListener("click",savePassword);$("changeOwnPassword")?.addEventListener("click",changeOwnPassword);$("logout").addEventListener("click",logout);
 $("inviteClientButton")?.addEventListener("click",inviteClientAccount);$("inviteEmployeeButton")?.addEventListener("click",inviteEmployeeAccount);$("employeeRegistrationForm")?.addEventListener("submit",completeEmployeeRegistration);$("employeeCreateEvent")?.addEventListener("click",createEmployeeEvent);$("refreshClientAccounts")?.addEventListener("click",loadClientAccounts);
+$("doorQrAdminGenerate")?.addEventListener("click",renderDoorQrAdmin);
+$("gCouple")?.addEventListener("change",renderDoorQrAdmin);
 $("startOwnerQrScan")?.addEventListener("click",()=>startQrScanner("ownerQrVideo","ownerQrResult"));
 $("stopOwnerQrScan")?.addEventListener("click",stopQrScanner);
 $("startClientQrScan")?.addEventListener("click",()=>startQrScanner("clientQrVideo","clientQrResult"));
