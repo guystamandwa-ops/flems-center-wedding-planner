@@ -470,6 +470,24 @@ footer{color:#bcae95}
 #owner .owner-couple-actions button{flex:1 1 130px;min-height:38px}
 @media(max-width:480px){#owner .owner-couple-cover{width:64px;height:64px;flex-basis:64px}#owner .owner-couple-identity h3{font-size:17px}}
 </style>
+<style id="flems-employee-command-nav">
+#employee .owner-hero{margin:0 0 14px;padding:24px 20px;background:linear-gradient(120deg,#17120f,#30202b 62%,#80613c);border:1px solid #b38b52;border-radius:18px;color:#fffaf1;box-shadow:0 12px 30px #35233320}
+#employee .owner-hero h2{margin:8px 0;color:#f8e8c4;font:600 clamp(23px,4vw,32px) Georgia,serif}
+#employee .owner-hero p{margin:0;color:#f0e5d7}
+#employee .owner-eyebrow{font-size:10px;letter-spacing:2px;color:#e6c98f;font-weight:700}
+#employee .employee-command-nav{margin:12px 0 20px;padding:18px;background:linear-gradient(135deg,#30202b,#513b3b 62%,#80613c);border:1px solid #b38b52;border-radius:18px;color:#fffaf1;box-shadow:0 12px 30px #35233320}
+#employee .owner-command-heading>span{font-size:10px;letter-spacing:2px;color:#e6c98f;font-weight:700}
+#employee .owner-command-heading p{margin:5px 0 14px;color:#f0e5d7;font-size:13px}
+#employee .owner-command-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#employee .owner-command-grid a{display:flex;flex-direction:column;gap:4px;min-height:82px;padding:11px;text-decoration:none;color:#44343b;background:#fffaf2;border:1px solid #e7d5b8;border-radius:12px;transition:transform .18s,box-shadow .18s}
+#employee .owner-command-grid a:active{transform:scale(.98)}
+#employee .owner-command-grid a>span{color:#a77d43;font-size:19px;line-height:1}
+#employee .owner-command-grid strong{font-size:13px;color:#49343c}
+#employee .owner-command-grid small{font-size:10px;line-height:1.35;color:#776a66}
+#employee [id$="Section"],#employee #employeeCreateEventPanel{scroll-margin-top:18px}
+@media(max-width:650px){#employee .employee-command-nav{padding:14px}#employee .owner-command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#employee .owner-command-grid a{min-height:78px;padding:10px}}
+@media(prefers-reduced-motion:reduce){#employee .owner-command-grid a{transition:none}}
+</style>
 <style id="flems-owner-command-nav">
 #owner .owner-command-nav{margin:12px 0 20px;padding:18px;background:linear-gradient(135deg,#30202b,#513b3b 62%,#80613c);border:1px solid #b38b52;border-radius:18px;color:#fffaf1;box-shadow:0 12px 30px #35233320}
 #owner .owner-command-heading>span{font-size:10px;letter-spacing:2px;color:#e6c98f;font-weight:700}
@@ -1124,7 +1142,19 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 </section>
 </div>
 <div id="employee" class="hidden">
-<section><div class="stats"><div class="stat"><strong id="employeeEventCount">0</strong>Mes événements</div><div class="stat"><strong id="employeeTaskCount">0</strong>Tâches à suivre</div><div class="stat"><strong>Flem’s</strong>Gestion professionnelle</div></div><h2>Tableau de bord · Espace employé</h2><p class="small">Bienvenue dans votre espace de gestion. Retrouvez ici vos événements, vos clients et vos outils d’organisation. Vos dossiers restent privés et accessibles uniquement depuis votre compte.</p><h2>Créer un événement</h2>
+<div class="owner-hero"><div class="owner-eyebrow">FLEM'S WEDDING · ESPACE PRIVÉ</div><h2>Votre espace de gestion</h2><p>L’élégance au cœur de chaque célébration.</p></div>
+<nav class="owner-command-nav employee-command-nav" aria-label="Navigation rapide de l’espace de gestion">
+  <div class="owner-command-heading"><span>VOTRE CENTRE DE PILOTAGE</span><p>Retrouvez rapidement vos mariages, vos clients et vos outils de travail.</p></div>
+  <div class="owner-command-grid">
+    <a href="#employeeCreateEventPanel"><span>＋</span><strong>Créer un événement</strong><small>Ouvrir un nouveau dossier</small></a>
+    <a href="#employeeOwnEventsSection"><span>♡</span><strong>Mes événements</strong><small>Consulter et modifier mes mariages</small></a>
+    <a href="#employeeMeetingsSection"><span>◷</span><strong>Mes rendez-vous</strong><small>Voir les rencontres programmées</small></a>
+    <a href="#employeeTasksSection"><span>☷</span><strong>Mes tâches</strong><small>Suivre les missions attribuées</small></a>
+    <a href="#employeeAssignedSection"><span>♧</span><strong>Mariages confiés</strong><small>Consulter les dossiers partagés</small></a>
+    <a href="#employeeGuestControlSection"><span>▣</span><strong>Accueil & invités</strong><small>Suivi des arrivées et contrôle QR</small></a>
+  </div>
+</nav>
+<section><div class="stats"><div class="stat"><strong id="employeeEventCount">0</strong>Mes événements</div><div class="stat"><strong id="employeeTaskCount">0</strong>Tâches à suivre</div><div class="stat"><strong>Flem’s</strong>Gestion professionnelle</div></div><h2>Tableau de bord · Espace administrateur</h2><p class="small">Bienvenue dans votre espace de gestion. Retrouvez ici vos événements, vos clients et vos outils d’organisation. Vos dossiers restent privés et accessibles uniquement depuis votre compte.</p><h2 id="employeeCreateEventPanel">Créer un événement</h2>
 <label for="employeeCoupleName">Nom du couple / client</label><input id="employeeCoupleName" placeholder="Ex. Marie et Jean">
 <label for="employeeWeddingDate">Date de l’événement</label><input id="employeeWeddingDate" type="date"><label for="employeeWeddingTime">Heure de début de la cérémonie</label><input id="employeeWeddingTime" type="time">
 <label for="employeeClientPhone">Téléphone du client (facultatif)</label><input id="employeeClientPhone" type="tel" placeholder="+243...">
@@ -1134,10 +1164,10 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <label for="employeeWeddingTheme">Thème de la soirée</label><select id="employeeWeddingTheme"><option value="">Choisir un thème</option><option>Soirée dansante</option><option>Soirée blanche</option><option>Garden chic</option><option>Black tie</option><option>Soirée tropicale</option><option>Soirée royale</option><option>Ambiance bohème</option><option>Soirée glamour</option></select>
 <button type="button" id="employeeCreateEvent">Créer mon événement</button><div id="employeeCreateEventMessage" class="message" aria-live="polite"></div>
 </section>
-<section><h2>Gestion de mes événements et clients</h2><div id="employeeOwnEvents"></div></section>
-<section><h2>Mes rendez-vous</h2><div id="employeeMeetings"></div></section><section><h2>Gestion des tâches</h2><div id="myTasks"></div></section>
-<section><h2>Dossiers des mariages qui me sont confiés</h2><div id="employeeWeddingInfo"></div></section>
-<section class="item"><h2>Suivi des invités de mes mariages</h2><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><p class="small">Les chiffres regroupent uniquement les invités des mariages qui te sont confiés.</p><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div></section><section class="item"><h2>Contrôle des invitations par QR code</h2><p class="small">Charge les invités de tes mariages avec Internet avant le contrôle. Les invitations déjà synchronisées pourront ensuite être recherchées hors connexion.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
+<section id="employeeOwnEventsSection"><h2>Gestion de mes événements et clients</h2><div id="employeeOwnEvents"></div></section>
+<section id="employeeMeetingsSection"><h2>Mes rendez-vous</h2><div id="employeeMeetings"></div></section><section id="employeeTasksSection"><h2>Gestion des tâches</h2><div id="myTasks"></div></section>
+<section id="employeeAssignedSection"><h2>Dossiers des mariages qui me sont confiés</h2><div id="employeeWeddingInfo"></div></section>
+<section id="employeeGuestControlSection" class="item"><h2>Suivi des invités de mes mariages</h2><div id="employeeGuestEntryStats" class="stats" aria-live="polite"></div><p class="small">Les chiffres regroupent uniquement les invités des mariages qui te sont confiés.</p><div id="employeeWeddingDayControl" class="wedding-day-control"></div><div id="employeeIncidentPanel" class="wedding-day-incidents"></div></section><section class="item"><h2>Contrôle des invitations par QR code</h2><p class="small">Charge les invités de tes mariages avec Internet avant le contrôle. Les invitations déjà synchronisées pourront ensuite être recherchées hors connexion.</p><button type="button" id="startEmployeeQrScan">Ouvrir le scanner</button><button type="button" class="secondary" id="stopEmployeeQrScan">Arrêter le scanner</button><video id="employeeQrVideo" playsinline style="width:100%;max-width:420px;display:none;border-radius:12px;margin-top:10px"></video><div id="employeeQrResult" class="message" aria-live="polite"></div></section></div>
 </div>
 <div id="ceremonyThemeShowcase" class="ceremony-theme-showcase" hidden role="dialog" aria-modal="true" aria-labelledby="ceremonyShowcaseTitle"><button type="button" class="ceremony-showcase-close" id="closeCeremonyShowcase" aria-label="Fermer">×</button><div class="ceremony-showcase-card"><div class="ceremony-showcase-kicker">FLEM’S WEDDING · AMBIANCE DE LA CÉRÉMONIE</div><div id="ceremonyShowcaseScene" class="ceremony-showcase-scene"><span id="ceremonyShowcaseIcon" class="ceremony-showcase-icon"></span><span class="ceremony-showcase-spark">✦</span></div><h2 id="ceremonyShowcaseTitle"></h2><p id="ceremonyShowcaseDescription"></p><div class="ceremony-showcase-color"><span id="ceremonyShowcaseColorDot"></span><span id="ceremonyShowcaseColorName"></span></div></div></div>
 <div id="publicGuestbookView" class="hidden">
@@ -2015,7 +2045,9 @@ async function loadEmployeeOwnEvents(){
  const host=$("employeeOwnEvents");if(!host)return;
  const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme").eq("created_by",user.id).order("created_at",{ascending:false});
  host.innerHTML="";
- if(error){host.textContent="Impossible de charger tes événements : "+error.message;return;}
+ const eventCount=$("employeeEventCount");
+ if(error){if(eventCount)eventCount.textContent="—";host.textContent="Impossible de charger tes événements : "+error.message;return;}
+ if(eventCount)eventCount.textContent=(data||[]).length;
  if(!data?.length){listMessage("employeeOwnEvents","Tu n’as pas encore créé d’événement.");return;}
  data.forEach(c=>{const card=document.createElement("div");card.className="item";const details=document.createElement("details");const heading=document.createElement("summary");heading.textContent=c.couple_name+" · "+(c.wedding_date||"Date à définir");details.appendChild(heading);const info=document.createElement("p");info.className="small";info.textContent=[c.phone,c.email,c.venue,c.venue_address,c.wedding_theme?"Thème : "+c.wedding_theme:"",c.wedding_time?"Cérémonie : "+c.wedding_time.slice(0,5):"Heure à définir"].filter(Boolean).join(" · ");details.appendChild(info);const actions=document.createElement("div");actions.className="actions";const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests({couple_id:c.id},details,guestButton));actions.appendChild(guestButton);actions.appendChild(actionButton("Modifier","edit",()=>editEmployeeEvent(c)));actions.appendChild(actionButton("Supprimer","danger",()=>deleteEmployeeEvent(c)));details.appendChild(actions);card.appendChild(details);host.appendChild(card);});
 }
