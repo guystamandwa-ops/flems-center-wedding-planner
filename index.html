@@ -486,6 +486,12 @@ footer{color:#bcae95}
 #employee .employee-wedding-actions button{flex:1 1 125px}
 @media(max-width:480px){#employee .employee-wedding-card{padding:12px}#employee .employee-wedding-card-top{flex-direction:column}#employee .employee-wedding-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style id="flems-employee-client-followups">
+#employee .employee-client-followups{margin:10px 0;padding:11px 13px;background:#fbf6ed;border:1px solid #eadcc6;border-radius:11px}
+#employee .employee-client-followups strong{display:block;color:#8b673c;font-size:12px;margin-bottom:5px}
+#employee .employee-client-followups p{margin:4px 0;color:#66594f}
+#employee .employee-wedding-actions button{flex:1 1 135px}
+</style>
 <style id="flems-employee-command-nav">
 #employee .owner-hero{margin:0 0 14px;padding:24px 20px;background:linear-gradient(120deg,#17120f,#30202b 62%,#80613c);border:1px solid #b38b52;border-radius:18px;color:#fffaf1;box-shadow:0 12px 30px #35233320}
 #employee .owner-hero h2{margin:8px 0;color:#f8e8c4;font:600 clamp(23px,4vw,32px) Georgia,serif}
@@ -2058,6 +2064,25 @@ async function deleteEmployeeEvent(c){
  if(error){say("employeeCreateEventMessage","Suppression impossible : "+error.message,"error");return;}
  say("employeeCreateEventMessage","Événement supprimé.");await loadEmployeeOwnEvents();
 }
+function contactEmployeeClient(c){
+ let phone=String(c?.phone||"").replace(/\\D/g,"");
+ if(phone.startsWith("00"))phone=phone.slice(2);
+ if(phone.startsWith("0"))phone="243"+phone.slice(1);
+ else if(phone.length===9)phone="243"+phone;
+ if(phone.length<10||phone.length>15){say("employeeCreateEventMessage","Ajoute un numéro WhatsApp valide dans la fiche de ce client.","error");return;}
+ const message="Bonjour, je vous contacte au sujet de l’organisation de votre célébration "+(c.couple_name||"")+" avec Flem’s Wedding. Comment puis-je vous aider ?";
+ location.assign("https://wa.me/"+phone+"?text="+encodeURIComponent(message));
+}
+async function addEmployeeClientFollowup(c){
+ const title=prompt("Quelle demande ou action faut-il suivre pour "+(c.couple_name||"ce client")+" ?\\n\\nExemple : Confirmer le choix du menu.");
+ if(title===null)return;
+ if(!title.trim()){say("employeeCreateEventMessage","Saisis une demande ou une action de suivi.","error");return;}
+ const {error}=await sb.from("tasks").insert({couple_id:c.id,title:title.trim(),assigned_to:user.id,is_done:false});
+ if(error){say("employeeCreateEventMessage","Le suivi n’a pas pu être enregistré : "+error.message,"error");return;}
+ say("employeeCreateEventMessage","Suivi ajouté au dossier de "+(c.couple_name||"ce client")+".");
+ await loadEmployee();
+ await loadEmployeeOwnEvents();
+}
 async function loadEmployeeOwnEvents(){
  const host=$("employeeOwnEvents");if(!host)return;
  const {data,error}=await sb.from("couples").select("id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme").eq("created_by",user.id).order("created_at",{ascending:false});
@@ -2099,7 +2124,11 @@ async function loadEmployeeOwnEvents(){
   const status=document.createElement("p");status.className="small employee-wedding-status";
   status.textContent=[guestError?"Statistiques invités indisponibles":null,taskError?"Statistiques tâches indisponibles":null].filter(Boolean).join(" · ")||"Dossier personnel · visible uniquement depuis ton compte.";
   card.appendChild(status);
+  const pendingTasks=tasks.filter(t=>!t.is_done).slice(0,3);
+  if(pendingTasks.length){const followups=document.createElement("div");followups.className="employee-client-followups";const followupTitle=document.createElement("strong");followupTitle.textContent="Suivis en cours";followups.appendChild(followupTitle);pendingTasks.forEach(t=>{const line=document.createElement("p");line.className="small";line.textContent="• "+t.title+(t.due_date?" · Échéance : "+t.due_date:"");followups.appendChild(line);});if(tasks.filter(t=>!t.is_done).length>3){const more=document.createElement("p");more.className="small";more.textContent="Et "+(tasks.filter(t=>!t.is_done).length-3)+" autre(s) suivi(s).";followups.appendChild(more);}card.appendChild(followups);}
   const actions=document.createElement("div");actions.className="actions employee-wedding-actions";
+  if(c.phone)actions.appendChild(actionButton("Contacter sur WhatsApp","",()=>contactEmployeeClient(c)));
+  actions.appendChild(actionButton("Ajouter un suivi","edit",()=>addEmployeeClientFollowup(c)));
   const guestButton=actionButton("Tous les invités","",()=>toggleEventGuests({couple_id:c.id},card,guestButton));
   actions.appendChild(guestButton);
   actions.appendChild(actionButton("Modifier le dossier","edit",()=>editEmployeeEvent(c)));
