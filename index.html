@@ -1113,12 +1113,12 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
   </div>
 </section>
 <section id="ownerAccessManagement"><h2>5. Gestion des accès clients et employés</h2>
-  <p class="small">Les employés autorisés peuvent aussi créer les accès de leurs clients, gérer leurs invités et assurer la continuité de chaque mariage. Les dossiers restent séparés entre les employés.</p>
+  <p class="small">Crée l’espace privé de chaque client depuis ton compte employé. Le numéro WhatsApp est nécessaire pour lui transmettre ses identifiants ; l’adresse e-mail reste facultative. Tu peux ensuite modifier sa fiche, renvoyer son accès ou suspendre son compte.</p>
   <div class="grid">
     <div class="item"><h3>Inviter un client</h3>
       <label for="accessClientCouple">Mariage à associer</label><select id="accessClientCouple"></select>
       <label for="accessClientName">Nom du client</label><input id="accessClientName" maxlength="100" placeholder="Nom et prénom">
-      <label for="accessClientPhone">Numéro WhatsApp du client</label><input id="accessClientPhone" type="tel" placeholder="+243..."><label for="accessClientEmail">Adresse e-mail du client (facultatif)</label><input id="accessClientEmail" type="email" placeholder="Laisser vide si le client n’a pas d’e-mail"><p class="small">Le nom et le numéro WhatsApp suffisent pour créer son accès.</p><button id="inviteClientButton" type="button">Créer et envoyer l’accès complet</button>
+      <label for="accessClientPhone">Numéro WhatsApp du client</label><input id="accessClientPhone" type="tel" placeholder="+243..." autocomplete="tel"><label for="accessClientEmail">Adresse e-mail du client (facultatif)</label><input id="accessClientEmail" type="email" placeholder="Laisser vide si le client n’a pas d’e-mail"><p class="small">Le nom et le numéro WhatsApp suffisent pour créer son accès.</p><button id="inviteClientButton" type="button">Créer et envoyer l’accès complet</button>
       <div id="accessClientMessage" class="message" aria-live="polite"></div>
     </div>
     <div class="item" id="ownerEmployeeInviteCard"><h3>Inviter un employé par WhatsApp</h3>
@@ -1168,6 +1168,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
     <a href="#employeeTasksSection"><span>☷</span><strong>Mes tâches</strong><small>Suivre les missions attribuées</small></a>
     <a href="#employeeAssignedSection"><span>♧</span><strong>Mariages confiés</strong><small>Consulter les dossiers partagés</small></a>
     <a href="#employeeGuestControlSection"><span>▣</span><strong>Accueil & invités</strong><small>Suivi des arrivées et contrôle QR</small></a>
+    <a href="#ownerAccessManagement"><span>♙</span><strong>Accès clients</strong><small>Créer et gérer les espaces privés</small></a>
   </div>
 </nav>
 <section><div class="stats"><div class="stat"><strong id="employeeEventCount">0</strong>Mes événements</div><div class="stat"><strong id="employeeTaskCount">0</strong>Tâches à suivre</div><div class="stat"><strong>Flem’s</strong>Gestion professionnelle</div></div><h2>Tableau de bord · Espace administrateur</h2><p class="small">Bienvenue dans votre espace de gestion. Retrouvez ici vos événements, vos clients et vos outils d’organisation. Vos dossiers restent privés et accessibles uniquement depuis votre compte.</p><h2 id="employeeCreateEventPanel">Créer un événement</h2>
@@ -1878,8 +1879,8 @@ async function loadClientAccounts(){
    actions.appendChild(actionButton("Inviter le client","edit",()=>{
     const coupleSelect=$("accessClientCouple");if(coupleSelect)coupleSelect.value=client.couple_id;
     const clientName=$("accessClientName");if(clientName)clientName.value=client.couple_name||"";
-    const inviteSection=$("accessClientEmail");if(inviteSection){inviteSection.focus();inviteSection.scrollIntoView({behavior:"smooth",block:"center"});}
-    say("accessClientMessage","Mariage sélectionné. Ajoute l’adresse e-mail du client pour lui envoyer son invitation.");
+    const inviteSection=$("accessClientPhone");if(inviteSection){inviteSection.focus();inviteSection.scrollIntoView({behavior:"smooth",block:"center"});}
+    say("accessClientMessage","Mariage sélectionné. Vérifie le numéro WhatsApp du client ; son adresse e-mail reste facultative.");
    }));
   }
   row.append(name,details,status,actions);host.appendChild(row);
@@ -2113,7 +2114,7 @@ function watchMeetingResponses(){
   if(payload.new?.response&&payload.new.response!=="En attente"){say("appMsg","Nouvelle réponse reçue pour un rendez-vous : "+payload.new.response+".");loadEvents();}
  }).subscribe();
 }
-async function loadOwner(){clear("appMsg");const employeeMode=role==="employee";const {data,error}=await sb.from("couples").select("id,created_by,client_user_id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme,theme_color,guestbook_token,door_checkin_token").order("created_at",{ascending:false});if(error){say("appMsg","Chargement des mariages accessibles impossible : "+error.message,"error");return;}couples=data||[];updateNextWedding();fillCoupleMenus();if(!employeeMode)await loadEmployeeAccounts();await loadClientAccounts();renderCouples();await Promise.all([loadGuests(),loadBudget(),loadTasks(),loadEvents(),loadWeddingProgram($("programCouple").value,"weddingProgram",true),loadDrinkOptions($("drinkCouple").value,"drinkOptions",false)]);if($("designCouple").value)await loadDesignPanel($("designCouple").value,"owner");if(employeeMode){$("calendarAdminCreate")?.classList.add("hidden");$("ownerEmployeeInviteCard")?.classList.add("hidden");$("ownerEmployeeAccounts")?.classList.add("hidden");$("taskEmployeeLabel")?.classList.add("hidden");$("tEmployee")?.classList.add("hidden");const taskHeading=$("ownerTaskManagement")?.querySelector("h2");if(taskHeading)taskHeading.textContent="Mes tâches et suivi";$("roleText").textContent="Espace administrateur";}else{watchMeetingResponses();}}
+async function loadOwner(){clear("appMsg");const employeeMode=role==="employee";if(employeeMode){const accessPanel=$("ownerAccessManagement"),employeeRoot=$("employee"),guestPanel=$("employeeGuestControlSection");if(accessPanel&&employeeRoot&&!employeeRoot.contains(accessPanel)){if(guestPanel)employeeRoot.insertBefore(accessPanel,guestPanel);else employeeRoot.appendChild(accessPanel);}const accessHeading=accessPanel?.querySelector("h2");if(accessHeading)accessHeading.textContent="Gestion des accès de mes clients";}const {data,error}=await sb.from("couples").select("id,created_by,client_user_id,couple_name,wedding_date,wedding_time,phone,email,venue,venue_address,wedding_theme,theme_color,guestbook_token,door_checkin_token").order("created_at",{ascending:false});if(error){say("appMsg","Chargement des mariages accessibles impossible : "+error.message,"error");return;}couples=data||[];updateNextWedding();fillCoupleMenus();if(!employeeMode)await loadEmployeeAccounts();await loadClientAccounts();renderCouples();await Promise.all([loadGuests(),loadBudget(),loadTasks(),loadEvents(),loadWeddingProgram($("programCouple").value,"weddingProgram",true),loadDrinkOptions($("drinkCouple").value,"drinkOptions",false)]);if($("designCouple").value)await loadDesignPanel($("designCouple").value,"owner");if(employeeMode){$("calendarAdminCreate")?.classList.add("hidden");$("ownerEmployeeInviteCard")?.classList.add("hidden");$("ownerEmployeeAccounts")?.classList.add("hidden");$("taskEmployeeLabel")?.classList.add("hidden");$("tEmployee")?.classList.add("hidden");const taskHeading=$("ownerTaskManagement")?.querySelector("h2");if(taskHeading)taskHeading.textContent="Mes tâches et suivi";$("roleText").textContent="Espace administrateur";}else{watchMeetingResponses();}}
 
 let nextWeddingTimer=null;
 let ownerWeddingFocusTimer=null;
