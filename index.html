@@ -1429,6 +1429,7 @@ function appendQrCouplePhoto(targetId,match){if(!match?.couplePhotoUrl)return;co
 async function startQrScanner(videoId,resultId){
  if(!window.QrScanner){say(resultId,"Le scanner QR n’a pas pu se charger. Recharge l’application avec Internet.","error");return;}
  stopQrScanner();const video=$(videoId);video.style.display="block";qrScanProcessing=false;
+ say(resultId,"Caméra active. Place le QR code personnel bien en face de l’objectif, assez près pour qu’il soit net.");
  const scanner=new QrScanner(video,async result=>{
   if(qrScanProcessing)return;qrScanProcessing=true;
   const raw=typeof result==="string"?result:result.data;
@@ -1459,7 +1460,7 @@ async function startQrScanner(videoId,resultId){
    say(resultId,"INVITÉ IDENTIFIÉ · ARRIVÉE MISE EN ATTENTE HORS CONNEXION"+details+"\nElle sera envoyée automatiquement dès le retour d’Internet sur cet appareil.");appendQrCouplePhoto(resultId,match);
   }
   stopQrScanner();
- },{preferredCamera:"environment",returnDetailedScanResult:true,highlightScanRegion:true});
+ },{preferredCamera:"environment",returnDetailedScanResult:true,calculateScanRegion:video=>{const width=video.videoWidth||0,height=video.videoHeight||0;if(!width||!height)return{x:0,y:0,width:0,height:0,downScaledWidth:0,downScaledHeight:0};const scale=Math.min(1,1000/Math.max(width,height));return{x:0,y:0,width,height,downScaledWidth:Math.max(1,Math.round(width*scale)),downScaledHeight:Math.max(1,Math.round(height*scale))};}});
  activeQrScanner=scanner;
  try{await scanner.start();}catch(e){stopQrScanner();say(resultId,"Impossible d’ouvrir la caméra. Autorise l’accès à la caméra et vérifie que le site est en HTTPS. "+(e.message||""),"error");}
 }
