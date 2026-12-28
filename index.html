@@ -1066,18 +1066,25 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <section><div class="row"><div><h2 id="welcome">Mon espace Flem's Wedding</h2><p class="small" id="roleText"></p></div><button class="secondary" id="logout">Se déconnecter</button></div><div id="appMsg" class="message"></div></section><section><h2>Sécurité du compte</h2><p class="small">Après ta première connexion avec le mot de passe provisoire reçu sur WhatsApp, crée ton propre mot de passe.</p><label for="ownNewPassword">Nouveau mot de passe (8 caractères minimum)</label><input id="ownNewPassword" type="password" autocomplete="new-password"><button id="changeOwnPassword" type="button">Changer mon mot de passe</button><div id="ownPasswordMessage" class="message" aria-live="polite"></div></section>
 <div id="owner" class="hidden">
 <div class="owner-hero"><div class="owner-eyebrow">FLEM'S WEDDING · ESPACE PRIVÉ</div><h2>Tableau de bord administrateur</h2><p>L’élégance au cœur de chaque célébration.</p></div>
-<nav class="owner-command-nav" aria-label="Navigation rapide de l’administrateur">
-  <div class="owner-command-heading"><span>VOTRE CENTRE DE PILOTAGE</span><p>Accédez directement à chaque outil de Flem’s Wedding.</p></div>
+<nav class="owner-command-nav" aria-label="Navigation principale de l’administrateur">
+  <div class="owner-command-heading"><span>VOTRE CENTRE DE PILOTAGE</span><p>Retrouvez les mêmes outils de travail que votre équipe, avec une vue complète sur toute l’organisation.</p></div>
   <div class="owner-command-grid">
-    <a href="#ownerCouplesSection"><span>♡</span><strong>Mes couples</strong><small>Créer et consulter les dossiers</small></a>
-    <a href="#ownerGuestsSection"><span>♧</span><strong>Mes invités</strong><small>Invitations, tables et accueil</small></a>
+    <a href="#ownerCouplesSection"><span>＋</span><strong>Créer un événement</strong><small>Ouvrir un nouveau dossier</small></a>
+    <a href="#ownerEventsPanel"><span>♡</span><strong>Mes événements</strong><small>Consulter et gérer tous les mariages</small></a>
+    <a href="#calendarAdminCreate"><span>◷</span><strong>Mes rendez-vous</strong><small>Voir les rencontres programmées</small></a>
+    <a href="#ownerTaskManagement"><span>☷</span><strong>Mes tâches</strong><small>Suivre le travail de l’équipe</small></a>
+    <a href="#ownerCouplesSection"><span>♧</span><strong>Dossiers des mariages</strong><small>Consulter les fiches des couples</small></a>
+    <a href="#ownerGuestsSection"><span>▣</span><strong>Accueil & invités</strong><small>Invitations, tables et contrôle</small></a>
+    <a href="#ownerAccessManagement"><span>♙</span><strong>Accès clients</strong><small>Créer et gérer les espaces privés</small></a>
+    <a href="#ownerProtocolMissionPanel"><span>✉</span><strong>Équipe du protocole</strong><small>Attribuer et suivre les missions</small></a>
+  </div>
+</nav>
+<nav class="owner-command-nav owner-admin-tools-nav" aria-label="Outils supplémentaires de l’administrateur">
+  <div class="owner-command-heading"><span>OUTILS DE SUPERVISION ADMINISTRATEUR</span><p>Ces réglages et outils restent réservés à l’administrateur.</p></div>
+  <div class="owner-command-grid">
     <a href="#ownerBudgetSection"><span>◈</span><strong>Budgets</strong><small>Prévisions et dépenses</small></a>
     <a href="#ownerDrinksSection"><span>♜</span><strong>Boissons</strong><small>Offres et choix des invités</small></a>
     <a href="#ownerDesignSection"><span>✧</span><strong>Décoration & galerie</strong><small>Thèmes, couleurs et photos</small></a>
-    <a href="#ownerAccessManagement"><span>♙</span><strong>Accès & équipe</strong><small>Clients et employés</small></a>
-    <a href="#ownerTaskManagement"><span>☷</span><strong>Tâches</strong><small>Suivi du travail</small></a>
-    <a href="#ownerProtocolMissionPanel"><span>♙</span><strong>Équipe du protocole</strong><small>Attribuer les missions du jour J</small></a>
-    <a href="#calendarAdminCreate"><span>◷</span><strong>Calendrier</strong><small>Rendez-vous et rappels</small></a>
     <a href="#ownerProgramSection"><span>▤</span><strong>Programme</strong><small>Déroulement de la journée</small></a>
   </div>
 </nav>
@@ -1168,21 +1175,21 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 </section>
 </div>
 <div id="employee" class="hidden">
-<div class="owner-hero"><div class="owner-eyebrow">FLEM'S WEDDING · ESPACE PRIVÉ</div><h2>Votre espace de gestion</h2><p>L’élégance au cœur de chaque célébration.</p></div>
-<nav class="owner-command-nav employee-command-nav" aria-label="Navigation rapide de l’espace de gestion">
-  <div class="owner-command-heading"><span>VOTRE CENTRE DE PILOTAGE</span><p>Retrouvez rapidement vos mariages, vos clients et vos outils de travail.</p></div>
+<div class="owner-hero"><div class="owner-eyebrow">FLEM'S WEDDING · ESPACE PRIVÉ</div><h2>Tableau de bord · Espace employé</h2><p>L’élégance au cœur de chaque célébration.</p></div>
+<nav class="owner-command-nav employee-command-nav" aria-label="Navigation principale de l’espace employé">
+  <div class="owner-command-heading"><span>VOTRE CENTRE DE PILOTAGE</span><p>Retrouvez les mêmes outils de travail que l’administrateur, limités aux événements et missions qui vous sont confiés.</p></div>
   <div class="owner-command-grid">
     <a href="#employeeCreateEventPanel"><span>＋</span><strong>Créer un événement</strong><small>Ouvrir un nouveau dossier</small></a>
-    <a href="#employeeOwnEventsSection"><span>♡</span><strong>Mes événements</strong><small>Consulter et modifier mes mariages</small></a>
+    <a href="#employeeOwnEventsSection"><span>♡</span><strong>Mes événements</strong><small>Consulter et gérer mes mariages</small></a>
     <a href="#employeeMeetingsSection"><span>◷</span><strong>Mes rendez-vous</strong><small>Voir les rencontres programmées</small></a>
     <a href="#employeeTasksSection"><span>☷</span><strong>Mes tâches</strong><small>Suivre les missions attribuées</small></a>
-    <a href="#employeeAssignedSection"><span>♧</span><strong>Mariages confiés</strong><small>Consulter les dossiers partagés</small></a>
+    <a href="#employeeAssignedSection"><span>♧</span><strong>Dossiers des mariages</strong><small>Consulter les dossiers confiés</small></a>
     <a href="#employeeGuestControlSection"><span>▣</span><strong>Accueil & invités</strong><small>Suivi des arrivées et contrôle QR</small></a>
-    <a href="#ownerAccessManagement"><span>♙</span><strong>Accès clients</strong><small>Créer et gérer les espaces privés</small></a>
+    <a href="#ownerAccessManagement"><span>♙</span><strong>Accès clients</strong><small>Créer et gérer les espaces privés autorisés</small></a>
     <a href="#employeeClientRequestsSection"><span>✉</span><strong>Demandes des mariés</strong><small>Lire et traiter les demandes clients</small></a>
   </div>
 </nav>
-<section><div class="stats"><div class="stat"><strong id="employeeEventCount">0</strong>Mes événements</div><div class="stat"><strong id="employeeTaskCount">0</strong>Tâches à suivre</div><div class="stat"><strong>Flem’s</strong>Gestion professionnelle</div></div><h2>Tableau de bord · Espace administrateur</h2><p class="small">Bienvenue dans votre espace de gestion. Retrouvez ici vos événements, vos clients et vos outils d’organisation. Vos dossiers restent privés et accessibles uniquement depuis votre compte.</p><h2 id="employeeCreateEventPanel">Créer un événement</h2>
+<section><div class="stats"><div class="stat"><strong id="employeeEventCount">0</strong>Mes événements</div><div class="stat"><strong id="employeeTaskCount">0</strong>Tâches à suivre</div><div class="stat"><strong>Flem’s</strong>Gestion professionnelle</div></div><h2>Tableau de bord · Espace employé</h2><p class="small">Bienvenue dans votre espace de gestion. Retrouvez ici vos événements, vos clients et vos outils d’organisation. Vous accédez uniquement aux dossiers et missions autorisés pour votre compte.</p><h2 id="employeeCreateEventPanel">Créer un événement</h2>
 <label for="employeeCoupleName">Nom du couple / client</label><input id="employeeCoupleName" placeholder="Ex. Marie et Jean">
 <label for="employeeWeddingDate">Date de l’événement</label><input id="employeeWeddingDate" type="date"><label for="employeeWeddingTime">Heure de début de la cérémonie</label><input id="employeeWeddingTime" type="time">
 <label for="employeeClientPhone">Téléphone du client (facultatif)</label><input id="employeeClientPhone" type="tel" placeholder="+243...">
