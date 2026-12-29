@@ -1235,7 +1235,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <p class="door-checkin-kicker">FLEM’S WEDDING · ACCUEIL DES INVITÉS</p>
 <h1>Bienvenue à la célébration</h1>
 <p id="doorCheckinCouple" class="door-checkin-couple">Votre événement</p>
-<p class="small">Saisissez votre prénom et votre nom exactement comme ils figurent sur votre invitation. Nous vous indiquerons votre table.</p>
+<p class="small">Saisissez votre prénom. Le nom de famille est facultatif. Si plusieurs invités ont le même prénom, choisissez votre nom complet dans la liste.</p>
 <div class="door-checkin-camera-tools">
 <p class="small">Votre téléphone ne lit pas le QR code avec sa caméra habituelle ? Ouvrez d’abord le lien d’accueil reçu par WhatsApp/SMS ou demandez-le au protocole. Une fois sur cette page, vous pouvez utiliser la caméra intégrée à Flem’s Wedding. Si vous avez déjà ouvert cette page depuis le lien, inutile de rescanner : saisissez directement votre prénom et votre nom.</p>
 <button type="button" id="startDoorQrCamera">Scanner le QR code d’accueil</button>
@@ -1537,7 +1537,7 @@ async function loadPublicGuestCheckin(doorToken){
   event.preventDefault();
   const first=$("doorCheckinFirstName").value.trim(),last=$("doorCheckinLastName").value.trim();
   const fullName=[first,last].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
-  if(first.length<2||last.length<2){result.textContent="Veuillez saisir votre prénom et votre nom.";result.className="door-checkin-result error";return;}
+  if(first.length<2){result.textContent="Veuillez saisir au moins votre prénom.";result.className="door-checkin-result error";return;}
   submit.disabled=true;submit.textContent="Recherche…";result.textContent="Recherche de votre invitation…";result.className="door-checkin-result";
   try{
    const {data:lookup,error:lookupError}=await sb.rpc("find_guest_table_by_door_token",{p_door_token:doorToken,p_guest_name:fullName});
@@ -1548,7 +1548,14 @@ async function loadPublicGuestCheckin(doorToken){
     const errorText=document.createElement("p");
     errorText.textContent=lookupError?"La recherche n’a pas pu être effectuée. Vérifiez votre connexion puis réessayez.":(found?.message||"Ce nom ne figure pas sur la liste des invités de cet événement.");
     result.append(errorText);
-    if(!lookupError){
+    if(!lookupError&&found?.ambiguous){
+     const choiceTitle=document.createElement("p");choiceTitle.textContent="Plusieurs invités portent ce prénom. Choisissez votre nom dans la liste :";result.append(choiceTitle);
+     (found.candidates||[]).forEach(candidate=>{
+      const choice=document.createElement("button");choice.type="button";choice.className="secondary";choice.style.display="block";choice.style.width="100%";choice.style.margin="8px 0";choice.textContent=candidate;
+      choice.addEventListener("click",()=>{$("doorCheckinFirstName").value=candidate;$("doorCheckinLastName").value="";form.requestSubmit();});
+      result.append(choice);
+     });
+    }else if(!lookupError){
      const assistance=document.createElement("div");assistance.className="door-checkin-assistance";
      const helpButton=document.createElement("button");helpButton.type="button";helpButton.textContent="Afficher ma demande d’assistance au protocole";
      const helpCard=document.createElement("div");helpCard.className="door-checkin-assistance-card";helpCard.hidden=true;
