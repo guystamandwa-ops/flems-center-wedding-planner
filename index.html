@@ -2754,8 +2754,7 @@ function downloadGuestPass(g,clientMode=false,qrHost=null){
   ctx.fillStyle="#d8bb7d";ctx.font="20px Arial";ctx.fillText("INVITÉ(E)",76,300);
   const guestName=String(g.full_name||"Invité");ctx.fillStyle="#fffaf0";ctx.font="bold 43px Georgia";ctx.fillText(guestName.length>25?guestName.slice(0,24)+"…":guestName,76,355);
   ctx.fillStyle="#e7dcc8";ctx.font="23px Arial";ctx.fillText("Réponse : "+(g.rsvp||"En attente"),76,420);
-  ctx.fillText("Table : "+(g.table_number||"Non attribuée"),76,465);
-  ctx.fillText("Date : "+(couple?.wedding_date?dateForPdf(couple.wedding_date):"Date à confirmer"),76,510);
+  ctx.fillText("Date : "+(couple?.wedding_date?dateForPdf(couple.wedding_date):"Date à confirmer"),76,465);
   ctx.fillStyle="#d8bb7d";ctx.font="18px Arial";ctx.fillText("N° INVITATION : "+String(g.invitation_token).slice(0,8).toUpperCase(),76,585);
   ctx.fillStyle="#f3e7cf";ctx.font="16px Arial";ctx.fillText("Présentez ce QR code à l’équipe d’accueil le jour J.",76,635);
   ctx.fillStyle="#fff";ctx.fillRect(780,175,340,340);ctx.drawImage(qrSource,800,195,300,300);
@@ -3330,7 +3329,8 @@ async function loadPublicInvitation(token,silentRefresh=false){
    else{$("invitationBookText").value="";status.textContent=saved.message||"Votre message a été transmis aux mariés.";status.className="message ok";}
   }finally{button.disabled=false;button.textContent="Envoyer aux mariés";}
  };
- $("invitationMeta").textContent=[result.wedding_date?"Date : "+dateForPdf(result.wedding_date):"Date à confirmer",result.venue?"Lieu : "+result.venue:"",result.table_number?"Votre table : "+result.table_number:""].filter(Boolean).join(" · ");
+ delete result.table_number; delete result.seat_number;
+ $("invitationMeta").textContent=[result.wedding_date?"Date : "+dateForPdf(result.wedding_date):"Date à confirmer",result.venue?"Lieu : "+result.venue:""].filter(Boolean).join(" · ");
  const calendar=$("invitationDateCalendar"),calendarGrid=$("invitationCalendarGrid");
  if(result.wedding_date){
   const dateParts=String(result.wedding_date).slice(0,10).split("-").map(Number);
