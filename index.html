@@ -1237,7 +1237,7 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <p id="doorCheckinCouple" class="door-checkin-couple">Votre événement</p>
 <p class="small">Saisissez votre prénom. Le nom de famille est facultatif. Si plusieurs invités ont le même prénom, choisissez votre nom complet dans la liste.</p>
 <div class="door-checkin-camera-tools">
-<p class="small">Votre téléphone ne lit pas le QR code avec sa caméra habituelle ? Ouvrez d’abord le lien d’accueil reçu par WhatsApp/SMS ou demandez-le au protocole. Une fois sur cette page, vous pouvez utiliser la caméra intégrée à Flem’s Wedding. Si vous avez déjà ouvert cette page depuis le lien, inutile de rescanner : saisissez directement votre prénom et votre nom.</p>
+<p class="small">Votre téléphone ne lit pas le QR code avec sa caméra habituelle ? Ouvrez d’abord le lien d’accueil reçu par WhatsApp/SMS ou demandez-le au protocole. Une fois sur cette page, vous pouvez utiliser la caméra intégrée à Flem’s Wedding. Si vous avez déjà ouvert cette page depuis le lien, inutile de rescanner : saisissez directement votre prénom.</p>
 <button type="button" id="startDoorQrCamera">Scanner le QR code d’accueil</button>
 <button type="button" id="stopDoorQrCamera" class="secondary" style="display:none">Fermer la caméra</button>
 <video id="doorQrCameraVideo" playsinline style="display:none;width:100%;max-width:360px;margin:14px auto 0;border-radius:14px"></video>
@@ -1246,8 +1246,8 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 <form id="doorCheckinForm" class="door-checkin-form">
 <label for="doorCheckinFirstName">Votre prénom</label>
 <input id="doorCheckinFirstName" name="given-name" autocomplete="given-name" maxlength="60" required placeholder="Ex. Marie">
-<label for="doorCheckinLastName">Votre nom</label>
-<input id="doorCheckinLastName" name="family-name" autocomplete="family-name" maxlength="60" required placeholder="Ex. Kabeya">
+<label for="doorCheckinLastName">Votre nom (facultatif)</label>
+<input id="doorCheckinLastName" name="family-name" autocomplete="family-name" maxlength="60 placeholder="Ex. Kabeya">
 <button type="submit" id="doorCheckinSubmit">Trouver ma table</button>
 </form>
 <div id="doorCheckinResult" class="door-checkin-result" aria-live="polite"></div>
