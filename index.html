@@ -3877,4 +3877,88 @@ window.setTimeout(function(){
  if(launch)launch.remove();
 },8000);
 </script>
+
+/* Accueil invitation façon écran d’applications iPhone/Android */
+#publicInvitationView.flems-phone-home{position:relative;min-height:100vh;padding:18px 14px 34px!important;max-width:100%!important;isolation:isolate;background:#10243a!important}
+#publicInvitationView.flems-phone-home:before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--flems-couple-wallpaper,linear-gradient(145deg,#17304b,#071321));background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.02)}
+#publicInvitationView.flems-phone-home:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#07132155,#071321a8 70%,#071321c9);pointer-events:none}
+.flems-phone-home #invitationWelcomeScreen{z-index:100001}
+.flems-phone-dashboard{position:relative;z-index:2;max-width:600px;margin:0 auto;padding:14px 10px 28px;color:#fff;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.flems-phone-status{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 20px;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.04em;text-shadow:0 2px 8px #000}
+.flems-phone-brand{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px #000;margin:12px 0 7px}
+.flems-phone-dashboard h2{font:600 clamp(25px,7vw,34px) Georgia,serif;color:#fff;margin:5px 0 8px;text-shadow:0 3px 15px #000}
+.flems-phone-guest{font:14px -apple-system,BlinkMacSystemFont,sans-serif;color:#fff;margin:4px 0 10px;text-shadow:0 2px 9px #000}
+.flems-phone-countdown{display:inline-block;padding:8px 14px;margin:4px auto 22px;border:1px solid #ffffff80;border-radius:999px;background:#07132175;backdrop-filter:blur(12px);font:12px -apple-system,BlinkMacSystemFont,sans-serif;color:#fff}
+.flems-phone-apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px;margin:12px auto 22px;max-width:440px}
+.flems-phone-app{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:0!important;margin:0!important;background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important;font:12px -apple-system,BlinkMacSystemFont,sans-serif!important;text-shadow:0 2px 8px #000;cursor:pointer}
+.flems-phone-app-icon{width:clamp(62px,18vw,76px);height:clamp(62px,18vw,76px);display:grid;place-items:center;border-radius:21px;background:linear-gradient(145deg,#ffffffed,#dce8f2d9);border:1px solid #ffffffc9;box-shadow:0 8px 22px #0005,inset 0 1px #fff;font-size:34px;text-shadow:none;transition:transform .2s ease}
+.flems-phone-app:active .flems-phone-app-icon{transform:scale(.92)}
+.flems-phone-app-label{font-weight:600;line-height:1.2}
+.flems-phone-homebar{width:112px;height:5px;border-radius:99px;background:#fff;margin:25px auto 0;box-shadow:0 1px 5px #0008}
+.flems-phone-detail{position:relative;z-index:3;max-width:650px;margin:16px auto!important;padding:18px!important;border:1px solid #ffffff8c!important;border-radius:24px!important;background:#10243bd9!important;color:#fff!important;box-shadow:0 18px 45px #0007!important;backdrop-filter:blur(16px)}
+.flems-phone-detail h2,.flems-phone-detail h3,.flems-phone-detail p,.flems-phone-detail label,.flems-phone-detail summary{color:#fff!important}
+.flems-phone-detail .small{color:#e4edf7!important}
+.flems-phone-detail button{min-height:46px}
+.flems-phone-back{display:block;width:100%;max-width:220px;margin:10px auto 22px!important;border-radius:999px!important;background:#ffffffea!important;color:#17304b!important}
+#publicInvitationView.flems-phone-home.flems-ios .flems-phone-app-icon{border-radius:22px}
+#publicInvitationView.flems-phone-home.flems-android .flems-phone-app-icon{border-radius:18px}
+@media(min-width:700px){.flems-phone-dashboard{padding-top:28px}.flems-phone-apps{grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 18px}}
+@media(prefers-reduced-motion:reduce){.flems-phone-app-icon{transition:none}}
+
+<script id="flems-phone-invitation-home">
+(function(){
+ const root=document.getElementById("publicInvitationView");if(!root||root.dataset.phoneHomeReady==="1")return;
+ root.dataset.phoneHomeReady="1";
+ const ua=navigator.userAgent||"";
+ const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ root.classList.add("flems-phone-home",ios?"flems-ios":"flems-android");
+ const destinations=[
+  ["presence","📞","Présence","invitationRsvpSection"],
+  ["gallery","🖼️","Galerie photos","invitationCouplePhotosSection"],
+  ["book","💌","Livre d’or","invitationMessageSection"],
+  ["qr","▦","Mon code QR","invitationQrSection"],
+  ["program","📅","Programme","invitationProgramSection"],
+  ["place","📍","Lieu","invitationVenueSection"],
+  ["drink","🥂","Boissons","invitationDrinkSection"],
+  ["reminder","🔔","Rappels","invitationReminderSection"]
+ ];
+ const dashboard=document.createElement("div");dashboard.className="flems-phone-dashboard";dashboard.id="flemsPhoneDashboard";
+ dashboard.innerHTML='<div class="flems-phone-status"><span>FLEM’S WEDDING</span><span>'+ (ios?" iPhone":"Android") +'</span></div><div class="flems-phone-brand">Votre invitation personnelle</div><h2 id="flemsPhoneCoupleTitle">Votre célébration</h2><p class="flems-phone-guest" id="flemsPhoneGuestTitle"></p><div class="flems-phone-countdown" id="flemsPhoneCountdown">Bienvenue à votre célébration</div><div class="flems-phone-apps" id="flemsPhoneApps"></div><div class="flems-phone-homebar" aria-hidden="true"></div>';
+ const welcome=root.querySelector("#invitationWelcomeScreen");
+ if(welcome)welcome.insertAdjacentElement("afterend",dashboard);else root.prepend(dashboard);
+ const apps=dashboard.querySelector("#flemsPhoneApps");
+ destinations.forEach(([id,icon,label,target])=>{
+  const button=document.createElement("button");button.type="button";button.className="flems-phone-app";button.setAttribute("aria-label",label);
+  const glyph=document.createElement("span");glyph.className="flems-phone-app-icon";glyph.textContent=icon;
+  const caption=document.createElement("span");caption.className="flems-phone-app-label";caption.textContent=label;
+  button.append(glyph,caption);button.addEventListener("click",()=>openSection(target));apps.appendChild(button);
+ });
+ const directSections=Array.from(root.children).filter(el=>el.matches("section"));
+ function closeDetails(){directSections.forEach(el=>{el.hidden=true;el.classList.remove("flems-phone-detail");});dashboard.hidden=false;}
+ function openSection(id){
+  closeDetails();const target=document.getElementById(id);if(!target)return;
+  target.hidden=false;target.classList.add("flems-phone-detail");
+  if(!target.querySelector(":scope > .flems-phone-back")){
+   const back=document.createElement("button");back.type="button";back.className="flems-phone-back";back.textContent="⌂  Retour à l’invitation";back.addEventListener("click",()=>{target.hidden=true;target.classList.remove("flems-phone-detail");dashboard.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
+   target.insertBefore(back,target.firstChild);
+  }
+  dashboard.hidden=true;target.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ // L’écran d’accueil du téléphone est la vue principale après ouverture de l’enveloppe.
+ closeDetails();
+ function syncTitles(){
+  const couple=document.getElementById("invitationCoupleName");
+  const guest=document.getElementById("invitationGuestName");
+  const countdown=document.getElementById("invitationCountdown");
+  if(couple&&couple.textContent.trim())dashboard.querySelector("#flemsPhoneCoupleTitle").textContent=couple.textContent.trim();
+  if(guest)dashboard.querySelector("#flemsPhoneGuestTitle").textContent=guest.textContent.trim();
+  if(countdown&&countdown.textContent.trim())dashboard.querySelector("#flemsPhoneCountdown").textContent=countdown.textContent.trim();
+  const photo=document.getElementById("invitationCoverPhoto");
+  if(photo&&photo.src)root.style.setProperty("--flems-couple-wallpaper",'url("'+photo.src.replace(/["\\]/g,"")+'")');
+ }
+ syncTitles();
+ const observer=new MutationObserver(syncTitles);
+ ["invitationCoupleName","invitationGuestName","invitationCountdown","invitationCoverPhoto"].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["src","class"]});});
+})();
+</script>
 </body></html>
