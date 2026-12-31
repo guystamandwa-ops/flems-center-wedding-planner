@@ -3878,6 +3878,7 @@ window.setTimeout(function(){
 },8000);
 </script>
 
+<style>
 /* Accueil invitation façon écran d’applications iPhone/Android */
 #publicInvitationView.flems-phone-home{position:relative;min-height:100vh;padding:18px 14px 34px!important;max-width:100%!important;isolation:isolate;background:#10243a!important}
 #publicInvitationView.flems-phone-home:before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--flems-couple-wallpaper,linear-gradient(145deg,#17304b,#071321));background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.02)}
@@ -3905,6 +3906,7 @@ window.setTimeout(function(){
 @media(min-width:700px){.flems-phone-dashboard{padding-top:28px}.flems-phone-apps{grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 18px}}
 @media(prefers-reduced-motion:reduce){.flems-phone-app-icon{transition:none}}
 
+</style>
 <script id="flems-phone-invitation-home">
 (function(){
  const root=document.getElementById("publicInvitationView");if(!root||root.dataset.phoneHomeReady==="1")return;
