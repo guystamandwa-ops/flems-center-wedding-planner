@@ -949,24 +949,29 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 /* Accueil de l’invitation : bleu profond, blanc et champagne, sans raccourcis encombrants. */
 #invitationWelcomeScreen:not([hidden]){
  display:flex!important;position:fixed!important;inset:0!important;z-index:10010!important;
- padding:14px!important;overflow:auto!important;
+ padding:14px!important;overflow:hidden!important;
  background:radial-gradient(ellipse at 50% 12%,#345d8b 0%,#102b4b 48%,#071629 100%)!important;
+}
+#invitationWelcomeScreen:has(.invitation-welcome-photo:not(.hidden)){background:#071629!important}
+#invitationWelcomeScreen:has(.invitation-welcome-photo:not(.hidden))::after{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:linear-gradient(180deg,#07162955 0%,#07162920 35%,#07162988 100%),radial-gradient(ellipse at center,#07162908 20%,#07162966 100%);
 }
 #invitationWelcomeScreen .invitation-welcome-card{
  width:min(100%,540px)!important;max-height:calc(100dvh - 28px)!important;
- overflow-y:auto!important;padding:clamp(16px,4vh,30px) 20px!important;
- border:1px solid #d7c69e!important;border-radius:26px!important;
- background:linear-gradient(150deg,#fffffffa,#f4f7fbf7 62%,#e8eef6f7)!important;
+ position:relative!important;z-index:1!important;overflow-y:auto!important;padding:clamp(16px,4vh,30px) 20px!important;
+ border:1px solid #ffffffb8!important;border-radius:26px!important;
+ background:linear-gradient(150deg,#ffffffed,#f4f7fbe8 62%,#e8eef6e8)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;
  color:#142b47!important;box-shadow:0 25px 80px #020b18a8,0 0 32px #d9c89a22!important;
  gap:10px!important;
 }
 #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){
  display:block!important;visibility:visible!important;opacity:1!important;
- width:min(100%,410px)!important;height:clamp(165px,30vh,285px)!important;
- object-fit:cover!important;margin:0 auto 8px!important;
- border:3px solid #fff!important;border-radius:20px!important;
- box-shadow:0 14px 38px #102b4b35,0 0 0 1px #cbb987!important;
- animation:flemsCinematicPhoto 1.8s cubic-bezier(.2,.75,.25,1) both, flemsCinematicGlow 5s ease-in-out 1.8s infinite!important;
+ position:fixed!important;inset:0!important;z-index:0!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center center!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none!important;
+ animation:flemsCinematicPhoto 1.8s cubic-bezier(.2,.75,.25,1) both!important;
 }
 #invitationWelcomeScreen .welcome-floating-hearts,
 #invitationWelcomeScreen .invitation-welcome-logo-wrap,
