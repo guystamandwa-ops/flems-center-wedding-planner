@@ -3870,4 +3870,11 @@ document.querySelectorAll(".drink-preset").forEach(panel=>{
   }
  });
 })();
-</script></body></html>
+</script><script id="flems-emergency-launch-release">
+// Secours indépendant : ne jamais laisser l’écran animé masquer la connexion.
+window.setTimeout(function(){
+ const launch=document.getElementById("flemsLaunchScreen");
+ if(launch)launch.remove();
+},8000);
+</script>
+</body></html>
