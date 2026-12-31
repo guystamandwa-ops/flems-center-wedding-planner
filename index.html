@@ -3933,10 +3933,12 @@ window.setTimeout(function(){
   const caption=document.createElement("span");caption.className="flems-phone-app-label";caption.textContent=label;
   button.append(glyph,caption);button.addEventListener("click",()=>openSection(target));apps.appendChild(button);
  });
- const directSections=Array.from(root.children).filter(el=>el.matches("section"));
- function closeDetails(){directSections.forEach(el=>{el.hidden=true;el.classList.remove("flems-phone-detail");});dashboard.hidden=false;}
+ const hero=root.querySelector(".public-book-hero");
+ const panels=destinations.map(item=>document.getElementById(item[3])).filter(Boolean);
+ function closeDetails(){panels.forEach(el=>{el.hidden=true;el.classList.remove("flems-phone-detail");});if(hero)hero.hidden=true;const guide=document.getElementById("invitationGuide");if(guide)guide.hidden=true;dashboard.hidden=false;}
  function openSection(id){
   closeDetails();const target=document.getElementById(id);if(!target)return;
+  let parent=target.parentElement;while(parent&&parent!==root){parent.hidden=false;parent=parent.parentElement;}
   target.hidden=false;target.classList.add("flems-phone-detail");
   if(!target.querySelector(":scope > .flems-phone-back")){
    const back=document.createElement("button");back.type="button";back.className="flems-phone-back";back.textContent="⌂  Retour à l’invitation";back.addEventListener("click",()=>{target.hidden=true;target.classList.remove("flems-phone-detail");dashboard.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
