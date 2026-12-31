@@ -946,26 +946,26 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 
 
 <style id="flems-complete-invitation-showcase-v1">
-/* Accueil invité complet : noir, or et champagne, avec toutes les commandes accessibles. */
+/* Accueil de l’invitation : bleu profond, blanc et champagne, sans raccourcis encombrants. */
 #invitationWelcomeScreen:not([hidden]){
  display:flex!important;position:fixed!important;inset:0!important;z-index:10010!important;
  padding:14px!important;overflow:auto!important;
- background:radial-gradient(ellipse at 50% 18%,#514022 0%,#1b1710 48%,#070707 100%)!important;
+ background:radial-gradient(ellipse at 50% 12%,#345d8b 0%,#102b4b 48%,#071629 100%)!important;
 }
 #invitationWelcomeScreen .invitation-welcome-card{
  width:min(100%,540px)!important;max-height:calc(100dvh - 28px)!important;
  overflow-y:auto!important;padding:clamp(16px,4vh,30px) 20px!important;
- border:1px solid #c9a45e!important;border-radius:26px!important;
- background:linear-gradient(145deg,#211b12f5,#0c0b09f7)!important;
- color:#f5e7c6!important;box-shadow:0 25px 80px #000c,0 0 35px #d6b36b22!important;
+ border:1px solid #d7c69e!important;border-radius:26px!important;
+ background:linear-gradient(150deg,#fffffffa,#f4f7fbf7 62%,#e8eef6f7)!important;
+ color:#142b47!important;box-shadow:0 25px 80px #020b18a8,0 0 32px #d9c89a22!important;
  gap:10px!important;
 }
 #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){
  display:block!important;visibility:visible!important;opacity:1!important;
- width:min(100%,390px)!important;height:clamp(150px,27vh,260px)!important;
+ width:min(100%,410px)!important;height:clamp(165px,30vh,285px)!important;
  object-fit:cover!important;margin:0 auto 8px!important;
- border:2px solid #d6b36b!important;border-radius:20px!important;
- box-shadow:0 14px 38px #000a,0 0 24px #d6b36b55!important;
+ border:3px solid #fff!important;border-radius:20px!important;
+ box-shadow:0 14px 38px #102b4b35,0 0 0 1px #cbb987!important;
  animation:flemsCinematicPhoto 1.8s cubic-bezier(.2,.75,.25,1) both, flemsCinematicGlow 5s ease-in-out 1.8s infinite!important;
 }
 #invitationWelcomeScreen .welcome-floating-hearts,
@@ -979,35 +979,37 @@ body:has(#owner:not(.hidden)) header,body:has(#employee:not(.hidden)) header,bod
 }
 #invitationWelcomeScreen .welcome-floating-hearts{pointer-events:none!important}
 #invitationWelcomeScreen .invitation-welcome-logo-wrap{margin:0 auto!important}
-#invitationWelcomeScreen .invitation-welcome-kicker{color:#d6b36b!important;letter-spacing:.2em!important}
-#invitationWelcomeScreen #invitationWelcomeTitle{color:#f7e7c5!important}
+#invitationWelcomeScreen .invitation-welcome-kicker{color:#9b793f!important;letter-spacing:.2em!important;font-weight:700!important}
+#invitationWelcomeScreen #invitationWelcomeTitle{color:#102b4b!important;font-size:clamp(30px,7vw,43px)!important}
 #invitationWelcomeScreen #invitationWelcomeGuest,
 #invitationWelcomeScreen #invitationWelcomeDetails,
-#invitationWelcomeScreen #invitationWelcomeVoiceStatus{color:#e5d2a9!important}
+#invitationWelcomeScreen #invitationWelcomeVoiceStatus{color:#40536b!important}
 #invitationWelcomeScreen #invitationWelcomeListen{
  display:inline-flex!important;visibility:visible!important;opacity:1!important;
  align-items:center!important;justify-content:center!important;
- border:1px solid #c9a45e!important;border-radius:999px!important;
- background:linear-gradient(135deg,#332716,#17120b)!important;color:#f7e7c5!important;
+ border:1px solid #bba777!important;border-radius:999px!important;
+ background:linear-gradient(135deg,#fff,#edf2f8)!important;color:#173451!important;
 }
 #invitationWelcomeScreen #invitationWelcomeEnter{
  display:block!important;visibility:visible!important;opacity:1!important;
- border:1px solid #e0c27c!important;box-shadow:0 12px 34px #d6b36b40!important;
+ border:1px solid #e0c98f!important;
+ background:linear-gradient(115deg,#173c64,#0b2440)!important;color:#fff!important;
+ box-shadow:0 12px 34px #102b4b35,0 0 0 4px #d7c69e55!important;
 }
-#invitationWelcomeScreen .envelope-hint{color:#e5d2a9!important}
+#invitationWelcomeScreen .envelope-hint{color:#40536b!important}
 #publicInvitationView #invitationCountdown,
 #publicInvitationView #invitationDrinkSection{
- border-color:#b18b4d!important;background:linear-gradient(145deg,#211b12,#090909)!important;
- color:#f5e7c6!important;box-shadow:0 15px 38px #0009,inset 0 1px #f6dfa51c!important;
+ border-color:#bba777!important;background:linear-gradient(145deg,#173451,#0b2038)!important;
+ color:#f7f8fb!important;box-shadow:0 15px 38px #06132655,inset 0 1px #ffffff18!important;
 }
 #publicInvitationView #invitationCountdown h2,
-#publicInvitationView #invitationDrinkSection h2{color:#e6c77f!important}
+#publicInvitationView #invitationDrinkSection h2{color:#e7d5a8!important}
 #photoViewerMusicPanel:not(.hidden){display:block!important}
-#photoViewerMusicToggle{border-color:#c9a45e!important;color:#f5e7c6!important}
-#voiceAssistant .voice-launcher{border:1px solid #e0c27c!important;background:linear-gradient(120deg,#d6b36b,#9b7136)!important;color:#17120b!important}
+#photoViewerMusicToggle{border-color:#bba777!important;color:#f7f8fb!important}
+#voiceAssistant .voice-launcher{border:1px solid #e0c98f!important;background:linear-gradient(120deg,#e8d8b1,#c6ad78)!important;color:#102b4b!important}
 @media(max-width:560px){
  #invitationWelcomeScreen .invitation-welcome-card{max-height:calc(100dvh - 20px)!important;padding:14px 14px 18px!important}
- #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){height:clamp(135px,23vh,205px)!important}
+ #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){height:clamp(140px,25vh,220px)!important}
 }
 @media(prefers-reduced-motion:reduce){
  #invitationWelcomeScreen .invitation-welcome-photo:not(.hidden){animation:none!important}
@@ -3310,10 +3312,10 @@ function configureInvitationWelcome(result){
  const date=result.wedding_date?dateForPdf(result.wedding_date):"";
  const venue=result.venue||"";
  const details=[date?"Date : "+date:"",venue?"Lieu : "+venue:""].filter(Boolean).join(" · ");
- const title="Bienvenue au mariage de "+couple;
+ const title=couple;
  const spoken="Mesdames et Messieurs, bonjour. "+guest+", l’équipe de Flem's Wedding est honorée de vous accueillir aujourd’hui à l’occasion du mariage de "+couple+". "+(date?"Nous célébrons cette belle union en date du "+date+". ":"")+(venue?"La cérémonie se déroule à "+venue+". ":"")+"Nous vous invitons à profiter pleinement de cette journée placée sous le signe de l’amour, du partage et de l’élégance. Au nom de toute l’équipe de Flem's Wedding, nous vous souhaitons une merveilleuse célébration.";
  $("invitationWelcomeTitle").textContent=title;
- $("invitationWelcomeGuest").textContent="Nous avons le plaisir de vous recevoir pour partager un moment unique.";
+ $("invitationWelcomeGuest").textContent="Nous avons le plaisir de vous inviter à célébrer notre union.";
  $("invitationWelcomeDetails").textContent=details||"L’élégance au cœur de chaque célébration.";
  const welcomeStatus=$("invitationWelcomeVoiceStatus");
  $("invitationWelcomeListen").onclick=()=>{
